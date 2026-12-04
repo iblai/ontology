@@ -480,8 +480,8 @@ Other useful commands:
 If you run your own ibl.ai deployment, point the server at it: `ONTOLOGY_DM_URL` in the server's
 `.env`, and that deployment's addresses in `.env.local` before the build
 ([docs/operations.md](docs/operations.md#another-iblai-deployment)). If you need the full
-backend, reach out at [ibl.ai/contact](https://ibl.ai/contact) for an enterprise license and
-deploy it with [iblai/infra-cli](https://github.com/iblai/infra-cli).
+backend, reach out at [ibl.ai/contact](https://ibl.ai/contact) for an enterprise license; the
+ibl.ai team provides the installer and deploys it with you.
 
 ### Pages hosted elsewhere
 
