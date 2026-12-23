@@ -10,7 +10,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { useLazyUserPlatformsQuery } from "@iblai/iblai-js/data-layer";
 import { isTenantSwitchInProgress } from "@iblai/iblai-js/web-utils";
 import { LoadingScreen } from "@/components/loading-screen";
-import { handleLogout, renewIfEnded, switchPlatform } from "@/lib/iblai/auth-utils";
+import { handleLogout, signOutIfEnded, switchPlatform } from "@/lib/iblai/auth-utils";
 import { entryTo, fetchServedPlatform, SWITCHED_AT } from "@/lib/iblai/served-platform";
 import { currentTenantKey } from "@/lib/iblai/tenant";
 import { relaying } from "@/lib/server-address";
@@ -66,8 +66,8 @@ export function PlatformGate({ username, children }: { username: string; childre
     const run = () => {
       enter().catch(async (error: unknown) => {
         const { status, message } = (error ?? {}) as { status?: unknown; message?: unknown };
-        // Renewing an ended session: the loading screen stays while the page leaves.
-        if (status === 403 && (await renewIfEnded())) return;
+        // An ended session: the loading screen stays while the page leaves to sign out.
+        if (status === 401 || (status === 403 && (await signOutIfEnded()))) return;
         if (left) return;
         setState({
           error: typeof message === "string" ? message : "ibl.ai did not list your platforms.",

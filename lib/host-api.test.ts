@@ -2,8 +2,8 @@ import { configureStore } from "@reduxjs/toolkit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hostApi } from "./host-api";
 
-const renewIfEnded = vi.hoisted(() => vi.fn<() => Promise<boolean>>());
-vi.mock("@/lib/iblai/auth-utils", () => ({ renewIfEnded }));
+const signOutIfEnded = vi.hoisted(() => vi.fn<() => Promise<boolean>>());
+vi.mock("@/lib/iblai/auth-utils", () => ({ signOutIfEnded }));
 
 /** The answer to one host call the server answers `status`, or "nothing" when none comes. */
 async function ask(status: number) {
@@ -31,26 +31,26 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  renewIfEnded.mockReset();
+  signOutIfEnded.mockReset();
 });
 
 describe("a host call that is refused", () => {
   it.each([401, 403])(
-    "answers nothing on a %i while an ended session is renewed",
+    "answers nothing on a %i while an ended session signs out",
     async (status) => {
-      renewIfEnded.mockResolvedValue(true);
+      signOutIfEnded.mockResolvedValue(true);
       expect(await ask(status)).toBe("nothing");
     },
   );
 
   it.each([401, 403])("answers the refusal on a %i when the session is alive", async (status) => {
-    renewIfEnded.mockResolvedValue(false);
+    signOutIfEnded.mockResolvedValue(false);
     expect(await ask(status)).toEqual({ status, message: "In its own words." });
-    expect(renewIfEnded).toHaveBeenCalledTimes(1);
+    expect(signOutIfEnded).toHaveBeenCalledTimes(1);
   });
 
   it.each([400, 404, 500, 503])("does not question the session on a %i", async (status) => {
     expect(await ask(status)).toEqual({ status, message: "In its own words." });
-    expect(renewIfEnded).not.toHaveBeenCalled();
+    expect(signOutIfEnded).not.toHaveBeenCalled();
   });
 });

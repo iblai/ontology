@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { SsoLogin } from "@iblai/iblai-js/web-containers/next";
-import { safeRedirectPath, SIGNED_IN_AT } from "@/lib/iblai/auth-utils";
+import { safeRedirectPath } from "@/lib/iblai/auth-utils";
 
 /**
  * SSO Login Complete page.
@@ -27,7 +27,6 @@ export default function SsoLoginCompletePage() {
         }}
         redirectPathKey="redirectTo"
         defaultRedirectPath="/"
-        onLoginSuccess={() => sessionStorage.setItem(SIGNED_IN_AT, String(Date.now()))}
         resolveRedirectPath={safeRedirectPath}
       />
     </Suspense>

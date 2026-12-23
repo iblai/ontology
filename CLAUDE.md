@@ -19,9 +19,10 @@ The console keeps no session of its own. It uses the ibl.ai SDK's, as the OS doe
 - **To see ibl.ai's form.** Use a browser profile with no ibl.ai session, such as a private
   window. Do not add `logout=1` to the sign-in address to force it: that signs the browser out
   of the other ibl.ai apps too.
-- **An ended session is renewed, not signed out.** On a `401` or `403`, ask `renewIfEnded()`
-  (`lib/iblai/auth-utils.ts`) before you show an error, and give the SDK's providers
-  `leaveForSignIn`, never `redirectToAuthSpa` (`docs/auth.md`, section 4).
+- **An ended session is signed out, never renewed** (rei, 2026-12-24). It leaves with `logout=1`, as
+  in the CRM. Do not send it to `/login/complete`, as the OS and the `base` starter do. On a `401` or
+  `403`, ask `signOutIfEnded()` (`lib/iblai/auth-utils.ts`) before you show an error (`docs/auth.md`,
+  section 4).
 - **Handle with care.** Never print `localStorage`, a `/sso-login-complete?data=…` address or
   the SDK's `[auth-redirect]` console lines: they hold the tokens.
 

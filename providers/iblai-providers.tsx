@@ -15,12 +15,7 @@ import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Provider as ReduxProvider } from "react-redux";
 import { usePathname } from "next/navigation";
 import { initializeDataLayer, type TokenResponse } from "@iblai/iblai-js/data-layer";
-import {
-  AuthProvider,
-  TenantProvider,
-  clearCurrentTenantCookie,
-  isTenantSwitchInProgress,
-} from "@iblai/iblai-js/web-utils";
+import { AuthProvider, TenantProvider, isTenantSwitchInProgress } from "@iblai/iblai-js/web-utils";
 import { Toaster } from "sonner";
 
 import { iblaiStore } from "@/store/iblai-store";
@@ -28,10 +23,9 @@ import { LocalStorageService } from "@/lib/iblai/storage-service";
 import config from "@/lib/iblai/config";
 import { currentTenantKey, type TenantEntry } from "@/lib/iblai/tenant";
 import {
-  leaveForSignIn,
   redirectToAuthSpa,
-  renewIfEnded,
-  renewSession,
+  signInWithoutPlatform,
+  signOutIfEnded,
   switchPlatform,
 } from "@/lib/iblai/auth-utils";
 import { isDemo } from "@/lib/iblai/session";
@@ -64,13 +58,13 @@ export function IblaiProviders({ children }: { children: ReactNode }) {
         config.lmsUrl(),
         config.legacyLmsUrl(),
         storageService,
-        { 403: () => void renewIfEnded() },
-        undefined,
-        // On a 401. Never settles: the page is leaving.
-        () => {
-          renewSession();
-          return new Promise<boolean>(() => {});
+        // The DM answers an ended session 403 on some calls: a refusal asks which it is.
+        {
+          401: () => void redirectToAuthSpa(undefined, undefined, true),
+          403: () => void signOutIfEnded(),
         },
+        undefined,
+        undefined,
         // LMS calls (the SDK's Profile dialog) go through the DM: the session holds no LMS token.
         { edxProxy: true },
       );
@@ -135,7 +129,7 @@ export function IblaiProviders({ children }: { children: ReactNode }) {
       <Toaster />
       <AuthProvider
         skip={isSsoRoute}
-        redirectToAuthSpa={leaveForSignIn}
+        redirectToAuthSpa={redirectToAuthSpa}
         username={username}
         pathname={pathname ?? "/"}
         storageService={storageService}
@@ -165,15 +159,12 @@ export function IblaiProviders({ children }: { children: ReactNode }) {
             }}
             saveTenant={(t: string) => localStorage.setItem("tenant", t)}
             onAuthFailure={async (reason: string) => {
-              if (await renewIfEnded()) return;
+              if (await signOutIfEnded()) return;
               console.error("[TenantProvider] Auth failure:", reason);
               // The stored platform refused the user: sign in again with none, once per tab.
               if (!sessionStorage.getItem(REAUTH_WITHOUT_PLATFORM)) {
                 sessionStorage.setItem(REAUTH_WITHOUT_PLATFORM, "1");
-                localStorage.removeItem("tenant");
-                localStorage.removeItem("current_tenant");
-                clearCurrentTenantCookie();
-                void redirectToAuthSpa(undefined, undefined, true);
+                void signInWithoutPlatform();
                 return;
               }
               setAuthFailure(reason);
@@ -184,7 +175,11 @@ export function IblaiProviders({ children }: { children: ReactNode }) {
               window.location.href = "/";
             }}
             handleTenantSwitch={(tenant, saveRedirect) => switchPlatform(tenant, saveRedirect)}
-            redirectToAuthSpa={leaveForSignIn}
+            redirectToAuthSpa={async (redirectTo, platformKey, logout, saveRedirect) => {
+              if (!logout) return redirectToAuthSpa(redirectTo, platformKey, logout, saveRedirect);
+              // The stored platform would not let the user join, or their session has ended.
+              if (!(await signOutIfEnded())) await signInWithoutPlatform();
+            }}
             username={username}
             fallback={LOADING}
           >

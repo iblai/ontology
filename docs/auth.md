@@ -1,10 +1,10 @@
 # Authentication: the ibl.ai session, exactly as iblai/os does it
 
 The console issues no tokens and keeps no sessions. It reuses the ibl.ai sign-in that os.ibl.ai
-uses, with the same storage keys, the same header schemes and the same refresh path, so a person
-signed in to the OS is signed in here. This is the model, taken from `github.com/iblai/os`
-(`providers/index.tsx`, `features/utils.ts`, `lib/token-refresh.ts`, `lib/auth-storage.ts`,
-`app/sso-login/page.tsx`).
+uses, with the same storage keys and the same header schemes, so a person signed in to the OS is
+signed in here. This is the model, taken from `github.com/iblai/os` (`providers/index.tsx`,
+`features/utils.ts`, `lib/auth-storage.ts`, `app/sso-login/page.tsx`). An ended session is the one
+difference: the OS renews it, the console signs out (section 4).
 
 ## 1. Sign-in
 
@@ -62,25 +62,25 @@ Two things follow for this console:
   are what agents and CLIs present to the gateway. The DM endpoints that manage API keys accept
   only a session `Token`, never an `Api-Token`.
 
-## 4. Expiry, refresh, 401
+## 4. Expiry, 401
 
-An ended session is renewed, not signed out. The browser goes to the auth app's
-`/login/complete?redirect-to=<origin>&redirect-path=<current path and query>&tenant=<key>`, which
-mints a new pair from its own first-party session and returns the person to the same page. If that
-session is gone too, it falls through to `/login?logout=1` with the same return address: one sign-in,
-back where they were. What was typed on the page and not saved is lost.
+An ended session is signed out, as in the CRM, and never renewed. The browser goes to the auth app's
+`/login?app=custom&redirect-to=<origin>&tenant=<key>&logout=1`, which ends the person's ibl.ai session
+and always shows its form. Signing in brings them back to the same page. The other ibl.ai apps in that
+browser ask for a sign-in too, and what was typed on the page and not saved is lost.
 
-The console renews when:
+The console signs out when:
 
-- **A page opens and a stored `*_token_expires` has passed.** The SDK asks for a sign-out here.
+- **A page opens and a stored `*_token_expires` has passed.**
 - **ibl.ai answers one of the SDK's calls `401`.**
 - **A call is refused and the session is what ended.** A `403` from ibl.ai, or a `401` or `403` from the
   host, can be about a permission instead, so the console asks ibl.ai for one read that answers an
   ended session `401`. On any other answer the refusal is shown as it came. ibl.ai still answers an
   ended session `403` on some calls, such as credentials and search, and before DM 6.24.1 on most.
 
-A session refused within a minute of a sign-in is not renewed again, which would loop. The person is
-signed out of ibl.ai and its form opens, with the same page to return to.
+A sign-out takes only the tokens out of storage, because a console hosted elsewhere keeps each
+platform's server address there. While another tab switches platform, which clears the session, the
+console waits and then opens again with the new one: a sign-out would end it.
 
 The OS inside an iframe asks its host for a fresh session instead. The console is not embedded.
 
@@ -90,8 +90,8 @@ Logout: clear storage, redirect to `<auth>/logout?redirect-to=<origin>&tenant=<k
 
 `current_tenant` selects the platform; the console keeps no platform of its own. Every DM call
 carries `platform_key=<platform key>` (query or body). The platform menu in our header lists the
-platforms the person belongs to and is the SDK's switch; switching re-mints tokens for the new
-platform through the same `/login/complete` path. Every call to the host carries the same
+platforms the person belongs to and is the SDK's switch; switching mints tokens for the new
+platform through the auth app's `/login/complete`. Every call to the host carries the same
 platform as `x-ontology-platform: <platform key>`, and every check below is made against the
 platform the call names. One ontology per platform follows from this: the host keeps each
 platform's files apart and gives each platform its own engine ([network.md](network.md)). On a
@@ -157,16 +157,16 @@ folder; a platform with none answers `503` “No engine is connected” ([networ
 Sign-in is wired with the iblai/vibe starter's provider chain (`/iblai-vibe-auth`), on the
 platform of the sign-in:
 
-| File                                                         | Role                                                                                                                                                                                                                                     |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `providers/iblai-providers.tsx`                              | `initializeDataLayer` → Redux store → `AuthProvider` → `PlatformGate` → `TenantProvider`. Redirects to the auth app when there is no valid session, and to renew an ended one (section 4); persists re-minted tokens on platform switch. |
-| `providers/platform-gate.tsx`                                | Switches the session to the server's `ONTOLOGY_PLATFORM`, or signs out a person who does not belong to it (section 5).                                                                                                                   |
-| `app/(auth)/sso-login-complete/page.tsx`                     | The SDK `SsoLogin` callback. Lives outside the providers so it can store the tokens before `AuthProvider` checks them. Lands only on a path of this origin.                                                                              |
-| `lib/iblai/config.ts`                                        | Service URLs. Defaults to the hosted platform; `NEXT_PUBLIC_API_BASE_URL` / `NEXT_PUBLIC_AUTH_URL` point it elsewhere (e.g. `https://ext.ibl.ai`).                                                                                       |
-| `lib/iblai/auth-utils.ts`, `tenant.ts`, `storage-service.ts` | Redirect to the auth app, renewal, logout, the platform of the sign-in (`current_tenant` / `tenant`), the storage adapter the SDK expects.                                                                                               |
-| `lib/iblai/session-check.ts`                                 | After a refusal, asks ibl.ai whether the session has ended (section 4). From iblai/base.                                                                                                                                                 |
-| `lib/iblai/session.tsx`                                      | Reads the stored session (user, email, tenants, `is_admin`) for the shell. Holds the User/Admin switch state. Stores nothing.                                                                                                            |
-| `store/iblai-store.ts`                                       | The SDK's RTK Query slices.                                                                                                                                                                                                              |
+| File                                                         | Role                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `providers/iblai-providers.tsx`                              | `initializeDataLayer` → Redux store → `AuthProvider` → `PlatformGate` → `TenantProvider`. Redirects to the auth app when there is no valid session, and signs out an ended one (section 4); persists re-minted tokens on platform switch. |
+| `providers/platform-gate.tsx`                                | Switches the session to the server's `ONTOLOGY_PLATFORM`, or signs out a person who does not belong to it (section 5).                                                                                                                    |
+| `app/(auth)/sso-login-complete/page.tsx`                     | The SDK `SsoLogin` callback. Lives outside the providers so it can store the tokens before `AuthProvider` checks them. Lands only on a path of this origin.                                                                               |
+| `lib/iblai/config.ts`                                        | Service URLs. Defaults to the hosted platform; `NEXT_PUBLIC_API_BASE_URL` / `NEXT_PUBLIC_AUTH_URL` point it elsewhere (e.g. `https://ext.ibl.ai`).                                                                                        |
+| `lib/iblai/auth-utils.ts`, `tenant.ts`, `storage-service.ts` | Redirect to the auth app, the sign-out of an ended session, logout, the platform of the sign-in (`current_tenant` / `tenant`), the storage adapter the SDK expects.                                                                       |
+| `lib/iblai/session-check.ts`                                 | After a refusal, asks ibl.ai whether the session has ended (section 4). From iblai/base.                                                                                                                                                  |
+| `lib/iblai/session.tsx`                                      | Reads the stored session (user, email, tenants, `is_admin`) for the shell. Holds the User/Admin switch state. Stores nothing.                                                                                                             |
+| `store/iblai-store.ts`                                       | The SDK's RTK Query slices.                                                                                                                                                                                                               |
 
 Configuration (`.env.local`, not committed; template in `.env.example`):
 

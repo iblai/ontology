@@ -1,31 +1,35 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  leaveForSignIn,
   redirectToAuthSpa,
-  REFUSED_AGAIN_MS,
-  renewIfEnded,
-  renewSession,
   safeRedirectPath,
-  SIGNED_IN_AT,
-  tokenRefreshUrl,
+  signInWithoutPlatform,
+  signOutIfEnded,
 } from "./auth-utils";
 
+const lock = vi.hoisted(() => ({ held: false }));
 vi.mock("@iblai/iblai-js/web-utils", () => ({
   clearCurrentTenantCookie: () => {},
   handleTenantSwitch: async () => {},
+  isTenantSwitchInProgress: () => lock.held,
 }));
 
-const NOW = Date.parse("2026-12-23T12:00:00Z");
-const PAST = "2026-12-23T11:59:59Z";
-const LATER = "2026-12-24T12:00:00Z";
 const SESSION = {
   axd_token: "axd",
-  axd_token_expires: LATER,
+  axd_token_expires: "2026-12-24T12:00:00Z",
   dm_token: "dm",
-  dm_token_expires: LATER,
+  dm_token_expires: "2026-12-24T12:00:00Z",
+  edx_jwt_token: "jwt",
   userData: JSON.stringify({ user_nicename: "ada" }),
   current_tenant: JSON.stringify({ key: "acme" }),
+  tenant: "acme",
 };
+const TOKENS = [
+  "axd_token",
+  "axd_token_expires",
+  "dm_token",
+  "dm_token_expires",
+  "edx_jwt_token",
+] as const;
 
 function storage(entries: Record<string, string>) {
   const kept = new Map(Object.entries(entries));
@@ -37,16 +41,14 @@ function storage(entries: Record<string, string>) {
 }
 
 /** A tab on /map?dissect=1 holding `stored`; ibl.ai answers `answer` when asked about its session. */
-function tab(
-  stored: Record<string, string> = {},
-  { answer = 200, signedInAt = 0 }: { answer?: number; signedInAt?: number } = {},
-) {
+function tab(stored: Record<string, string> = {}, { answer = 200 } = {}) {
   const local = storage(stored);
   const location = {
     origin: "https://console.example.test",
     pathname: "/map",
     search: "?dissect=1",
     href: "",
+    reload: vi.fn<() => void>(),
   };
   const ask = vi.fn<typeof fetch>(async () => new Response(null, { status: answer }));
   vi.stubGlobal("window", {
@@ -58,20 +60,16 @@ function tab(
     },
   });
   vi.stubGlobal("localStorage", local);
-  vi.stubGlobal("sessionStorage", storage(signedInAt ? { [SIGNED_IN_AT]: `${signedInAt}` } : {}));
   vi.stubGlobal("fetch", ask);
-  return { local, ask, went: () => location.href };
+  return { local, ask, went: () => location.href, reload: location.reload };
 }
 
-const RENEWAL =
-  "https://login.example.test/login/complete?redirect-to=https%3A%2F%2Fconsole.example.test" +
-  "&redirect-path=%2Fmap%3Fdissect%3D1&tenant=acme";
 const SIGN_IN =
   "https://login.example.test/login?app=custom&redirect-to=https://console.example.test";
-const SIGN_OUT = `${SIGN_IN}&logout=1`;
+const SIGN_OUT = `${SIGN_IN}&tenant=acme&logout=1`;
 
 beforeEach(() => {
-  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+  lock.held = false;
 });
 
 afterEach(() => {
@@ -79,97 +77,94 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("tokenRefreshUrl", () => {
-  it("renews for the session's platform and returns to this page with its query", () => {
-    tab(SESSION);
-    expect(tokenRefreshUrl()).toBe(RENEWAL);
+describe("redirectToAuthSpa", () => {
+  it("signs out for the session's platform and keeps this page to come back to", async () => {
+    const { went, local } = tab(SESSION);
+    await redirectToAuthSpa(undefined, undefined, true);
+    expect(went()).toBe(SIGN_OUT);
+    expect(local.getItem("redirectTo")).toBe("/map?dissect=1");
   });
 
-  it("names no platform when the session holds none", () => {
-    tab();
-    expect(new URL(tokenRefreshUrl()).searchParams.has("tenant")).toBe(false);
+  it("leaves no token behind a sign-out, and keeps the platform's server", async () => {
+    const { local } = tab({ ...SESSION, "ontology_server:acme": "https://acme.example/iblai" });
+    await redirectToAuthSpa(undefined, undefined, true);
+    expect(TOKENS.filter((key) => local.getItem(key) !== null)).toEqual([]);
+    expect(local.getItem("ontology_server:acme")).toBe("https://acme.example/iblai");
   });
-});
 
-describe("renewSession", () => {
-  it("goes to the renewal, past a return path left by an earlier trip", () => {
-    const { went, local } = tab({ ...SESSION, redirectTo: "/catalog" });
-    renewSession();
-    expect(went()).toBe(RENEWAL);
+  it("goes to the same address again when a join is refused on the way out", async () => {
+    const { went, reload } = tab(SESSION);
+    await redirectToAuthSpa(undefined, undefined, true);
+    lock.held = true;
+    void redirectToAuthSpa(undefined, undefined, true);
+    lock.held = false;
+    await new Promise((done) => setTimeout(done, 600));
+    expect(went()).toBe(SIGN_OUT);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it("takes a first visit to the sign-in and keeps the page asked for", async () => {
+    const { went, local } = tab();
+    await redirectToAuthSpa(undefined, undefined, false);
+    expect(went()).toBe(SIGN_IN);
+    expect(local.getItem("redirectTo")).toBe("/map?dissect=1");
+  });
+
+  it("signs in to another platform without a sign-out", async () => {
+    const { went, local } = tab(SESSION);
+    await redirectToAuthSpa(undefined, "beta", false, false);
+    expect(went()).toBe(`${SIGN_IN}&tenant=beta`);
+    expect(local.getItem("dm_token")).toBe("dm");
     expect(local.getItem("redirectTo")).toBeNull();
   });
 
-  it("signs out instead when the session was refused right after a sign-in, and keeps the page", () => {
-    const { went, local } = tab(SESSION, { signedInAt: NOW - REFUSED_AGAIN_MS + 1 });
-    renewSession();
-    expect(went()).toBe(SIGN_OUT);
-    expect(local.getItem("redirectTo")).toBe("/map?dissect=1");
+  it("waits for a switch of platform in another tab, and opens again with its session", async () => {
+    vi.useFakeTimers();
+    lock.held = true;
+    const { went, local, reload } = tab({ tenant: "beta" });
+    const left = redirectToAuthSpa(undefined, undefined, true);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(reload).not.toHaveBeenCalled();
+    local.setItem("dm_token", "beta's");
+    local.setItem("userData", SESSION.userData);
+    await vi.advanceTimersByTimeAsync(500);
+    await left;
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(went()).toBe("");
+    expect(local.getItem("dm_token")).toBe("beta's");
   });
 
-  it("renews again once that sign-in is a minute old", () => {
-    const { went } = tab(SESSION, { signedInAt: NOW - REFUSED_AGAIN_MS });
-    renewSession();
-    expect(went()).toBe(RENEWAL);
+  it("signs out under the lock of a join, which clears no token", async () => {
+    lock.held = true;
+    const { went } = tab(SESSION);
+    await redirectToAuthSpa(undefined, undefined, true);
+    expect(went()).toBe(SIGN_OUT);
   });
 });
 
-describe("renewIfEnded", () => {
-  it.each(["axd_token_expires", "dm_token_expires"])(
-    "renews on a passed %s, unasked",
-    async (key) => {
-      const { went, ask } = tab({ ...SESSION, [key]: PAST });
-      await expect(renewIfEnded()).resolves.toBe(true);
-      expect(went()).toBe(RENEWAL);
-      expect(ask).not.toHaveBeenCalled();
-    },
-  );
-
-  it("renews when ibl.ai says the session has ended", async () => {
+describe("signOutIfEnded", () => {
+  it("signs out when ibl.ai says the session has ended", async () => {
     const { went, ask } = tab(SESSION, { answer: 401 });
-    await expect(renewIfEnded()).resolves.toBe(true);
-    expect(went()).toBe(RENEWAL);
+    await expect(signOutIfEnded()).resolves.toBe(true);
+    expect(went()).toBe(SIGN_OUT);
     expect(String(ask.mock.calls[0][0])).toMatch(/^https:\/\/api\.example\.test\/dm\/api\//);
   });
 
-  it("stays on the page when the session is alive", async () => {
-    const { went } = tab(SESSION);
-    await expect(renewIfEnded()).resolves.toBe(false);
+  it.each([200, 403, 500])("stays on the page when it answers %i", async (answer) => {
+    const { went, local } = tab(SESSION, { answer });
+    await expect(signOutIfEnded()).resolves.toBe(false);
     expect(went()).toBe("");
+    expect(local.getItem("dm_token")).toBe("dm");
   });
 });
 
-describe("leaveForSignIn", () => {
-  it("renews an expired session the SDK would sign out", async () => {
-    const { went } = tab({ ...SESSION, axd_token_expires: PAST });
-    await leaveForSignIn(undefined, undefined, true);
-    expect(went()).toBe(RENEWAL);
-  });
-
-  it("signs a live session out when the SDK asks", async () => {
-    const { went } = tab(SESSION);
-    await leaveForSignIn(undefined, undefined, true);
-    expect(went()).toBe(SIGN_OUT);
-  });
-
-  it("takes a first visit straight to the sign-in", async () => {
-    const { went } = tab();
-    await leaveForSignIn(undefined, undefined, false);
-    expect(went()).toBe(SIGN_IN);
-  });
-
-  it("does not question the session on a sign-in to another platform", async () => {
-    const { went, ask } = tab(SESSION);
-    await leaveForSignIn(undefined, "beta", false);
-    expect(went()).toBe(`${SIGN_IN}&tenant=beta`);
-    expect(ask).not.toHaveBeenCalled();
-  });
-});
-
-describe("redirectToAuthSpa", () => {
-  it("saves the page with its query when asked to", async () => {
-    const { local } = tab(SESSION);
-    await redirectToAuthSpa(undefined, undefined, true, true);
-    expect(local.getItem("redirectTo")).toBe("/map?dissect=1");
+describe("signInWithoutPlatform", () => {
+  it("forgets the platform that refused the person", async () => {
+    const { went, local } = tab(SESSION);
+    await signInWithoutPlatform();
+    expect(went()).toBe(`${SIGN_IN}&logout=1`);
+    expect(local.getItem("tenant")).toBeNull();
+    expect(local.getItem("current_tenant")).toBeNull();
   });
 });
 
