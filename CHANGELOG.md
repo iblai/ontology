@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.2](https://github.com/iblai/ontology/compare/v1.3.1...v1.3.2) (2026-12-23)
+
+### Documentation
+
+* say the server needs NVIDIA auto-ontology and how agents set it up ([40d9edc](https://github.com/iblai/ontology/commit/40d9edc823cbc6aabbe33d75905ad73733473fff))
+
 ## [1.3.1](https://github.com/iblai/ontology/compare/v1.3.0...v1.3.1) (2026-12-23)
 
 ### Bug Fixes
