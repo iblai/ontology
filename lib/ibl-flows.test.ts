@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { getUserName } from "@iblai/iblai-js/web-utils";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { attachAgent, issueKey } from "./ibl-flows";
 import {
   failed,
   holds,
@@ -6,10 +8,49 @@ import {
   keyRows,
   matchRegistration,
   readToolsets,
+  reason,
   withServer,
   withUndo,
 } from "./ibl-flows-pure";
-import { NAME } from "./ontology-rbac";
+import { NAME, TOOLSETS_HEADER } from "./ontology-rbac";
+
+// ibl.ai as the SDK reaches it: every call is kept, by endpoint, and answered from here.
+const { sent, refusing, slice } = vi.hoisted(() => {
+  const sent: [string, unknown][] = [];
+  const refusing = new Map<string, unknown>(); // endpoint → the error it answers with
+  const endpoint = (name: string, answer: unknown) => ({
+    initiate: (arg: unknown) => () => {
+      sent.push([name, arg]);
+      const unwrap = () =>
+        refusing.has(name) ? Promise.reject(refusing.get(name)) : Promise.resolve(answer);
+      return { unwrap, unsubscribe() {} };
+    },
+  });
+  const slice = (answers: Record<string, unknown>) => ({
+    endpoints: Object.fromEntries(
+      Object.entries(answers).map(([name, answer]) => [name, endpoint(name, answer)]),
+    ),
+  });
+  return { sent, refusing, slice };
+});
+vi.mock("@iblai/iblai-js/data-layer", () => ({
+  apiKeysApiSlice: slice({ createApiKey: { key: "s3cret" } }),
+  coreApiSlice: slice({
+    getRbacRoles: { results: [] },
+    createRbacRole: { id: 7 },
+    deleteRbacRole: undefined,
+    getRbacPolicies: { results: [] },
+    createRbacPolicy: { id: 9 },
+  }),
+  mcpApiSlice: slice({ createMCPServer: { id: 12 }, deleteMCPServer: undefined }),
+  mentorApiSlice: slice({ getMentorSettings: { tool_slugs: [], mcp_servers: [] } }),
+  mentorCustomApiSlice: slice({ editMentorJson: {} }),
+}));
+vi.mock("@iblai/iblai-js/web-utils", () => ({ getUserName: vi.fn<() => string>(() => "ada") }));
+vi.mock("@/lib/iblai/tenant", () => ({ currentTenantKey: () => "university" }));
+vi.mock("@/store/iblai-store", () => ({
+  iblaiStore: { dispatch: (thunk: () => unknown) => thunk() },
+}));
 
 describe("readToolsets", () => {
   it("names each toolset resource, with or without the trailing slash", () => {
@@ -130,10 +171,114 @@ describe("keyRows", () => {
         name: "ontology-advising-bot",
         created: "2026-10-02",
         expires: "—",
+        owner: false,
         policies: ["Ontology: advising"],
         groups: ["advisors"],
       },
     ]);
+  });
+
+  it("keeps the console’s own keys with Owner permissions, which carry no policy", () => {
+    const key = { created: "2026-12-23T20:00:00Z", expires: null, policies: [], groups: [] };
+    const rows = keyRows([
+      { ...key, name: "ontology-campus-bot", mode: "owner" },
+      { ...key, name: "made-elsewhere", mode: "owner" },
+      { ...key, name: "ontology-campus-old", mode: "token_policies" },
+    ]);
+    expect(rows.map((row) => [row.name, row.owner])).toEqual([["ontology-campus-bot", true]]);
+  });
+});
+
+describe("issueKey", () => {
+  beforeEach(() => {
+    sent.splice(0);
+    refusing.clear();
+  });
+  const asked = () => sent.map(([name]) => name);
+
+  it("gives Owner permissions by default, with no role or policy read or made", async () => {
+    expect(await issueKey("ontology-campus-bot")).toEqual({
+      name: "ontology-campus-bot",
+      secret: "s3cret",
+    });
+    expect(sent).toEqual([
+      ["createApiKey", { requestBody: { name: "ontology-campus-bot", mode: "owner" } }],
+    ]);
+  });
+
+  it("asks ibl.ai nothing when no one is signed in", async () => {
+    vi.mocked(getUserName).mockReturnValueOnce("");
+    await expect(issueKey("ontology-campus-bot")).rejects.toThrow("no platform or signed-in user");
+    expect(sent).toEqual([]);
+  });
+
+  it("limits a key to the toolsets it is given, through their policies", async () => {
+    await issueKey("ontology-campus-bot", ["advising"]);
+    expect(asked()).toEqual([
+      "getRbacRoles",
+      "createRbacRole",
+      "getRbacPolicies",
+      "createRbacPolicy",
+      "createApiKey",
+    ]);
+    expect(sent.at(-1)?.[1]).toEqual({
+      requestBody: { name: "ontology-campus-bot", mode: "token_policies", policies_to_add: [9] },
+    });
+  });
+
+  it("points to Owner permissions when a policy cannot be made, and leaves no key", async () => {
+    // What the SDK makes of a call Cloudflare blocks: the browser may not read its page.
+    refusing.set("createRbacPolicy", { status: 500, data: "Failed to fetch" });
+    await expect(issueKey("ontology-campus-bot", ["advising"])).rejects.toThrow(
+      "Creating the policy “Ontology: advising” failed: ibl.ai did not answer, or a firewall " +
+        "blocked the call. A key with Owner permissions needs no policy.",
+    );
+    expect(asked().slice(-2)).toEqual(["createRbacPolicy", "deleteRbacRole"]);
+  });
+
+  it("never turns a key limited to no toolset into one with Owner permissions", async () => {
+    await expect(issueKey("ontology-campus-bot", [])).rejects.toThrow("at least one toolset");
+    expect(sent).toEqual([]);
+  });
+});
+
+describe("attachAgent", () => {
+  beforeEach(() => {
+    sent.splice(0);
+    refusing.clear();
+  });
+
+  it("gives the agent an Owner key and names its toolsets to the gateway", async () => {
+    const url = "https://ontology.example.edu/university/campus/mcp?agent=Bot";
+    await attachAgent({
+      agentId: "a-1",
+      agentName: "Bot",
+      slug: "campus",
+      url,
+      toolsets: ["advising", "enrollment"],
+    });
+    expect(sent.map(([name]) => name)).toEqual([
+      "createApiKey",
+      "createMCPServer",
+      "getMentorSettings",
+      "editMentorJson",
+    ]);
+    expect(sent[0][1]).toEqual({ requestBody: { name: "ontology-campus-bot", mode: "owner" } });
+    expect(sent[1][1]).toMatchObject({
+      body: {
+        url,
+        mentor: "a-1",
+        auth_type: "none",
+        credentials: "Api-Token s3cret",
+        extra_headers: { [TOOLSETS_HEADER]: "advising,enrollment" },
+      },
+    });
+  });
+
+  it("refuses to attach an agent to no toolset", async () => {
+    const none = { agentId: "a-1", agentName: "Bot", slug: "campus", url: "", toolsets: [] };
+    await expect(attachAgent(none)).rejects.toThrow("at least one toolset");
+    expect(sent).toEqual([]);
   });
 });
 
@@ -144,6 +289,24 @@ describe("failed", () => {
     );
     expect(failed("Registering the MCP server", {})).toBe(
       "Registering the MCP server failed, and the platform gave no reason.",
+    );
+  });
+});
+
+describe("reason", () => {
+  it.each([
+    ["Failed to fetch"], // Chrome
+    ["NetworkError when attempting to fetch resource."], // Firefox
+    ["Load failed"], // Safari
+  ])("does not pass “%s” off as ibl.ai’s own answer", (data) => {
+    const why = "ibl.ai did not answer, or a firewall blocked the call";
+    expect(reason({ status: 500, data })).toBe(why);
+    expect(reason(new TypeError(data))).toBe(why);
+  });
+
+  it("keeps ibl.ai’s own words, a 500’s included", () => {
+    expect(reason({ status: 500, data: { detail: "Failed to load the role" } })).toBe(
+      "Failed to load the role (HTTP 500)",
     );
   });
 });

@@ -12,7 +12,7 @@ export default function Page() {
       rows={(roles) =>
         roles.length
           ? roles.map((r): StubRow => [r.name, r.all ? "all toolsets" : r.toolsets.join(", ")])
-          : [["No ontology role yet", "issue a token or attach an agent to create one"]]
+          : [["No ontology role yet", "issue a token limited to toolsets to create one"]]
       }
     />
   );

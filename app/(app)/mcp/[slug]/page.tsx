@@ -443,6 +443,7 @@ async with streamablehttp_client("${url}", headers=AUTH) as (r, w, _):
                           <TableRow key={k.id}>
                             <TableCell className="mono">{k.name}</TableCell>
                             <TableCell>
+                              {k.owner && <Tag>Owner permissions</Tag>}
                               {k.policies.map((p) => (
                                 <Tag key={p} tone="blue">
                                   {p}

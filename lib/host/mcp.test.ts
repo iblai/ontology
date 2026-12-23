@@ -13,6 +13,7 @@ import {
   hostAllowed,
   lentToolsets,
   mask,
+  onlyNamed,
   originAllowed,
   type RpcContext,
 } from "./mcp";
@@ -120,6 +121,60 @@ describe("lentToolsets", () => {
   it("offers the semantic toolset only when the draft has it", () => {
     const without = { ...serving, draft: { ...serving.draft, toolsets: ["sis"] } };
     expect(lentToolsets(scope({ allToolsets: true }), without)).toEqual(["sis"]);
+  });
+});
+
+describe("a call that names its toolsets", () => {
+  const admin: Caller = { ...caller, admin: true, scope: scope({ everything: true }) };
+  const lent = (header: string | null, held: Scope = admin.scope) =>
+    lentToolsets(held, onlyNamed(serving, header));
+  const ask = (header: string | null, message: object, held: Scope = admin.scope) =>
+    handleMessage(
+      { ...ctx, caller: { ...admin, scope: held }, serving: onlyNamed(serving, header) },
+      { jsonrpc: "2.0", id: 1, ...message },
+    );
+  beforeEach(() => vi.clearAllMocks());
+
+  it("is lent only those, whatever its credential reaches", () => {
+    expect(lent("sis")).toEqual(["sis"]);
+    expect(lent("semantic, sis-raw")).toEqual(["sis-raw", "semantic"]);
+  });
+
+  it("is lent everything without the header, and nothing for an empty or unknown name", () => {
+    expect(lent(null)).toEqual(["sis", "sis-raw", "semantic"]);
+    expect(lent("")).toEqual([]);
+    expect(lent("(none)")).toEqual([]);
+    expect(lent("SIS")).toEqual([]);
+  });
+
+  it("is told on initialize which toolsets it is lent", async () => {
+    const lentIn = async (header: string | null, held?: Scope) => {
+      const answer = await ask(header, { method: "initialize" }, held);
+      return (answer as { result: { capabilities: { experimental: unknown } } }).result.capabilities
+        .experimental;
+    };
+    const told = (toolsets: string[]) => ({ "x-ontology-toolsets": { toolsets } });
+    expect(await lentIn(null)).toEqual(told(["sis", "sis-raw", "semantic"]));
+    expect(await lentIn("sis,sis-raw", scope({ toolsets: ["sis"] }))).toEqual(told(["sis"]));
+    expect(await lentIn("(none)")).toEqual(told([]));
+  });
+
+  it("is never lent more than its credential reaches", () => {
+    expect(lent("sis,sis-raw", scope({ toolsets: ["sis"] }))).toEqual(["sis"]);
+  });
+
+  it("cannot call a tool outside them, one it holds by its own name included", async () => {
+    const call = { method: "tools/call", params: { name: "sis_execute_sql" } };
+    for (const held of [admin.scope, scope({ tools: ["sis_execute_sql"] })]) {
+      expect(await ask("sis", call, held)).toMatchObject({ error: { code: RPC.outOfScope } });
+    }
+    expect(callTool).not.toHaveBeenCalled();
+  });
+
+  it("gets an empty list for none, without waking the runtime", async () => {
+    expect(await ask("(none)", { method: "tools/list" })).toMatchObject({ result: { tools: [] } });
+    expect(ensureRunning).not.toHaveBeenCalled();
+    expect(semanticReady).not.toHaveBeenCalled();
   });
 });
 

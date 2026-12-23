@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { errorMessage, parseBody, playTool, playTools, toolRun } from "./result";
+import { errorMessage, lentTo, parseBody, playTool, playTools, toolRun } from "./result";
 
 const call = (texts: string[], isError = false) => ({
   jsonrpc: "2.0",
@@ -56,6 +56,24 @@ describe("playTools", () => {
     expect(playTool(tool)).toEqual({ name: "get_student", args: '{"student_id":""}' });
     expect(playTools({ result: { tools: [tool] } }, "OK")).toHaveLength(1);
     expect(() => playTools({ error: { code: -32601, message: "no" } }, "OK")).toThrow("no");
+  });
+});
+
+describe("lentTo", () => {
+  const answer = (experimental?: object) => ({
+    result: { capabilities: { tools: {}, experimental } },
+  });
+
+  it("reads the toolsets a server says it lends, and null when it does not say", () => {
+    expect(lentTo(answer({ "x-ontology-toolsets": { toolsets: ["sis"] } }), "OK")).toEqual(["sis"]);
+    expect(lentTo(answer({ "x-ontology-toolsets": { toolsets: [] } }), "OK")).toEqual([]);
+    expect(lentTo(answer(), "OK")).toBeNull();
+    expect(lentTo({ result: {} }, "OK")).toBeNull();
+  });
+
+  it("fails in the gateway's own words", () => {
+    expect(() => lentTo({ error: "no server named x" }, "Not Found")).toThrow("no server named x");
+    expect(() => lentTo({ error: { code: -32000, message: "down" } }, "OK")).toThrow("down");
   });
 });
 

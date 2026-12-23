@@ -162,15 +162,17 @@ function ServerForm({ initial }: { initial: ServerView | null }) {
   const preview = useConfigPreview(slug, draft);
 
   const [label, setLabel] = useState(demo ? "advising-bot" : "");
+  const [limited, setLimited] = useState(false); // to the ticked toolsets, not Owner permissions
   const [issuing, setIssuing] = useState(false);
-  const [issued, setIssued] = useState<{ name: string; secret: string; toolsets: string[] }>();
+  const [issued, setIssued] = useState<{ name: string; secret: string; toolsets?: string[] }>();
   const [tokenErr, setTokenErr] = useState<string | null>(null);
   const issue = async () => {
     setIssuing(true);
     setTokenErr(null);
     try {
-      const key = await actions.issueToken(slug, label.trim(), ticked);
-      setIssued({ ...key, toolsets: ticked });
+      const only = limited ? ticked : undefined;
+      const key = await actions.issueToken(slug, label.trim(), only);
+      setIssued({ ...key, toolsets: only });
     } catch (e) {
       setTokenErr(errorText(e));
     } finally {
@@ -209,7 +211,10 @@ function ServerForm({ initial }: { initial: ServerView | null }) {
 
   const endpoint = endpointOf(slug);
   const endpointBase = endpoint.slice(0, endpoint.length - `${slug}/mcp`.length);
-  const policies = (issued?.toolsets ?? ticked).map((t) => `Ontology: ${t}`).join(", ");
+  const keyToolsets = issued ? issued.toolsets : limited ? ticked : undefined;
+  const reach = keyToolsets
+    ? `policies: ${keyToolsets.map((t) => `Ontology: ${t}`).join(", ") || "—"}`
+    : "acts as you on all of ibl.ai";
 
   return (
     <>
@@ -351,7 +356,7 @@ function ServerForm({ initial }: { initial: ServerView | null }) {
               disabled
               title="ibl.ai Platform Tokens"
               tag="Api-Token"
-              desc="Issued on ibl.ai per agent or service and scoped by RBAC policy. The gateway verifies each call with ibl.ai; nothing is stored here. ibl.ai agents attach the server with one of these or with each user's own session."
+              desc="Issued on ibl.ai per agent or service, with your permissions or limited by RBAC policy. The gateway verifies each call with ibl.ai; nothing is stored here. ibl.ai agents attach the server with one of these or with each user's own session."
             >
               <div className="mono mt-2 flex flex-wrap items-center gap-2 rounded-md border border-[var(--border-color)] bg-[#fafbfc] px-2.5 py-2">
                 {issued ? (
@@ -372,17 +377,27 @@ function ServerForm({ initial }: { initial: ServerView | null }) {
                         onChange={(e) => setLabel(e.target.value)}
                       />
                     </span>
+                    <select
+                      className="h-7 rounded-md border border-[var(--border-color)] bg-white px-1.5 font-sans text-xs"
+                      aria-label="Token permissions"
+                      value={limited ? "limited" : "owner"}
+                      disabled={issuing}
+                      onChange={(e) => setLimited(e.target.value === "limited")}
+                    >
+                      <option value="owner">Owner permissions</option>
+                      <option value="limited">Only the ticked toolsets</option>
+                    </select>
                     <Button
                       size="sm"
                       variant="outline"
-                      disabled={issuing || !slug || !label.trim() || !ticked.length}
+                      disabled={issuing || !slug || !label.trim() || (limited && !ticked.length)}
                       onClick={issue}
                     >
                       Issue Token
                     </Button>
                   </>
                 )}
-                <span className="font-sans text-xs text-gray-600">policies: {policies || "—"}</span>
+                <span className="font-sans text-xs text-gray-600">{reach}</span>
                 {tokenErr && (
                   <span className="basis-full font-sans text-xs text-red-600">{tokenErr}</span>
                 )}

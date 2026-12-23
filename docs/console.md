@@ -153,10 +153,10 @@ Left column, top to bottom:
   HTTP APIs. Each toolset lists its tools with signatures and what they return; toolsets that write
   show a **writes** badge, the raw toolsets show **unrestricted reads**. Untick what this server
   should not offer.
-- **Authentication**: ibl.ai credentials (checked by the gateway; **Issue Token** makes sure each
-  ticked toolset has its role and policy on ibl.ai, then creates an API key limited to them and
-  shows it once), Microsoft Entra ID, Google Sign-in and Custom OIDC Issuer (verified by the
-  runtime itself).
+- **Authentication**: ibl.ai credentials (checked by the gateway; **Issue Token** creates an API key
+  with your **Owner permissions**, or one for **Only the ticked toolsets**, whose roles and policies it
+  makes on ibl.ai first, and shows it once), Microsoft Entra ID, Google Sign-in and Custom OIDC Issuer
+  (verified by the runtime itself).
 - **Allowed Origins** (chips, add or remove) and **Allowed Hosts**, both passed to the runtime as
   flags and both checked by the gateway, before it checks the credential. A host is a name,
   `*.name` for every name under it, or `*` for any; the runtime is given the exact names. Allowed
@@ -178,7 +178,8 @@ The endpoint with a copy button, then four counters from the gateway's log: agen
 **Roll Back** puts the previous revision back.
 
 **Connect**: **Attach** gives an ibl.ai agent this server, limited to the toolsets you pick (a key
-for that agent, the server registered on ibl.ai for it, the agent's MCP tool turned on), plus
+for that agent with your permissions, the server registered on ibl.ai for it with those toolsets, the
+agent's MCP tool turned on), plus
 ready-to-paste snippets for cURL, Claude Desktop / Cursor and the Python MCP SDK.
 
 ![Server · Playground](screenshots/07b-server-playground.png)
@@ -197,8 +198,9 @@ origin rejections and config reloads.
 
 ![Server · Tokens & Origins](screenshots/07d-server-tokens.png)
 
-**Tokens & Origins**: the ibl.ai API keys that carry an `Ontology:` policy, with their policies,
-groups, created and expiry dates and a **Revoke** button, and the server's allowed origins.
+**Tokens & Origins**: the ibl.ai API keys that the console made or that carry an `Ontology:` policy,
+with their policies (or **Owner permissions**), groups, created and expiry dates and a **Revoke**
+button, and the server's allowed origins.
 
 ## MCP Servers
 

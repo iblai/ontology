@@ -1,4 +1,5 @@
 import type { McpTool, McpToolResult } from "@/lib/host/types";
+import { TOOLSETS_HEADER } from "@/lib/ontology-rbac";
 import type { PlayTool, ToolRun } from "@/lib/view/types";
 
 /** The words to show for a failed answer: the host's `error`, the engine's `detail`, the status. */
@@ -61,6 +62,17 @@ export function playTools(body: unknown, statusText: string): PlayTool[] {
   const tools = (result as { tools?: unknown } | undefined)?.tools;
   if (!Array.isArray(tools)) throw new Error(errorMessage(body, statusText));
   return (tools as McpTool[]).map(playTool);
+}
+
+/** initialize → the toolsets the gateway lends the call; null from a server too old to say. */
+export function lentTo(body: unknown, statusText: string): string[] | null {
+  const { result, error } = rpcParts(body);
+  if (error) throw new Error(error.message);
+  if (!result) throw new Error(errorMessage(body, statusText));
+  const { capabilities } = result as {
+    capabilities?: { experimental?: Record<string, { toolsets?: string[] }> };
+  };
+  return capabilities?.experimental?.[TOOLSETS_HEADER]?.toolsets ?? null;
 }
 
 const asRecord = (v: unknown): Record<string, unknown> =>

@@ -252,8 +252,8 @@ platforms can each have a server named `advising`.
   console hosted elsewhere the calls are forwarded with the same token, so it also passes through
   the hosted console.
 - ibl.ai agents calling a server: the API key stored in the MCP server registered for that agent on
-  ibl.ai, sent as `Authorization: Api-Token …`. It must belong to the platform in the server's
-  address.
+  ibl.ai, sent as `Authorization: Api-Token …`, with the agent's toolsets as `x-ontology-toolsets`. It
+  must belong to the platform in the server's address.
 - People using Claude, Codex or Cursor: an API key issued from the console, as `Api-Token` or
   `Bearer`. When the server declares an OIDC auth service, the ID token rides along and Toolbox
   verifies it.

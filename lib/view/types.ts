@@ -202,6 +202,7 @@ export type KeyRow = {
   name: string;
   created: string;
   expires: string; // "—" when it does not expire
+  owner: boolean; // Owner permissions: it reaches what its owner does, and carries no policy
   policies: string[];
   groups: string[];
 };

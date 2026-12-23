@@ -11,11 +11,13 @@ import {
   checkRate,
   handleMessage,
   hostAllowed,
+  onlyNamed,
   originAllowed,
   type RpcContext,
 } from "@/lib/host/mcp";
 import { assertServed, inPlatform } from "@/lib/host/platform";
 import { serving, type Serving } from "@/lib/host/servers";
+import { TOOLSETS_HEADER } from "@/lib/ontology-rbac";
 import { isPlatformKey } from "@/lib/platform";
 import { relaying } from "@/lib/server-address";
 
@@ -108,7 +110,7 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
       const ctx: RpcContext = {
         slug: gate.slug,
         caller,
-        serving: gate.served,
+        serving: onlyNamed(gate.served, request.headers.get(TOOLSETS_HEADER)),
         origin: gate.origin,
         agent: agent && AGENT.test(agent) ? agent : null,
         forward,

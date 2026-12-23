@@ -27,6 +27,7 @@ import { keyNameFor } from "@/lib/ibl-flows-pure";
 import { signOutIfEnded } from "@/lib/iblai/auth-utils";
 import { isDemo } from "@/lib/iblai/session";
 import { currentTenantKey } from "@/lib/iblai/tenant";
+import { TOOLSETS_HEADER } from "@/lib/ontology-rbac";
 import { mcpPath } from "@/lib/platform";
 import { hostOf, relaying, serverBase, storedServer, storeServer } from "@/lib/server-address";
 import type {
@@ -56,7 +57,7 @@ import * as demo from "@/lib/view/demo";
 import { graphView } from "@/lib/view/graph";
 import { objectTypeView, ontologyTree } from "@/lib/view/ontology";
 import { pipelineView } from "@/lib/view/pipeline";
-import { errorMessage, parseBody, playTools, toolRun } from "@/lib/view/result";
+import { errorMessage, lentTo, parseBody, playTools, toolRun } from "@/lib/view/result";
 import { activityView, feedRows, serverRow } from "@/lib/view/servers";
 import { apiRow, prebuiltRows, systemRow, unsettled } from "@/lib/view/systems";
 import { ago } from "@/lib/view/time";
@@ -528,7 +529,7 @@ export const useConfigPreview: (slug: string, draft: HostServerDraft) => Query<s
   ? () => demoReads.preview
   : useLiveConfigPreview;
 
-/** ibl.ai API keys that carry an ontology policy. */
+/** ibl.ai API keys that carry an ontology policy or that the console made. */
 export const useApiKeys: () => Query<KeyRow[]> = demoMode ? () => demoReads.keys : ibl.useKeyRows;
 
 /** ibl.ai agents that hold a connection to a server on this console. */
@@ -585,15 +586,18 @@ export type Actions = {
   saveServer(slug: string, draft: HostServerDraft, deploy: boolean): Promise<void>;
   /** Puts the previous revision back. */
   rollbackServer(slug: string): Promise<void>;
-  /** Creates an ibl.ai API key limited to these toolsets. The secret is returned once. */
+  /**
+   * Creates an ibl.ai API key with Owner permissions, or limited to these toolsets. The secret is
+   * returned once.
+   */
   issueToken(
     slug: string,
     label: string,
-    toolsets: string[],
+    toolsets?: string[],
   ): Promise<{ name: string; secret: string }>;
   /** Deletes an ibl.ai API key. */
   revokeKey(id: string): Promise<void>;
-  /** Gives an agent a key limited to these toolsets and registers the server for it. */
+  /** Gives an agent a key of its own and registers the server for it, with these toolsets. */
   attachAgent(input: {
     agentId: string;
     agentName: string;
@@ -631,7 +635,12 @@ function addressOf(host: string): string {
 }
 
 /** One JSON-RPC call to the gateway with the signed-in user's session. */
-async function rpc(slug: string, method: string, params?: unknown) {
+async function rpc(
+  slug: string,
+  method: string,
+  params?: unknown,
+  headers: Record<string, string> = {},
+) {
   const platform = currentTenantKey();
   if (!platform) throw new Error("There is no signed-in platform, so the gateway was not called.");
   const auth = authorization();
@@ -642,12 +651,31 @@ async function rpc(slug: string, method: string, params?: unknown) {
       "Content-Type": "application/json",
       Accept: "application/json, text/event-stream",
       ...(auth ? { Authorization: auth } : {}),
+      ...headers,
     },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) }),
   });
   if (res.status === 401 || res.status === 403) void signOutIfEnded();
   const body = parseBody(await res.text());
   return { status: res.status, statusText: res.statusText || String(res.status), body };
+}
+
+/** Refuses a server that ignores TOOLSETS_HEADER: it would lend an agent's Owner key everything. */
+async function assertKeepsToToolsets(slug: string): Promise<void> {
+  let lent: string[] | null;
+  try {
+    // No toolset can have this name, so a server that reads the header says it lends none.
+    const r = await rpc(slug, "initialize", undefined, { [TOOLSETS_HEADER]: "(none)" });
+    lent = lentTo(r.body, r.statusText);
+  } catch (err) {
+    throw new Error(`Checking the deployed server failed: ${messageOf(err) ?? "no answer"}`);
+  }
+  if (!lent || lent.length) {
+    throw new Error(
+      "This platform’s ontology server does not keep an agent to its toolsets: update the " +
+        "server, then attach the agent again.",
+    );
+  }
 }
 
 const filenameOf = (disposition: string | null) =>
@@ -715,7 +743,9 @@ function useLiveActions(): Actions {
         return ibl.issueKey(keyNameFor(slug, label), toolsets);
       },
       revokeKey: (id) => ibl.revokeKey(id),
-      attachAgent: ({ agentId, agentName, slug, toolsets }) => {
+      attachAgent: async ({ agentId, agentName, slug, toolsets }) => {
+        // Pages hosted elsewhere can be newer than the server they reach.
+        if (relaying()) await assertKeepsToToolsets(slug);
         const label = agentName.replace(/[^A-Za-z0-9 ._-]/g, "");
         const url = `${endpointOf(slug)}?agent=${encodeURIComponent(label)}`;
         return ibl.attachAgent({ agentId, agentName, slug, url, toolsets });

@@ -159,9 +159,9 @@ folder; a platform with none answers `503` “No engine is connected” ([networ
 - When ibl.ai does not answer (a 5xx or a 429), or a firewall in front of it blocks the call, the host
   answers `503`, says which, and keeps nothing. A firewall's `403` is told from ibl.ai's own, which
   says why in `detail` or is `{}`. Any other refusal from ibl.ai is passed on in ibl.ai's own words.
-- Cloudflare, in front of `api.iblai.app`, blocks step 3 on some networks. There an administrator
-  still gets in through step 2; an API key limited to toolsets, or a member with a grant, does not
-  until ibl.ai lets the call through.
+- When a firewall blocks step 3 alone, an administrator still gets in through step 2, and so does an
+  API key an administrator made with Owner permissions, the kind the console makes. An API key
+  limited to toolsets, or a member with a grant, does not until ibl.ai lets the call through.
 
 ## 7. As implemented in this console
 

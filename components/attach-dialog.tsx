@@ -18,7 +18,7 @@ import type { AgentOption, ServerRow } from "@/lib/view/types";
 const select =
   "h-9 w-full rounded-md border border-[var(--border-color)] bg-[#f9fafb] px-2.5 text-sm";
 
-/** Gives an ibl.ai agent a key for a server's toolsets; without `slug` it asks for the server. */
+/** Gives an ibl.ai agent a server and the toolsets ticked; without `slug` it asks for the server. */
 export function AttachDialog({
   open,
   onOpenChange,
@@ -38,7 +38,7 @@ export function AttachDialog({
           <DialogDescription className="text-[13px] text-gray-600">
             {servedLocally()
               ? "This server answers on this machine only, so agents on ibl.ai cannot call it. Use an MCP client on this machine, with a token from Tokens & Origins."
-              : "The agent gets its own ibl.ai API key, limited to the toolsets you tick, and the server is registered for it."}
+              : "The agent gets its own ibl.ai API key with your permissions, and the server is registered for it. It reaches only the toolsets you tick."}
           </DialogDescription>
         </DialogHeader>
         {/* mounted only while open, so the reads wait for it and each opening starts fresh */}

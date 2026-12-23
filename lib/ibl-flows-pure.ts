@@ -57,10 +57,13 @@ const safe = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
+// How the name of every key the console makes starts.
+const KEY_PREFIX = "ontology-";
+
 /** An agent's key name, `ontology-<slug>-<agent>`, in letters, digits and dashes only. */
 export function keyNameFor(slug: string, agentName: string): string {
   const agent = safe(agentName).slice(0, 40).replace(/-+$/, "");
-  return `ontology-${safe(slug) || "server"}-${agent || "agent"}`;
+  return `${KEY_PREFIX}${safe(slug) || "server"}-${agent || "agent"}`;
 }
 
 /** The settings write that adds a server: tool_slugs ∪ {"mcp"}, mcp_servers ∪ {id}, tools on. */
@@ -93,23 +96,30 @@ export type KeyDetail = {
   name: string;
   created: string | null;
   expires: string | null;
+  mode?: string; // "owner" (Owner permissions) or "token_policies"
   policies?: { id: number; name?: string | null }[];
   groups?: { id: number; name?: string | null }[];
 };
 
 const day = (iso: string | null) => (iso ? iso.slice(0, 10) : "—");
 
-/** The keys that carry at least one ontology policy, as the Tokens table shows them. */
+/** The keys that carry an ontology policy, and the console's own with Owner permissions. */
 export function keyRows(keys: readonly KeyDetail[]): KeyRow[] {
   const names = (list: { name?: string | null }[] | undefined) =>
     (list ?? []).map((x) => x.name ?? "").filter(Boolean);
+  const owner = (k: KeyDetail) => k.mode === "owner";
   return keys
-    .filter((k) => names(k.policies).some((p) => p.startsWith(POLICY_PREFIX)))
+    .filter(
+      (k) =>
+        names(k.policies).some((p) => p.startsWith(POLICY_PREFIX)) ||
+        (owner(k) && k.name.startsWith(KEY_PREFIX)),
+    )
     .map((k) => ({
       id: k.name,
       name: k.name,
       created: day(k.created),
       expires: day(k.expires),
+      owner: owner(k),
       policies: names(k.policies),
       groups: names(k.groups),
     }));
@@ -141,12 +151,18 @@ function words(value: unknown): string {
   return value == null ? "" : String(value);
 }
 
+// A browser's words for a call with no answer, or with one it may not read: a firewall's page.
+const UNANSWERED = /^(failed to fetch|networkerror|load failed)/i;
+const NO_ANSWER = "ibl.ai did not answer, or a firewall blocked the call";
+
 /** Why a call failed, in the platform's words; "" when it gave none. */
 export function reason(err: unknown): string {
-  if (err instanceof Error) return err.message;
+  if (err instanceof Error) return UNANSWERED.test(err.message) ? NO_ANSWER : err.message;
   if (err && typeof err === "object") {
     const o = err as { status?: unknown; data?: unknown; error?: unknown };
     const said = words(o.data ?? o.error).slice(0, 400);
+    // The SDK gives these a status of its own, 500.
+    if (typeof o.data === "string" && UNANSWERED.test(said)) return NO_ANSWER;
     if (said) return typeof o.status === "number" ? `${said} (HTTP ${o.status})` : said;
     if (typeof o.status === "number") return `HTTP ${o.status}, with no reason given`;
     return "";

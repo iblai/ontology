@@ -1,6 +1,7 @@
 // The gateway's JSON-RPC: what a caller may see and call on one server. Ported from the old
 // product's mcp_server/handlers.py, toolsets.py and ratelimit.py.
 
+import { TOOLSETS_HEADER } from "@/lib/ontology-rbac";
 import pkg from "@/package.json";
 import { SIGNED_HEADER, listApis } from "./apis";
 import type { Caller } from "./dm";
@@ -62,10 +63,12 @@ export async function handleMessage(ctx: RpcContext, message: unknown): Promise<
   try {
     if (method === "initialize") {
       const version = params.protocolVersion;
+      const toolsets = lentToolsets(ctx.caller.scope, ctx.serving);
       return reply(id, {
         // Echo the client's revision: this surface is the same under every one.
         protocolVersion: typeof version === "string" && version ? version : PROTOCOL_VERSION,
-        capabilities: { tools: {} },
+        // What this call is lent, so a console can tell a server that reads the header from an old one.
+        capabilities: { tools: {}, experimental: { [TOOLSETS_HEADER]: { toolsets } } },
         serverInfo: { name: `ontology-${ctx.slug}`, version: pkg.version },
       });
     }
@@ -99,6 +102,17 @@ export function lentToolsets(scope: Scope, serving: Serving): string[] {
       scope.toolsets.includes(t) ||
       (scope.allToolsets && !serving.writes.includes(t)),
   );
+}
+
+/** The server as a call that names its toolsets sees it: only those. Null (no header) names all. */
+export function onlyNamed(serving: Serving, header: string | null): Serving {
+  if (header === null) return serving;
+  const names = header.split(",").map((name) => name.trim());
+  return {
+    ...serving,
+    draft: { ...serving.draft, toolsets: serving.draft.toolsets.filter((t) => names.includes(t)) },
+    members: Object.fromEntries(Object.entries(serving.members).filter(([t]) => names.includes(t))),
+  };
 }
 
 const WINDOW_MS = 60_000;

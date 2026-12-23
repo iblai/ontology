@@ -30,7 +30,14 @@ import {
   withUndo,
 } from "@/lib/ibl-flows-pure";
 import { currentTenantKey } from "@/lib/iblai/tenant";
-import { ALL_VERBS, NAME, POLICY_PREFIX, VERBS, toolsetResource } from "@/lib/ontology-rbac";
+import {
+  ALL_VERBS,
+  NAME,
+  POLICY_PREFIX,
+  TOOLSETS_HEADER,
+  VERBS,
+  toolsetResource,
+} from "@/lib/ontology-rbac";
 import type { AgentOption, AgentRow, KeyRow, Query, RoleRow } from "@/lib/view/types";
 import { iblaiStore } from "@/store/iblai-store";
 
@@ -156,7 +163,7 @@ export function useRoleRows(): Query<RoleRow[]> {
   return shape(skip, "Reading the platform’s ontology policies", data, q);
 }
 
-/** API keys of this platform that carry at least one ontology policy. */
+/** API keys of this platform that carry an ontology policy or that the console made. */
 export function useKeyRows(): Query<KeyRow[]> {
   const { org, skip } = who();
   const list = useGetApiKeysQuery({ platformKey: org }, { skip });
@@ -396,25 +403,32 @@ export async function ensureRoles(toolsets: string[]): Promise<number[]> {
   return ids;
 }
 
-/** Creates an API key limited to the toolsets' policies. The secret is returned once. */
+/**
+ * Creates an API key with Owner permissions, which reaches what its maker does, or one limited to
+ * the toolsets' policies. The secret is returned once.
+ */
 export async function issueKey(
   name: string,
-  toolsets: string[],
+  toolsets?: string[],
 ): Promise<{ name: string; secret: string }> {
+  signedIn();
   // One key is addressed by its name in a URL segment, so the name keeps to the same rule.
   if (!NAME.test(name)) {
     throw new Error(`“${name}” cannot name a key: letters, digits, - and _ only.`);
   }
-  if (!toolsets.length) {
+  if (toolsets && !toolsets.length) {
     throw new Error("Choose at least one toolset: a key limited to none reaches nothing.");
   }
-  const policies = await ensureRoles(toolsets);
+  const policies =
+    toolsets &&
+    (await ensureRoles(toolsets).catch((err: Error) => {
+      throw new Error(`${err.message} A key with Owner permissions needs no policy.`);
+    }));
+  const requestBody = policies
+    ? { name, mode: "token_policies" as const, policies_to_add: policies }
+    : { name, mode: "owner" as const };
   const made = await at(`Creating the API key “${name}”`, () =>
-    dispatch(
-      apiKeysApiSlice.endpoints.createApiKey.initiate({
-        requestBody: { name, mode: "token_policies", policies_to_add: policies },
-      }),
-    ).unwrap(),
+    dispatch(apiKeysApiSlice.endpoints.createApiKey.initiate({ requestBody })).unwrap(),
   );
   // The DM answers the secret once, as `key` (PlatformApiKeySerializer).
   if (!made.key) {
@@ -455,9 +469,9 @@ const editSettings = mentorCustomApiSlice.endpoints.editMentorJson as unknown as
 >;
 
 /**
- * Connects an agent to a server: a key limited to the toolsets, an MCP server registered for
- * the agent with that key, and the agent's settings told to use it. A step that fails undoes
- * the steps before it, in reverse, and the error says what was undone.
+ * Connects an agent to a server: a key with Owner permissions, an MCP server registered for the
+ * agent with that key and the toolsets it may use, and the agent's settings told to use it. A step
+ * that fails undoes the steps before it, in reverse, and the error says what was undone.
  */
 export async function attachAgent(input: {
   agentId: string;
@@ -468,6 +482,7 @@ export async function attachAgent(input: {
 }): Promise<void> {
   const { org, userId } = signedIn();
   const { agentId, agentName, slug, url, toolsets } = input;
+  if (!toolsets.length) throw new Error("Choose at least one toolset for the agent.");
   const description = `The ontology gateway’s ${slug} server, limited to ${toolsets.join(", ")}.`;
   let secret = "";
   let serverId = 0;
@@ -476,7 +491,7 @@ export async function attachAgent(input: {
     {
       step: "Issuing the agent’s API key",
       run: async () => {
-        const key = await issueKey(keyNameFor(slug, agentName), toolsets);
+        const key = await issueKey(keyNameFor(slug, agentName));
         secret = key.secret;
         return { what: "the API key", run: () => revokeKey(key.name) };
       },
@@ -498,6 +513,8 @@ export async function attachAgent(input: {
               auth_scope: "platform",
               is_enabled: true,
               credentials: `Api-Token ${secret}`,
+              // The key reaches every toolset: this keeps the agent to the ones chosen.
+              extra_headers: { [TOOLSETS_HEADER]: toolsets.join(",") },
               mentor: agentId,
             },
           }),

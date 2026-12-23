@@ -18,6 +18,9 @@ export const POLICY_PREFIX = "Ontology: ";
 // One segment of a resource: letters, digits, - and _ only.
 export const NAME = /^[A-Za-z0-9_-]+$/;
 
+/** The header a call names its toolsets in, comma-separated: the gateway serves it only those. */
+export const TOOLSETS_HEADER = "x-ontology-toolsets";
+
 export const ALL_TOOLSETS = `${ROOT}toolsets/`;
 export const CONSOLE = `${ROOT}console/`;
 export const toolsetResource = (name: string) => `${ROOT}toolsets/${name}/`;

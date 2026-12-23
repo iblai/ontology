@@ -434,7 +434,11 @@ export const demoServerActivity: ServerActivityView = {
   spark: mock.sparklines,
 };
 
-export const demoKeys: KeyRow[] = mock.apiKeys.map((k) => ({ ...k, id: k.name }));
+export const demoKeys: KeyRow[] = mock.apiKeys.map((k) => ({
+  ...k,
+  id: k.name,
+  owner: false,
+}));
 
 export const demoAgents: AgentRow[] = mock.agents.map((a) => ({ ...a, id: a.name }));
 
