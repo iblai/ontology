@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.3](https://github.com/iblai/ontology/compare/v1.3.2...v1.3.3) (2026-12-23)
+
+### Documentation
+
+* keep AO_URL on by default and set ONTOLOGY_PLATFORM beside it ([0b34415](https://github.com/iblai/ontology/commit/0b34415eaf1d0d8a819018b9740a8f5044b49cab))
+
 ## [1.3.2](https://github.com/iblai/ontology/compare/v1.3.1...v1.3.2) (2026-12-23)
 
 ### Documentation
