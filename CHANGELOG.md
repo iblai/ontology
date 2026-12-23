@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.0](https://github.com/iblai/ontology/compare/v1.3.4...v1.4.0) (2026-12-23)
+
+### Features
+
+* switch to the server's ONTOLOGY_PLATFORM on opening and sign out non-members ([62f709f](https://github.com/iblai/ontology/commit/62f709f1b5ebc0d8cdf9b4736f7adc316680376b))
+
 ## [1.3.4](https://github.com/iblai/ontology/compare/v1.3.3...v1.3.4) (2026-12-23)
 
 ### Documentation
