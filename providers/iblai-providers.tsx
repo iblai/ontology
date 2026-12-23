@@ -27,7 +27,13 @@ import { iblaiStore } from "@/store/iblai-store";
 import { LocalStorageService } from "@/lib/iblai/storage-service";
 import config from "@/lib/iblai/config";
 import { currentTenantKey, type TenantEntry } from "@/lib/iblai/tenant";
-import { redirectToAuthSpa, switchPlatform } from "@/lib/iblai/auth-utils";
+import {
+  leaveForSignIn,
+  redirectToAuthSpa,
+  renewIfEnded,
+  renewSession,
+  switchPlatform,
+} from "@/lib/iblai/auth-utils";
 import { isDemo } from "@/lib/iblai/session";
 import { RadixPointerEventsGuard } from "@/components/radix-pointer-events-guard";
 import { LoadingScreen } from "@/components/loading-screen";
@@ -53,9 +59,21 @@ export function IblaiProviders({ children }: { children: ReactNode }) {
   const [isInitialized] = useState(() => {
     if (typeof window === "undefined" || demo) return true;
     try {
-      initializeDataLayer(config.dmUrl(), config.lmsUrl(), config.legacyLmsUrl(), storageService, {
-        401: () => redirectToAuthSpa(undefined, undefined, true),
-      });
+      initializeDataLayer(
+        config.dmUrl(),
+        config.lmsUrl(),
+        config.legacyLmsUrl(),
+        storageService,
+        { 403: () => void renewIfEnded() },
+        undefined,
+        // On a 401. Never settles: the page is leaving.
+        () => {
+          renewSession();
+          return new Promise<boolean>(() => {});
+        },
+        // LMS calls (the SDK's Profile dialog) go through the DM: the session holds no LMS token.
+        { edxProxy: true },
+      );
     } catch (e) {
       console.error("[ibl.ai] initializeDataLayer failed:", e);
     }
@@ -117,7 +135,7 @@ export function IblaiProviders({ children }: { children: ReactNode }) {
       <Toaster />
       <AuthProvider
         skip={isSsoRoute}
-        redirectToAuthSpa={redirectToAuthSpa}
+        redirectToAuthSpa={leaveForSignIn}
         username={username}
         pathname={pathname ?? "/"}
         storageService={storageService}
@@ -146,7 +164,8 @@ export function IblaiProviders({ children }: { children: ReactNode }) {
               }
             }}
             saveTenant={(t: string) => localStorage.setItem("tenant", t)}
-            onAuthFailure={(reason: string) => {
+            onAuthFailure={async (reason: string) => {
+              if (await renewIfEnded()) return;
               console.error("[TenantProvider] Auth failure:", reason);
               // The stored platform refused the user: sign in again with none, once per tab.
               if (!sessionStorage.getItem(REAUTH_WITHOUT_PLATFORM)) {
@@ -165,7 +184,7 @@ export function IblaiProviders({ children }: { children: ReactNode }) {
               window.location.href = "/";
             }}
             handleTenantSwitch={(tenant, saveRedirect) => switchPlatform(tenant, saveRedirect)}
-            redirectToAuthSpa={redirectToAuthSpa}
+            redirectToAuthSpa={leaveForSignIn}
             username={username}
             fallback={LOADING}
           >

@@ -43,6 +43,7 @@ import type {
   HostSystemTest,
   HostToolset,
 } from "@/lib/host/types";
+import { renewIfEnded } from "@/lib/iblai/auth-utils";
 import { currentTenantKey } from "@/lib/iblai/tenant";
 import { PLATFORM_HEADER } from "@/lib/platform";
 import { relaying, SERVER_HEADER, storedServer } from "@/lib/server-address";
@@ -99,6 +100,10 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, HostQueryError> = asyn
   const e = r.error;
   // A body that is not JSON keeps its real status as originalStatus.
   const status = "originalStatus" in e ? e.originalStatus : e.status;
+  if ((status === 401 || status === 403) && (await renewIfEnded())) {
+    // Never settles: the page is leaving.
+    return new Promise<never>(() => {});
+  }
   const statusText = r.meta?.response?.statusText || String(status);
   const data = "data" in e ? e.data : undefined;
   const message = "error" in e && !data ? e.error : errorMessage(data, statusText);

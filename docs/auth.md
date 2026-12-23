@@ -27,7 +27,7 @@ The SDK's per-tab auth storage, mirrored by the app (`lib/auth-storage.ts`):
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | `axd_token`, `axd_token_expires`                         | token for the analytics/AXD service                                                                                              | short-lived; expiry stored as ISO date |
 | `dm_token`, `dm_token_expires`                           | token for the data-manager service (`…/dm/api/…`, which is where MCP servers, RBAC, api-tokens, org metadata and analytics live) | short-lived                            |
-| `edx_jwt_token`                                          | LMS JWT; **not used by this console** (no LMS calls)                                                                             | —                                      |
+| `edx_jwt_token`                                          | LMS JWT; **not used by this console**: its LMS calls go through the DM (section 3)                                               | —                                      |
 | `userData`, `user_metadata`                              | the signed-in user and their metadata                                                                                            | session                                |
 | `current_tenant`, `tenant`, `tenants`, `visiting_tenant` | the active platform (`current_tenant`, an object; `tenant`, its key), memberships                                                | session                                |
 
@@ -44,17 +44,19 @@ ibl.ai: that console, in passing, and the server. Neither stores it.
 
 From `features/utils.ts` in the OS:
 
-| Service                             | Header                               |
-| ----------------------------------- | ------------------------------------ |
-| DM (`config.dmUrl()`, `…/dm/api/…`) | `Authorization: Token <dm_token>`    |
-| AXD (`config.axdUrl()`)             | `Authorization: Token <axd_token>`   |
-| LMS (`config.lmsUrl()`)             | `Authorization: JWT <edx_jwt_token>` |
-| anything else                       | `Authorization: Token <dm_token>`    |
+| Service                                           | Header                             |
+| ------------------------------------------------- | ---------------------------------- |
+| DM (`config.dmUrl()`, `…/dm/api/…`)               | `Authorization: Token <dm_token>`  |
+| AXD (`config.axdUrl()`)                           | `Authorization: Token <axd_token>` |
+| LMS, through the DM's edX proxy (`…/dm/v1/lms/…`) | `Authorization: Token <dm_token>`  |
+| anything else                                     | `Authorization: Token <dm_token>`  |
 
 Two things follow for this console:
 
 - Every ibl.ai call the console makes (MCP servers, API keys, RBAC, agents) is a DM call, so the
-  browser sends `Token <dm_token>` to `https://ext.ibl.ai/dm/api/…`.
+  browser sends `Token <dm_token>` to `https://ext.ibl.ai/dm/api/…`. What the SDK sends to
+  the LMS, such as saving its Profile dialog, takes the DM's edX proxy, which needs DM 4.444.0 or
+  later.
 - The scheme is `Token`, not `Bearer`. The DM API answers `Bearer` with `401`. Platform API keys
   (the long-lived ones created under **API** or by the console) use a third scheme, `Api-Token`, and
   are what agents and CLIs present to the gateway. The DM endpoints that manage API keys accept
@@ -62,17 +64,27 @@ Two things follow for this console:
 
 ## 4. Expiry, refresh, 401
 
-- Before using a token the SDK checks `*_token_expires`. `hasNonExpiredAuthToken()` gates the first
-  render.
-- On expiry, or on any `401` from ibl.ai, the OS sends the browser to the auth app's
-  `/login/complete?redirect-to=<origin>&redirect-path=<current path>&tenant=<key>`
-  (`lib/token-refresh.ts`). The auth app re-mints the pair from its own first-party session and
-  returns the person to the same page with the session intact. If that session is gone it falls
-  through to `/login?logout=1` with the same return address: one sign-in, back where they were.
-- Embedded in an iframe (the OS inside another app) it instead posts `authExpired` to the host and
-  waits for a fresh payload (`axd_token`, `dm_token`, `tenant`), then replays the failed request.
-  The console is not embedded, so it uses the redirect path.
-- Logout: clear storage, redirect to `<auth>/logout?redirect-to=<origin>&tenant=<key>`.
+An ended session is renewed, not signed out. The browser goes to the auth app's
+`/login/complete?redirect-to=<origin>&redirect-path=<current path and query>&tenant=<key>`, which
+mints a new pair from its own first-party session and returns the person to the same page. If that
+session is gone too, it falls through to `/login?logout=1` with the same return address: one sign-in,
+back where they were. What was typed on the page and not saved is lost.
+
+The console renews when:
+
+- **A page opens and a stored `*_token_expires` has passed.** The SDK asks for a sign-out here.
+- **ibl.ai answers one of the SDK's calls `401`.**
+- **A call is refused and the session is what ended.** A `403` from ibl.ai, or a `401` or `403` from the
+  host, can be about a permission instead, so the console asks ibl.ai for one read that answers an
+  ended session `401`. On any other answer the refusal is shown as it came. ibl.ai still answers an
+  ended session `403` on some calls, such as credentials and search, and before DM 6.24.1 on most.
+
+A session refused within a minute of a sign-in is not renewed again, which would loop. The person is
+signed out of ibl.ai and its form opens, with the same page to return to.
+
+The OS inside an iframe asks its host for a fresh session instead. The console is not embedded.
+
+Logout: clear storage, redirect to `<auth>/logout?redirect-to=<origin>&tenant=<key>`.
 
 ## 5. Platform
 
@@ -144,15 +156,16 @@ folder; a platform with none answers `503` “No engine is connected” ([networ
 Sign-in is wired with the iblai/vibe starter's provider chain (`/iblai-vibe-auth`), on the
 platform of the sign-in:
 
-| File                                                         | Role                                                                                                                                                                                              |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `providers/iblai-providers.tsx`                              | `initializeDataLayer` → Redux store → `AuthProvider` → `PlatformGate` → `TenantProvider`. Redirects to the auth app when there is no valid session; persists re-minted tokens on platform switch. |
-| `providers/platform-gate.tsx`                                | Switches the session to the server's `ONTOLOGY_PLATFORM`, or signs out a person who does not belong to it (section 5).                                                                            |
-| `app/(auth)/sso-login-complete/page.tsx`                     | The SDK `SsoLogin` callback. Lives outside the providers so it can store the tokens before `AuthProvider` checks them.                                                                            |
-| `lib/iblai/config.ts`                                        | Service URLs. Defaults to the hosted platform; `NEXT_PUBLIC_API_BASE_URL` / `NEXT_PUBLIC_AUTH_URL` point it elsewhere (e.g. `https://ext.ibl.ai`).                                                |
-| `lib/iblai/auth-utils.ts`, `tenant.ts`, `storage-service.ts` | Redirect to the auth app, logout, the platform of the sign-in (`current_tenant` / `tenant`), the storage adapter the SDK expects.                                                                 |
-| `lib/iblai/session.tsx`                                      | Reads the stored session (user, email, tenants, `is_admin`) for the shell. Holds the User/Admin switch state. Stores nothing.                                                                     |
-| `store/iblai-store.ts`                                       | The SDK's RTK Query slices.                                                                                                                                                                       |
+| File                                                         | Role                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `providers/iblai-providers.tsx`                              | `initializeDataLayer` → Redux store → `AuthProvider` → `PlatformGate` → `TenantProvider`. Redirects to the auth app when there is no valid session, and to renew an ended one (section 4); persists re-minted tokens on platform switch. |
+| `providers/platform-gate.tsx`                                | Switches the session to the server's `ONTOLOGY_PLATFORM`, or signs out a person who does not belong to it (section 5).                                                                                                                   |
+| `app/(auth)/sso-login-complete/page.tsx`                     | The SDK `SsoLogin` callback. Lives outside the providers so it can store the tokens before `AuthProvider` checks them. Lands only on a path of this origin.                                                                              |
+| `lib/iblai/config.ts`                                        | Service URLs. Defaults to the hosted platform; `NEXT_PUBLIC_API_BASE_URL` / `NEXT_PUBLIC_AUTH_URL` point it elsewhere (e.g. `https://ext.ibl.ai`).                                                                                       |
+| `lib/iblai/auth-utils.ts`, `tenant.ts`, `storage-service.ts` | Redirect to the auth app, renewal, logout, the platform of the sign-in (`current_tenant` / `tenant`), the storage adapter the SDK expects.                                                                                               |
+| `lib/iblai/session-check.ts`                                 | After a refusal, asks ibl.ai whether the session has ended (section 4). From iblai/base.                                                                                                                                                 |
+| `lib/iblai/session.tsx`                                      | Reads the stored session (user, email, tenants, `is_admin`) for the shell. Holds the User/Admin switch state. Stores nothing.                                                                                                            |
+| `store/iblai-store.ts`                                       | The SDK's RTK Query slices.                                                                                                                                                                                                              |
 
 Configuration (`.env.local`, not committed; template in `.env.example`):
 

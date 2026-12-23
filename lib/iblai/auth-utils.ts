@@ -8,7 +8,13 @@
 import { clearCurrentTenantCookie, handleTenantSwitch } from "@iblai/iblai-js/web-utils";
 import config from "./config";
 import { SWITCHED_AT } from "./served-platform";
+import { signInIfSessionEnded } from "./session-check";
 import { currentTenantKey } from "./tenant";
+
+/** When a sign-in last landed in this tab. */
+export const SIGNED_IN_AT = "ontology_signed_in_at";
+/** A session refused this soon after a sign-in is not cured by renewing it. */
+export const REFUSED_AGAIN_MS = 60_000;
 
 /** Check if running inside a Tauri app. */
 export function isTauri(): boolean {
@@ -35,6 +41,9 @@ function getRedirectOrigin(): string {
   return origin;
 }
 
+/** The page to come back to, with its query. */
+const here = () => `${window.location.pathname}${window.location.search}`;
+
 /** Redirect the browser to the ibl.ai Auth SPA for login. */
 export async function redirectToAuthSpa(
   redirectTo?: string,
@@ -43,7 +52,7 @@ export async function redirectToAuthSpa(
   saveRedirect?: boolean,
 ) {
   const redirectOrigin = getRedirectOrigin();
-  const path = redirectTo ?? (typeof window !== "undefined" ? window.location.pathname : "/");
+  const path = redirectTo ?? (typeof window !== "undefined" ? here() : "/");
 
   if (saveRedirect) {
     localStorage.setItem("redirectTo", path);
@@ -61,14 +70,54 @@ export async function redirectToAuthSpa(
   window.location.href = authUrl;
 }
 
-/** Check whether a non-expired auth token exists in localStorage. */
-export function hasNonExpiredAuthToken(): boolean {
-  if (typeof window === "undefined") return false;
-  const token = localStorage.getItem("axd_token");
-  if (!token) return false;
-  const expiry = localStorage.getItem("axd_token_expires");
-  if (!expiry) return false;
-  return new Date(expiry) > new Date();
+/** Where an ended session is renewed: the Auth SPA mints new tokens, or shows its form. */
+export function tokenRefreshUrl(): string {
+  const params = new URLSearchParams({
+    "redirect-to": getRedirectOrigin(),
+    "redirect-path": here(),
+  });
+  const platform = currentTenantKey();
+  if (platform) params.set("tenant", platform);
+  return `${config.authUrl()}/login/complete?${params}`;
+}
+
+/** The landing's guard: appended to the origin, a path like `@evil.example` would leave it. */
+export function safeRedirectPath(path: string): string {
+  return /^\/(?![/\\])/.test(path) ? path : "/";
+}
+
+/** Renews an ended session and returns to this page. */
+export function renewSession(): void {
+  // Refused right after a sign-in: renewing again would loop, so sign out.
+  if (Date.now() - Number(sessionStorage.getItem(SIGNED_IN_AT)) < REFUSED_AGAIN_MS) {
+    void redirectToAuthSpa(undefined, undefined, true, true);
+    return;
+  }
+  // The landing would prefer a path left here to this page's.
+  localStorage.removeItem("redirectTo");
+  window.location.href = tokenRefreshUrl();
+}
+
+/** Whether a stored token is past its date. */
+function sessionExpired(): boolean {
+  return ["axd_token_expires", "dm_token_expires"].some((key) => {
+    const date = localStorage.getItem(key);
+    return !!date && new Date(date) <= new Date();
+  });
+}
+
+/** After a refusal: true when the session has ended, and the page is leaving to renew it. */
+export async function renewIfEnded(): Promise<boolean> {
+  if (!sessionExpired()) return signInIfSessionEnded(config.dmUrl(), renewSession);
+  renewSession();
+  return true;
+}
+
+/** The redirect given to the SDK, which would sign an ended session out: here it is renewed. */
+export async function leaveForSignIn(...args: Parameters<typeof redirectToAuthSpa>) {
+  const [, , logout] = args;
+  if (logout && (await renewIfEnded())) return;
+  await redirectToAuthSpa(...args);
 }
 
 /** Handle logout: clear state and redirect to the Auth SPA logout page, for `tenant`'s sign-in. */

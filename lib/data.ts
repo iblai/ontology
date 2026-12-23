@@ -24,6 +24,7 @@ import type {
 } from "@/lib/host/types";
 import * as ibl from "@/lib/ibl-flows";
 import { keyNameFor } from "@/lib/ibl-flows-pure";
+import { renewIfEnded } from "@/lib/iblai/auth-utils";
 import { isDemo } from "@/lib/iblai/session";
 import { currentTenantKey } from "@/lib/iblai/tenant";
 import { mcpPath } from "@/lib/platform";
@@ -644,6 +645,7 @@ async function rpc(slug: string, method: string, params?: unknown) {
     },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) }),
   });
+  if (res.status === 401 || res.status === 403) void renewIfEnded();
   const body = parseBody(await res.text());
   return { status: res.status, statusText: res.statusText || String(res.status), body };
 }
@@ -657,6 +659,7 @@ async function downloadExport(): Promise<void> {
     headers: { "Content-Type": "application/json", ...hostHeaders() },
     body: "{}",
   });
+  if (res.status === 401 || res.status === 403) void renewIfEnded();
   if (!res.ok) throw new Error(errorMessage(parseBody(await res.text()), res.statusText));
   const blob = await res.blob();
   const name = decodeURIComponent(filenameOf(res.headers.get("content-disposition")) ?? "model");
