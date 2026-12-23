@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.4](https://github.com/iblai/ontology/compare/v1.3.3...v1.3.4) (2026-12-23)
+
+### Documentation
+
+* make agents ask for the platform key before they start the server ([6c1955c](https://github.com/iblai/ontology/commit/6c1955c5909b131ac135640d51465e65d8050cbf))
+
 ## [1.3.3](https://github.com/iblai/ontology/compare/v1.3.2...v1.3.3) (2026-12-23)
 
 ### Documentation
