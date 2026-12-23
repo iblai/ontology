@@ -25,9 +25,12 @@ Asked to run the server on this machine, set the engine up yourself, without ask
    [With Docker](docs/dev_local.md#with-docker) and skip its install block. If not, follow
    [Without Docker](docs/dev_local.md#without-docker); do not install Docker for this. If `.dev/engine`
    or `deploy/.env` exists, keep to the way that made it: never both on one machine.
-3. **Ask only for what you cannot know**: the ibl.ai platform key (`ONTOLOGY_PLATFORM`), and `sudo`
+3. **Keep `AO_URL` on.** In `.env.local`, as in `.env.example`, `AO_URL=http://127.0.0.1:3100` stays
+   uncommented, with `ONTOLOGY_PLATFORM` set beside it. Without the platform the server refuses to
+   start and `/api/host/health` answers `503`: set the platform, never comment `AO_URL` out.
+4. **Ask only for what you cannot know**: the ibl.ai platform key (`ONTOLOGY_PLATFORM`), and `sudo`
    when it wants a password. Then the user runs that block.
-4. **Check the engine, not only the console**: the `curl` of step 1 must answer, then
+5. **Check the engine, not only the console**: the `curl` of step 1 must answer, then
    `curl -fsS http://127.0.0.1:3000/api/host/health`.
 
 Never print `.dev/secrets`, `.dev/console.env`, `.dev/engine/.env` or `/secrets/*`. For a server
