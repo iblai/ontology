@@ -148,8 +148,9 @@ folder; a platform with none answers `503` “No engine is connected” ([networ
 - **The gateway** (`/<platform>/<slug>/mcp`, and under `/iblai` on the server's second address)
   answers `401` without a usable credential and `403` when the credential reaches no toolset. What
   a grant reaches is in [guides/permissions.md](guides/permissions.md).
-- When ibl.ai does not answer (a 5xx or a 429), the host answers `503` and keeps nothing. Any other
-  refusal from ibl.ai is passed on in ibl.ai's own words.
+- When ibl.ai does not answer (a 5xx or a 429), or a firewall in front of it blocks the call, the host
+  answers `503`, says which, and keeps nothing. A firewall's `403` is told from ibl.ai's own, which
+  says why in `detail` or is `{}`. Any other refusal from ibl.ai is passed on in ibl.ai's own words.
 
 ## 7. As implemented in this console
 

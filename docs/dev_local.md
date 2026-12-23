@@ -304,6 +304,10 @@ Without Docker, blocks 2 to 4 can be pasted again as they are.
 - **The `curl` ends with an error**: `journalctl --user -u 'ontology-engine-*' -n 30` says why
   the engine did not start.
 
+Either way, when a page says **a firewall in front of `api.iblai.app` blocked this server**, the call
+was stopped before ibl.ai saw it, and nothing on this machine is wrong. Send ibl.ai the `cf-ray` from
+the message, and press **Retry** once they let the call through.
+
 ## On a server
 
 Both server installs, [install_docker_local.md](install_docker_local.md) and

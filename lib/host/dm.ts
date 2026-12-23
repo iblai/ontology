@@ -73,7 +73,17 @@ const refused = (message: string) => new HostError(401, message);
 const isRefusal = (error: unknown): error is HostError =>
   error instanceof HostError && error.status === 401;
 
-/** One GET to the DM with the caller's credential; silence (no answer, 5xx, 429) is a 503. */
+/** Whether a firewall sent this 403: the DM's own says why in `detail`, or is `{}`. */
+async function fromFirewall(res: Response): Promise<boolean> {
+  if (res.status !== 403) return false;
+  const body: unknown = await res
+    .clone()
+    .json()
+    .catch(() => null);
+  return !isRecord(body) || (!("detail" in body) && Object.keys(body).length > 0);
+}
+
+/** One GET to the DM as the caller; silence (no answer, 5xx, 429) or a firewall's block is 503. */
 async function ask(
   path: string,
   scheme: Scheme,
@@ -96,6 +106,11 @@ async function ask(
   // 429: the platform throttles this call, which says nothing about the credential.
   if (res.status >= 500 || res.status === 429) {
     throw new HostError(503, `${unavailable}: the platform answered ${res.status}`);
+  }
+  if (await fromFirewall(res)) {
+    const by = `a firewall in front of ${new URL(url).host} blocked this server`;
+    const ray = res.headers.get("cf-ray");
+    throw new HostError(503, `${unavailable}: ${by}${ray ? ` (cf-ray ${ray})` : ""}`);
   }
   return res;
 }
