@@ -26,10 +26,12 @@ export type Caller = {
 
 const VERIFY_PATH = "/api/core/token/verify/";
 const PLATFORMS_PATH = "/api/core/users/platforms/";
+// Answers a platform's admins only, with a credential of that platform.
+const ADMIN_PATH = "/api/core/rbac/student-mentor-creation/status/";
 const GRANTS_PATH = "/v1/rbac/permissions/";
 const ANSWER_MS = 10_000;
 const MEMBER_MS = 300_000;
-const GRANTS_MS = 60_000; // grants, a refusal of them, and "no owner"
+const GRANTS_MS = 60_000; // grants, a refusal, and "no owner"
 // ponytail: 5,000 answers per map in this process, oldest dropped; a shared cache for several.
 const KEPT_MAX = 5_000;
 
@@ -42,9 +44,9 @@ const SCHEMES: Record<string, Scheme | "Bearer"> = {
 };
 
 type Kept<T> = { until: number; value: T };
-const members = new Map<string, Kept<Member>>();
-const unowned = new Map<string, Kept<true>>();
-const grantsKept = new Map<string, Kept<{ grants: Grants } | { refused: string }>>();
+type Refusal = { refused: string };
+const owners = new Map<string, Kept<Member | Refusal | null>>(); // null: a key with no owner
+const grantsKept = new Map<string, Kept<{ grants: Grants } | Refusal>>();
 
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
 // One credential never shares a kept answer across platforms: the platform is part of the key.
@@ -115,10 +117,12 @@ async function ask(
   return res;
 }
 
+/** The answer's JSON; null when this credential may not have it. 401 when the credential ended. */
 async function getJson(path: string, scheme: Scheme, credential: string, what: string) {
   const unavailable = `${what} verification unavailable`;
   const res = await ask(path, scheme, credential, unavailable);
-  if (res.status !== 200) throw refused(`${what} rejected.`);
+  if (res.status === 401) throw refused(await words(res));
+  if (res.status !== 200) return null;
   return res.json().catch(() => {
     throw new HostError(503, `${unavailable}: the platform’s answer is not JSON`);
   }) as Promise<unknown>;
@@ -138,12 +142,15 @@ async function words(res: Response): Promise<string> {
   return text.slice(0, 200) || `HTTP ${res.status}`;
 }
 
-async function askPlatform(scheme: Scheme, credential: string, platform: string): Promise<Member> {
+async function askPlatform(
+  scheme: Scheme,
+  credential: string,
+  platform: string,
+): Promise<Member | null> {
   const what = scheme === "Token" ? "DM token" : "API key";
   const user = await getJson(VERIFY_PATH, scheme, credential, what);
-  if (!isRecord(user)) throw refused(`${what} rejected.`);
-  const username = typeof user.username === "string" ? user.username : "";
-  if (!username) throw refused(`${what} response has no username.`);
+  if (!isRecord(user) || typeof user.username !== "string" || !user.username) return null;
+  const { username } = user;
   // The DM answers a user about their own memberships with the credential alone.
   const query = new URLSearchParams({ username });
   const memberships = await getJson(
@@ -152,7 +159,7 @@ async function askPlatform(scheme: Scheme, credential: string, platform: string)
     credential,
     "Platform memberships",
   );
-  if (!Array.isArray(memberships)) throw refused("Platform memberships rejected.");
+  if (!Array.isArray(memberships)) return null;
   return {
     username,
     email: typeof user.email === "string" ? user.email : "",
@@ -163,52 +170,68 @@ async function askPlatform(scheme: Scheme, credential: string, platform: string)
   };
 }
 
-/** The caller's grants on `platform`, refused unless it is the credential's own. Kept 60 s. */
+/** Empty grants, all an admin needs, once ibl.ai confirms them as one; null when it does not. */
+async function askAdmin(scheme: Scheme, credential: string, platform: string) {
+  const path = `${ADMIN_PATH}?${new URLSearchParams({ platform_key: platform })}`;
+  const res = await ask(path, scheme, credential, "Admin check unavailable").catch(() => null);
+  if (res?.status === 401) return { refused: await words(res) };
+  // A proxy's page can be a 200 too; ibl.ai's own answer names the platform.
+  const body: unknown = res?.status === 200 ? await res.json().catch(() => null) : null;
+  return isRecord(body) && body.platform_key === platform ? { grants: {} } : null;
+}
+
+async function askGrants(scheme: Scheme, credential: string, platform: string) {
+  const query = new URLSearchParams({ resource_paths: ROOT, recursive: "true" });
+  const res = await ask(`${GRANTS_PATH}?${query}`, scheme, credential, "Grants unavailable", {
+    "iblai-org": platform,
+  });
+  if (res.status !== 200) return { refused: await words(res) };
+  const body: unknown = await res.json().catch(() => null);
+  if (!isRecord(body)) {
+    throw new HostError(503, "Grants unavailable: the platform’s answer is no map");
+  }
+  return { grants: body as Grants };
+}
+
+/**
+ * The caller's grants on `platform`, refused unless it is the credential's own. Kept 60 s.
+ * For an `admin`, ibl.ai's admin check comes first: some networks block the call for grants.
+ */
 export async function platformGrants(
   scheme: Scheme,
   credential: string,
   platform: string,
+  admin = false,
 ): Promise<Grants> {
   const key = keyOf(scheme, credential, platform);
   let kept = recall(grantsKept, key);
   if (!kept) {
-    const query = new URLSearchParams({ resource_paths: ROOT, recursive: "true" });
-    const res = await ask(`${GRANTS_PATH}?${query}`, scheme, credential, "Grants unavailable", {
-      "iblai-org": platform,
-    });
-    if (res.status !== 200) kept = { refused: await words(res) };
-    else {
-      const body: unknown = await res.json().catch(() => null);
-      if (!isRecord(body)) {
-        throw new HostError(503, "Grants unavailable: the platform’s answer is no map");
-      }
-      kept = { grants: body as Grants };
-    }
+    kept =
+      (admin && (await askAdmin(scheme, credential, platform))) ||
+      (await askGrants(scheme, credential, platform));
     keep(grantsKept, key, kept, GRANTS_MS);
   }
   if ("refused" in kept) throw refused(kept.refused);
   return kept.grants;
 }
 
-/** Who the credential belongs to; null for an API key limited to its own policies. */
+/** Who the credential belongs to; null for an API key with its own policies. 401 when it ended. */
 export async function platformOwner(
   scheme: Scheme,
   credential: string,
   platform: string,
 ): Promise<Member | null> {
   const key = keyOf(scheme, credential, platform);
-  if (recall(unowned, key)) return null;
-  const known = recall(members, key);
-  if (known) return known;
-  try {
-    const member = await askPlatform(scheme, credential, platform);
-    keep(members, key, member, MEMBER_MS);
-    return member;
-  } catch (error) {
-    if (!isRefusal(error)) throw error;
-    keep(unowned, key, true, GRANTS_MS);
-    return null;
+  let owner = recall(owners, key);
+  if (owner === undefined) {
+    owner = await askPlatform(scheme, credential, platform).catch((error: unknown) => {
+      if (isRefusal(error)) return { refused: error.message };
+      throw error;
+    });
+    keep(owners, key, owner, owner && "username" in owner ? MEMBER_MS : GRANTS_MS);
   }
+  if (owner && "refused" in owner) throw refused(owner.refused);
+  return owner;
 }
 
 /** The scheme and credential of an Authorization header, or null when it carries none. */
@@ -243,15 +266,16 @@ export async function resolveCaller(
   const { credential } = given;
   const said: Partial<Record<Scheme, string>> = {};
   for (const scheme of schemesFor(given.scheme)) {
+    let who: Member | null;
     let grants: Grants;
     try {
-      grants = await platformGrants(scheme, credential, platform);
+      who = await platformOwner(scheme, credential, platform);
+      grants = await platformGrants(scheme, credential, platform, who?.adminHere);
     } catch (error) {
       if (!isRefusal(error)) throw error;
       said[scheme] = error.message;
       continue;
     }
-    const who = await platformOwner(scheme, credential, platform);
     const hash = sha256(credential);
     const held = scopeOf(grants);
     const scope = who?.adminHere ? adminScope(held) : held;

@@ -49,10 +49,11 @@ an agent. A key or an agent limited to several toolsets carries several policies
 | `Ontology: sis-raw`      | toolset `sis-raw` (counts as writing) | a few analysts, read-only login         |
 | `Ontology: slate-writes` | toolset `slate-writes`                | one service agent                       |
 
-When a call arrives at `/<platform>/<slug>/mcp`, the gateway asks ibl.ai what the credential is
-granted on that platform (ibl.ai refuses a credential of another platform) and lends the server's
-toolsets that grant reaches. `tools/list` shows only their tools; a `tools/call` outside them is
-refused. A caller that reaches nothing gets `403` before any tool is listed.
+When a call arrives at `/<platform>/<slug>/mcp`, the gateway asks ibl.ai whose credential it is
+(ibl.ai refuses a credential of another platform). A platform admin's is lent every toolset of the
+server; any other, the toolsets that its grants reach. `tools/list` shows only their tools; a
+`tools/call` outside them is refused. A caller that reaches nothing gets `403` before any tool is
+listed.
 
 To give a group a toolset, add the group to that toolset's policy on ibl.ai (**Management →
 Policies**). **Roles** in this console lists the `Ontology:` policies, read only.

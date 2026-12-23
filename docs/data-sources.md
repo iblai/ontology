@@ -160,8 +160,8 @@ The browser talks to two places:
 The route handlers keep no state of their own:
 
 - Every request carries the ibl.ai session (`Authorization: Token <dm_token>`) and its platform
-  (`x-ontology-platform: <platform key>`). The handler asks ibl.ai what that session is granted on
-  that platform and lets in a platform admin or a holder of the console grant. ibl.ai refuses a
+  (`x-ontology-platform: <platform key>`). The handler asks ibl.ai whose session it is, and lets
+  in an admin of that platform or a holder of the console grant there. ibl.ai refuses a
   session that does not belong to the platform. A server with an engine of its own refuses every
   platform but the one its `ONTOLOGY_PLATFORM` names before it asks ibl.ai. Details in
   [auth.md](auth.md).
@@ -177,8 +177,8 @@ Agent traffic uses a second path, straight to the platform's server:
 - `https://<host>/<platform>/<slug>/mcp` (and the second address,
   `https://<host>/iblai/<platform>/<slug>/mcp`) is the **gateway**. It refuses a credential sent
   over plain HTTP (except on loopback), checks `Origin` and `Host` against the server's lists, asks
-  ibl.ai what the caller's credential is granted on that platform (ibl.ai refuses a credential of another platform), limits the call
-  to the toolsets that grant reaches, and forwards to Toolbox on `127.0.0.1:<port>`. A Filesystem
+  ibl.ai what the caller's credential reaches on that platform (ibl.ai refuses a credential of another platform), limits the call
+  to those toolsets, and forwards to Toolbox on `127.0.0.1:<port>`. A Filesystem
   source's two tools it answers itself, not through Toolbox. It writes
   only its own log. On a console hosted elsewhere, its own `/<platform>/<slug>/mcp` answers `404`.
 - Toolbox listens on loopback only, so every call goes through the gateway. An OIDC ID token rides

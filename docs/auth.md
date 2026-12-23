@@ -114,15 +114,23 @@ demo mode follow the sign-in as before.
 
 ## 6. How this host checks a caller
 
-The host holds no ibl.ai secret. On every call it asks ibl.ai, with the caller's own credential
-and `iblai-org: <platform>`, what that credential is granted under `/custom/ontology/` on that
-platform, and who it belongs to. ibl.ai refuses unless the credential belongs to that platform.
+The host holds no ibl.ai secret. On every call it asks ibl.ai, with the caller's own credential:
+
+1. **Who it belongs to**, and whether they administer the platform. An ended credential is refused
+   here. An API key limited to its own policies belongs to no one.
+2. **For an administrator, whether ibl.ai confirms it.**
+   `GET /api/core/rbac/student-mentor-creation/status/?platform_key=<platform>` answers only that
+   platform's administrators, with a credential of that platform. They need no grant. It also passes
+   an owner's API key once the owner is no administrator, so step 1 always comes first.
+3. **For anyone else, what the credential is granted** under `/custom/ontology/` there:
+   `GET /v1/rbac/permissions/` with `iblai-org: <platform>`. It also decides for an administrator
+   whom step 2 does not confirm. ibl.ai refuses a credential of another platform.
+
 The platform is `x-ontology-platform` for the route handlers and the first part of the address for
 the gateway (the part after `/iblai` on the server's second address). The answers are kept in
-memory, keyed by a hash of the credential and the platform, and never written to disk: what the
-credential is granted for 60 seconds, who it belongs to and whether they administer the platform
-for 300 seconds. Revoking a key or removing a policy on ibl.ai takes effect within a minute;
-removing an administrator within five.
+memory, keyed by a hash of the credential and the platform, and never written to disk: step 1 for
+300 seconds, steps 2 and 3 for 60. Revoking a key or removing a policy on ibl.ai takes effect within
+a minute; removing an administrator within five.
 
 A server with an engine of its own (`AO_URL`) serves one platform, the one its `ONTOLOGY_PLATFORM`
 setting names, and checks that before it asks ibl.ai anything: a host call or a gateway call for
@@ -151,6 +159,9 @@ folder; a platform with none answers `503` “No engine is connected” ([networ
 - When ibl.ai does not answer (a 5xx or a 429), or a firewall in front of it blocks the call, the host
   answers `503`, says which, and keeps nothing. A firewall's `403` is told from ibl.ai's own, which
   says why in `detail` or is `{}`. Any other refusal from ibl.ai is passed on in ibl.ai's own words.
+- Cloudflare, in front of `api.iblai.app`, blocks step 3 on some networks. There an administrator
+  still gets in through step 2; an API key limited to toolsets, or a member with a grant, does not
+  until ibl.ai lets the call through.
 
 ## 7. As implemented in this console
 
