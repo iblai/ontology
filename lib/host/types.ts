@@ -277,6 +277,9 @@ export type HostEvent = {
 /** GET /api/host/health: a server answers here. */
 export type HostHealth = { ok: true };
 
+/** GET /api/host/platform: the one platform this server serves, or null for any. */
+export type HostPlatform = { platform: string | null };
+
 /* ---------- the gateway's tools, as an MCP client sees them ---------- */
 
 export type McpTool = {

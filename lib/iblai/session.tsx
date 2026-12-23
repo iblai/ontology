@@ -11,6 +11,7 @@
  */
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { useServedPlatform } from "@/providers/platform-gate";
 import config from "./config";
 import { currentTenantKey, readCurrentTenant, readTenants, type TenantEntry } from "./tenant";
 
@@ -56,7 +57,7 @@ function tenantLabel(t?: TenantEntry, fallback = "") {
   return name || fallback;
 }
 
-function readSession(): Session {
+function readSession(served: string | null): Session {
   const base = { mainPlatformKey: MAIN_PLATFORM_KEY, authUrl: config.authUrl() };
   if (isDemo()) {
     const tenants: TenantEntry[] = [
@@ -92,7 +93,8 @@ function readSession(): Session {
     /* storage unavailable */
   }
   const tenantKey = currentTenantKey();
-  const tenants = readTenants();
+  // A server of one platform has no other to switch to.
+  const tenants = readTenants().filter((t) => served === null || t.key === served);
   const currentTenant = readCurrentTenant() ?? tenants.find((t) => t.key === tenantKey);
   return {
     ...base,
@@ -111,7 +113,8 @@ function readSession(): Session {
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   // Providers above only render children once storage holds the session.
-  const [session] = useState(readSession);
+  const served = useServedPlatform();
+  const [session] = useState(() => readSession(served));
   const [adminMode, setAdminMode] = useState(true);
   const value = useMemo<Ctx>(
     () => ({ ...session, adminMode, setAdminMode, liveAdmin: session.isAdmin && adminMode }),

@@ -12,7 +12,9 @@ The shell is the ibl.ai one: the sidebar and header match os.ibl.ai, Open Sans, 
 
 **Header, left to right.** The platform menu lists every platform you belong to. The console works
 on the one you are signed in to; picking another signs you in to it (one ontology per platform,
-each with its own servers and engine). Then the current page. On the right: the User/Admin
+each with its own servers and engine). On a server that serves one platform (`ONTOLOGY_PLATFORM`) the
+menu lists that one: the console switches you to it as it opens, and signs you out when you do not
+belong to it. Then the current page. On the right: the User/Admin
 switch (admins only), the systems map, Billing (admins, opens the SDK billing tab), the
 notifications bell (SDK dropdown) and your profile menu (SDK; profile, help, sign out).
 

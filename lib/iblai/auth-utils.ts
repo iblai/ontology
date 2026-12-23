@@ -7,6 +7,7 @@
 
 import { clearCurrentTenantCookie, handleTenantSwitch } from "@iblai/iblai-js/web-utils";
 import config from "./config";
+import { SWITCHED_AT } from "./served-platform";
 import { currentTenantKey } from "./tenant";
 
 /** Check if running inside a Tauri app. */
@@ -70,11 +71,11 @@ export function hasNonExpiredAuthToken(): boolean {
   return new Date(expiry) > new Date();
 }
 
-/** Handle logout: clear state and redirect to the Auth SPA logout page. */
-export function handleLogout() {
-  const tenant = currentTenantKey();
+/** Handle logout: clear state and redirect to the Auth SPA logout page, for `tenant`'s sign-in. */
+export function handleLogout(tenant = currentTenantKey()) {
   const redirectOrigin = getRedirectOrigin();
   localStorage.clear();
+  sessionStorage.removeItem(SWITCHED_AT);
   let url = `${config.authUrl()}/logout?redirect-to=${redirectOrigin}`;
   if (tenant) url += `&tenant=${encodeURIComponent(tenant)}`;
   window.location.href = url;

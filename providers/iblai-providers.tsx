@@ -3,6 +3,7 @@
 /**
  * ibl.ai provider chain, from the iblai/vibe starter (/iblai-vibe-auth):
  * Redux store → AuthProvider (SSO redirect, token checks, cross-tab sync) →
+ * PlatformGate (the server's one platform) →
  * TenantProvider (platform membership and re-auth). Multi-platform: the
  * platform is the one the sign-in is for (lib/iblai/tenant.ts).
  *
@@ -30,6 +31,7 @@ import { redirectToAuthSpa, switchPlatform } from "@/lib/iblai/auth-utils";
 import { isDemo } from "@/lib/iblai/session";
 import { RadixPointerEventsGuard } from "@/components/radix-pointer-events-guard";
 import { LoadingScreen } from "@/components/loading-screen";
+import { PlatformGate } from "./platform-gate";
 
 const storageService = LocalStorageService.getInstance();
 const noopSubscribe = () => () => {};
@@ -123,51 +125,53 @@ export function IblaiProviders({ children }: { children: ReactNode }) {
         enableStorageSync={enableStorageSync}
         fallback={LOADING}
       >
-        <TenantProvider
-          skip={isSsoRoute}
-          currentTenant={tenantKey}
-          requestedTenant={tenantKey}
-          saveCurrentTenant={(t: TenantEntry) => {
-            localStorage.setItem("current_tenant", JSON.stringify(t));
-            localStorage.setItem("tenant", t.key);
-          }}
-          saveUserTenants={(t: unknown) => localStorage.setItem("tenants", JSON.stringify(t))}
-          saveUserTokens={(tokens: TokenResponse) => {
-            if (tokens?.axd_token) {
-              localStorage.setItem("axd_token", tokens.axd_token.token);
-              localStorage.setItem("axd_token_expires", tokens.axd_token.expires);
-            }
-            if (tokens?.dm_token) {
-              localStorage.setItem("dm_token", tokens.dm_token.token);
-              localStorage.setItem("dm_token_expires", tokens.dm_token.expires);
-            }
-          }}
-          saveTenant={(t: string) => localStorage.setItem("tenant", t)}
-          onAuthFailure={(reason: string) => {
-            console.error("[TenantProvider] Auth failure:", reason);
-            // The stored platform refused the user: sign in again with none, once per tab.
-            if (!sessionStorage.getItem(REAUTH_WITHOUT_PLATFORM)) {
-              sessionStorage.setItem(REAUTH_WITHOUT_PLATFORM, "1");
-              localStorage.removeItem("tenant");
-              localStorage.removeItem("current_tenant");
-              clearCurrentTenantCookie();
-              void redirectToAuthSpa(undefined, undefined, true);
-              return;
-            }
-            setAuthFailure(reason);
-          }}
-          onTenantMismatch={() => {
-            // A tab mid-switch sees the old platform; do not ping-pong.
-            if (isTenantSwitchInProgress()) return;
-            window.location.href = "/";
-          }}
-          handleTenantSwitch={(tenant, saveRedirect) => switchPlatform(tenant, saveRedirect)}
-          redirectToAuthSpa={redirectToAuthSpa}
-          username={username}
-          fallback={LOADING}
-        >
-          {children}
-        </TenantProvider>
+        <PlatformGate username={username}>
+          <TenantProvider
+            skip={isSsoRoute}
+            currentTenant={tenantKey}
+            requestedTenant={tenantKey}
+            saveCurrentTenant={(t: TenantEntry) => {
+              localStorage.setItem("current_tenant", JSON.stringify(t));
+              localStorage.setItem("tenant", t.key);
+            }}
+            saveUserTenants={(t: unknown) => localStorage.setItem("tenants", JSON.stringify(t))}
+            saveUserTokens={(tokens: TokenResponse) => {
+              if (tokens?.axd_token) {
+                localStorage.setItem("axd_token", tokens.axd_token.token);
+                localStorage.setItem("axd_token_expires", tokens.axd_token.expires);
+              }
+              if (tokens?.dm_token) {
+                localStorage.setItem("dm_token", tokens.dm_token.token);
+                localStorage.setItem("dm_token_expires", tokens.dm_token.expires);
+              }
+            }}
+            saveTenant={(t: string) => localStorage.setItem("tenant", t)}
+            onAuthFailure={(reason: string) => {
+              console.error("[TenantProvider] Auth failure:", reason);
+              // The stored platform refused the user: sign in again with none, once per tab.
+              if (!sessionStorage.getItem(REAUTH_WITHOUT_PLATFORM)) {
+                sessionStorage.setItem(REAUTH_WITHOUT_PLATFORM, "1");
+                localStorage.removeItem("tenant");
+                localStorage.removeItem("current_tenant");
+                clearCurrentTenantCookie();
+                void redirectToAuthSpa(undefined, undefined, true);
+                return;
+              }
+              setAuthFailure(reason);
+            }}
+            onTenantMismatch={() => {
+              // A tab mid-switch sees the old platform; do not ping-pong.
+              if (isTenantSwitchInProgress()) return;
+              window.location.href = "/";
+            }}
+            handleTenantSwitch={(tenant, saveRedirect) => switchPlatform(tenant, saveRedirect)}
+            redirectToAuthSpa={redirectToAuthSpa}
+            username={username}
+            fallback={LOADING}
+          >
+            {children}
+          </TenantProvider>
+        </PlatformGate>
       </AuthProvider>
     </ReduxProvider>
   );
