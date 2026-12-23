@@ -21,3 +21,11 @@ The console keeps no session of its own. It uses the ibl.ai SDK's, as the OS doe
   of the other ibl.ai apps too.
 - **Handle with care.** Never print `localStorage`, a `/sso-login-complete?data=…` address or
   the SDK's `[auth-redirect]` console lines: they hold the tokens.
+
+## Starting the server: NVIDIA auto-ontology comes first
+
+The server needs NVIDIA's auto-ontology engine; only demo mode (`NEXT_PUBLIC_DEMO=1`) and pages
+hosted elsewhere do without one of their own. Before you start the server, read
+[`AGENTS.md`](AGENTS.md) and set the engine up yourself as it says: with Docker when the machine
+has it, without Docker when it does not. A `{"ok":true}` from `/api/host/health` does not prove the
+engine is up.

@@ -10,8 +10,9 @@ answers at `http://localhost:3000` on the machine itself.
   beside ibl.ai/ontology, and PostgreSQL comes from its own package repository. The builds take
   longer.
 
-Use one or the other on a machine, never both. To run it on a server that people reach by a host
-name, follow [install_docker_local.md](install_docker_local.md) or [install.md](install.md)
+Both set up NVIDIA's auto-ontology engine, which ibl.ai/ontology needs for everything but its demo
+mode. Use one or the other on a machine, never both. To run it on a server that people reach by a
+host name, follow [install_docker_local.md](install_docker_local.md) or [install.md](install.md)
 instead.
 
 ## Before you start

@@ -83,7 +83,7 @@ the forwarding from a console hosted elsewhere. No end-to-end test exists yet.
 
 ## Running
 
-Follow the quick start in the [README](../README.md): start the engine with
+Follow [With a real engine](../README.md#with-a-real-engine) in the README: start the engine with
 `deploy/auto-ontology.override.yml`, set the environment (`ONTOLOGY_PLATFORM`, and `AO_API_KEY`
 or the engine admin's sign-in), then `pnpm install && pnpm dev`. Open http://localhost:3000. The
 walkthrough stepper at the bottom follows steps 0–5. That is the one-host mode.
