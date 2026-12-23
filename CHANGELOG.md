@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.1](https://github.com/iblai/ontology/compare/v1.3.0...v1.3.1) (2026-12-23)
+
+### Bug Fixes
+
+* move to SDK 3.6.0 so sign-in stops looping without an edX token ([440f7bc](https://github.com/iblai/ontology/commit/440f7bc3b48978a3e3f5358992440aa3f90dc0d7))
+
 ## [1.3.0](https://github.com/iblai/ontology/compare/v1.2.1...v1.3.0) (2026-11-27)
 
 ### Features
