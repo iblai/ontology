@@ -27,5 +27,12 @@ The console keeps no session of its own. It uses the ibl.ai SDK's, as the OS doe
 The server needs NVIDIA's auto-ontology engine; only demo mode (`NEXT_PUBLIC_DEMO=1`) and pages
 hosted elsewhere do without one of their own. Before you start the server, read
 [`AGENTS.md`](AGENTS.md) and set the engine up yourself as it says: with Docker when the machine
-has it, without Docker when it does not. A `{"ok":true}` from `/api/host/health` does not prove the
-engine is up.
+has it, without Docker when it does not.
+
+**Ask for the platform key before you start it**, except in demo mode. When `ONTOLOGY_PLATFORM` is
+not set, ask the user at once with the question tool (`AskUserQuestion`), wait, and write the answer
+yourself to the file the server reads (`.env.local` for `pnpm dev`; `AGENTS.md` names the others),
+never to a tracked file. Do not guess it, start without it or comment `AO_URL` out. A key already
+set is not asked for again.
+
+A `{"ok":true}` from `/api/host/health` does not prove the engine is up.

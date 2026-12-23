@@ -21,7 +21,8 @@ instead.
   The blocks below are written for Ubuntu 22.04, 24.04 or 26.04.
 - **An internet connection**: sign-in, and every call an agent makes, are checked with ibl.ai.
 - **Your ibl.ai platform key**, such as `example-university`, and an administrator of that
-  platform. Check [login.iblai.app/me](https://login.iblai.app/me) for this info.
+  platform. Check [login.iblai.app/me](https://login.iblai.app/me) for this info. A coding agent that
+  runs these blocks for you asks for the key first ([AGENTS.md](../AGENTS.md)).
 - **This repository**, and a terminal in its folder:
 
   ```bash

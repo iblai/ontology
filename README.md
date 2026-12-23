@@ -299,7 +299,9 @@ the MCP gateway, Toolbox and their files) on one origin.
 
    `AO_URL` is on by default in `.env.example`; leave it on. `ONTOLOGY_PLATFORM` is the key of the
    ibl.ai platform the engine belongs to: without it the dev server refuses to start. Any other
-   platform you sign in to is answered `403` "This server serves another platform."
+   platform you sign in to is answered `403` "This server serves another platform." A coding agent
+   asked to start the server asks you for this key first, when it is not set
+   ([AGENTS.md](AGENTS.md)).
 
 One engine serves one platform. To serve several from one host, leave `AO_URL` and
 `ONTOLOGY_PLATFORM` unset and write each platform's engine, on another machine, to

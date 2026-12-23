@@ -19,18 +19,24 @@ is set up as in [docs/network.md](docs/network.md#one-platform-or-any).
 
 Asked to run the server on this machine, set the engine up yourself, without asking which way:
 
-1. **Use the engine that is there.** `curl -fsS http://127.0.0.1:3001/api/health/live` answers when
+1. **Ask for the platform key first.** When `ONTOLOGY_PLATFORM` is not set in the file the server
+   reads (`.env.local`, `deploy/.env` or `.dev/console.env`), ask the user which ibl.ai platform key
+   to use, with your question tool if you have one, and wait for the answer. It is listed at
+   [login.iblai.app/me](https://login.iblai.app/me). Never guess it, start without it or leave it as
+   a note at the end. Write the answer to that file yourself, never to a tracked one. A key already
+   set is the answer: do not ask again.
+2. **Use the engine that is there.** `curl -fsS http://127.0.0.1:3001/api/health/live` answers when
    one is running. Never start a second one.
-2. **Else pick the way.** If `docker compose version` prints 2.23.1 or later, follow
+3. **Else pick the way.** If `docker compose version` prints 2.23.1 or later, follow
    [With Docker](docs/dev_local.md#with-docker) and skip its install block. If not, follow
    [Without Docker](docs/dev_local.md#without-docker); do not install Docker for this. If `.dev/engine`
    or `deploy/.env` exists, keep to the way that made it: never both on one machine.
-3. **Keep `AO_URL` on.** In `.env.local`, as in `.env.example`, `AO_URL=http://127.0.0.1:3100` stays
+4. **Keep `AO_URL` on.** In `.env.local`, as in `.env.example`, `AO_URL=http://127.0.0.1:3100` stays
    uncommented, with `ONTOLOGY_PLATFORM` set beside it. Without the platform the server refuses to
-   start and `/api/host/health` answers `503`: set the platform, never comment `AO_URL` out.
-4. **Ask only for what you cannot know**: the ibl.ai platform key (`ONTOLOGY_PLATFORM`), and `sudo`
-   when it wants a password. Then the user runs that block.
-5. **Check the engine, not only the console**: the `curl` of step 1 must answer, then
+   start and `/api/host/health` answers `503`: ask for the key, never comment `AO_URL` out.
+5. **Ask for nothing else you can find out.** Only `sudo`, when it wants a password, is the user's:
+   then they run that block.
+6. **Check the engine, not only the console**: the `curl` of step 2 must answer, then
    `curl -fsS http://127.0.0.1:3000/api/host/health`.
 
 Never print `.dev/secrets`, `.dev/console.env`, `.dev/engine/.env` or `/secrets/*`. For a server
