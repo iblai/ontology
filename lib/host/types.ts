@@ -114,7 +114,9 @@ export type HostApiEndpoint = {
 
 /** How the host signs in to an API for a token, in place of an auth header. */
 export type HostApiOAuth = {
-  grant: "client_credentials" | "refresh_token";
+  // api_key: an API key traded for a short-lived token, as Ellucian Ethos does; the key is kept
+  // where a client secret is, and there is no client ID.
+  grant: "client_credentials" | "refresh_token" | "api_key";
   tokenUrl: string; // an address, or a path on the base URL's origin
   clientId: string;
   clientAuth: "basic" | "body"; // where the client ID and secret go

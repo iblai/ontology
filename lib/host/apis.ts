@@ -68,7 +68,7 @@ const OWN_HEADERS = new Set([
 const ENV_REF = /^(?:([A-Za-z][A-Za-z0-9-]*) )?\$\{([A-Z0-9_]+)\}$/;
 const SCHEME = /^([A-Za-z][A-Za-z0-9-]*) +(\S.*)$/;
 const TOOL = /^[a-z][a-z0-9_-]*$/;
-const GRANTS = ["client_credentials", "refresh_token"];
+const GRANTS = ["client_credentials", "refresh_token", "api_key"];
 // A client ID or a scope: one line of printable characters.
 const ONE_LINE = /^[\x20-\x7e]*$/;
 
@@ -122,7 +122,8 @@ async function checkOAuth(
   if (!GRANTS.includes(entered.grant) || !["basic", "body"].includes(entered.clientAuth)) {
     throw bad("OAuth signs in with client credentials or a refresh token, by header or body.");
   }
-  if (!clientId) throw bad("OAuth needs a client ID.");
+  // A key traded for a token has no client: nothing is asked of the fields it does not use.
+  if (!clientId && entered.grant !== "api_key") throw bad("OAuth needs a client ID.");
   if (!ONE_LINE.test(clientId) || !ONE_LINE.test(scope)) {
     throw bad("A client ID and a scope are plain text on one line.");
   }
@@ -179,7 +180,7 @@ export async function specToken(
 ): Promise<{ headers: Record<string, string>; withheld: boolean }> {
   const origin = originOf(url);
   if (!origin || origin !== originOf(baseUrl)) return { headers: {}, withheld: true };
-  if (oauth.grant !== "client_credentials") return { headers: {}, withheld: false };
+  if (oauth.grant === "refresh_token") return { headers: {}, withheld: false };
   const { address } = await apiAddress(baseUrl);
   const { clientSecret, refreshToken, ...kept } = oauth;
   try {
@@ -509,6 +510,7 @@ async function keepOAuth(
   if (oauth.grant === "client_credentials" && !clientSecret) {
     throw bad("OAuth needs the client secret.");
   }
+  if (oauth.grant === "api_key" && !clientSecret) throw bad("This sign-in needs the API key.");
   if (oauth.grant === "refresh_token" && !refreshToken) {
     throw bad("This sign-in needs a refresh token.");
   }

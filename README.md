@@ -75,7 +75,7 @@ Most agent integrations are wired one system at a time. ibl.ai/ontology reads th
 | **MySQL**                              | 🐬  | Dissected into terms and served as tools                                                                                                                                                     |
 | **Snowflake**                          | ❄️  | Dissected into terms and served as tools                                                                                                                                                     |
 | **ClickHouse**                         | ⚡  | Dissected into terms and served as tools                                                                                                                                                     |
-| **HTTP APIs**                          | 🌐  | Any system with an HTTP API, served as named tools from an OpenAPI document or the endpoints you name; twenty-three come ready-made, thirteen of them for Google Workspace and Microsoft 365 |
+| **HTTP APIs**                          | 🌐  | Any system with an HTTP API, served as named tools from an OpenAPI document or the endpoints you name; twenty-eight come ready-made, thirteen of them for Google Workspace and Microsoft 365 |
 | **Filesystem**                         | 📁  | A folder or file on your server, served as tools to list and read text files; not dissected                                                                                                  |
 | **Trino · Databricks**                 | 🧱  | Dissected into terms and shown on the map; not served as tools                                                                                                                               |
 | **DuckDB · HeavyDB · Kyuubi · SQLite** | 🔜  | SQL connections coming soon                                                                                                                                                                  |
@@ -90,7 +90,7 @@ endpoints, or name them by hand; each becomes a tool. Reads and writes go in sep
 so you decide per agent whether it may only look or also act, and the upstream credential stays
 on your server: a key in a header, or an OAuth 2.0 sign-in whose token the server renews.
 
-**Twenty-three systems come ready-made, thirteen of them for Google Workspace and Microsoft 365.**
+**Twenty-eight systems come ready-made, thirteen of them for Google Workspace and Microsoft 365.**
 Picking a tile fills in the connection form: the vendor's address, or an example of one where
 each customer has their own; how it signs in; and a chosen set of endpoints, with the reads ticked
 and the changes left for you to tick. Every field stays editable. OAuth tokens are held in your
@@ -140,7 +140,7 @@ On the other side, anything that speaks MCP can call it: ibl.ai agents, attached
 
 - **SQL connections** — PostgreSQL, MySQL, Snowflake and ClickHouse by connection URL, with a schema scope and a connection test
 - **HTTP API connections** — any system with an HTTP API, no connector needed: a base URL and an OpenAPI document, then tick the endpoints to wrap as tools; a key in a header or an OAuth 2.0 sign-in
-- **Ready-made systems** — twenty-three tiles in the catalog, thirteen of them for Google Workspace and Microsoft 365, each with its sign-in and a chosen set of endpoints filled in, only the reads ticked
+- **Ready-made systems** — twenty-eight tiles in the catalog, thirteen of them for Google Workspace and Microsoft 365, each with its sign-in and a chosen set of endpoints filled in, only the reads ticked
 - **Prebuilt toolsets** — raw SQL per database
 - **Secrets on your server** — database passwords and upstream API keys are saved there and nowhere else
 

@@ -44,14 +44,24 @@ const kinds: CatalogKind[] = [
   { name: "Filesystem", abbr: "FS", color: "#64748B", group: "fs", dissect: false, serve: true },
 ];
 
+// Socrata publishes no vector mark; the others' marks are not ours to ship yet.
+const BADGED = new Set([
+  "socrata",
+  "ellucian-banner",
+  "ellucian-colleague",
+  "salesforce-education",
+  "brightspace",
+  "edu-api",
+]);
+
 export const catalog: CatalogKind[] = [
   ...kinds,
   ...library.map(({ id, name, abbr, color }): CatalogKind => ({
     name,
     abbr,
     color,
-    // Socrata publishes no vector mark, so its tile keeps the badge.
-    logo: id === "socrata" ? undefined : `/logos/${id}.svg`,
+    // A tile whose vendor's mark is not in public/logos keeps the badge.
+    logo: BADGED.has(id) ? undefined : `/logos/${id}.svg`,
     group: "api",
     dissect: false,
     serve: true,

@@ -1045,6 +1045,16 @@ describe("OAuth", () => {
     expect((failed as HostError).message).toBe("idp refused the sign-in (401)");
   });
 
+  it("takes an API key traded for a token with no client ID, and asks for the key", async () => {
+    const keyed = signedIn({ grant: "api_key", clientId: "", tokenUrl: "/auth" });
+    const { api } = await checkApi(keyed);
+    expect(api.oauth).toMatchObject({ grant: "api_key", clientId: "", tokenUrl: "/auth" });
+    await expect(
+      saveApi(signedIn({ grant: "api_key", clientId: "", clientSecret: "" })),
+    ).rejects.toThrow(/needs the API key/);
+    expect(requestToken).not.toHaveBeenCalled();
+  });
+
   it("refuses a sign-in with nothing to make it with", async () => {
     await expect(saveApi(signedIn({ clientSecret: "" }))).rejects.toThrow(
       /needs the client secret/,

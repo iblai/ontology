@@ -68,7 +68,7 @@ export async function POST(request: Request) {
         // Why no credential went with a request that was refused for want of one.
         let why = "";
         if (denied && withheld) why = " The auth header is sent only to the API’s own address.";
-        else if (denied && oauth && oauth.grant !== "client_credentials") {
+        else if (denied && oauth && oauth.grant === "refresh_token") {
           why = " With a refresh token, Fetch Spec sends no token, so none is spent before a save.";
         }
         throw new HostError(400, `${url} answered ${got.status}.${why}`);

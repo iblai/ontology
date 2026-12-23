@@ -1,0 +1,113 @@
+{
+  "id": "edu-api",
+  "name": "1EdTech Edu-API",
+  "abbr": "Ed",
+  "color": "#0B5CAB",
+  "baseUrl": "",
+  "example": "https://sis.school.edu/ims/eduapi/v1p0",
+  "hint": "A client ID, secret and token address from a student system that serves Edu-API 1.0, such as PeopleSoft Campus Solutions.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "",
+      "tokenExample": "https://sis.school.edu/oauth2/token",
+      "clientAuth": "basic",
+      "scope": "https://purl.imsglobal.org/spec/eduapi/v1p0/scope/core.readonly"
+    }
+  },
+  "sources": [
+    {
+      "url": "https://purl.imsglobal.org/spec/eduapi/v1p0/schema/openapi/eduapi_v1p0_openapi3.json"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /persons",
+      "name": "list_persons",
+      "says": "Lists people; filter finds one by a name or an identifier.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"]
+    },
+    {
+      "op": "GET /persons/{id}",
+      "name": "get_person",
+      "says": "Returns one person."
+    },
+    {
+      "op": "GET /students",
+      "name": "list_students",
+      "says": "Lists students.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"]
+    },
+    {
+      "op": "GET /staff",
+      "name": "list_staff",
+      "says": "Lists staff.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"]
+    },
+    {
+      "op": "GET /academicSessions",
+      "name": "list_academic_sessions",
+      "says": "Lists terms and other academic sessions with their dates.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"]
+    },
+    {
+      "op": "GET /academicSessions/{id}/courseOfferings",
+      "name": "list_session_course_offerings",
+      "says": "Lists the course offerings of one academic session.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"]
+    },
+    {
+      "op": "GET /courseTemplates",
+      "name": "list_course_templates",
+      "says": "Lists catalog courses.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"]
+    },
+    {
+      "op": "GET /courseOfferings",
+      "name": "list_course_offerings",
+      "says": "Lists course offerings: the sections taught in a session.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"]
+    },
+    {
+      "op": "GET /courseOfferings/{id}",
+      "name": "get_course_offering",
+      "says": "Returns one course offering."
+    },
+    {
+      "op": "GET /courseOfferings/{id}/students",
+      "name": "list_course_offering_students",
+      "says": "Lists the students of one course offering.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"]
+    },
+    {
+      "op": "GET /courseOfferings/{id}/staff",
+      "name": "list_course_offering_staff",
+      "says": "Lists the staff who teach one course offering.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"]
+    },
+    {
+      "op": "GET /courseOfferings/{id}/enrollments",
+      "name": "list_course_offering_enrollments",
+      "says": "Lists the enrollments in one course offering.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"]
+    },
+    {
+      "op": "GET /enrollments",
+      "name": "list_enrollments",
+      "says": "Lists enrollments; filter narrows to one person.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"]
+    },
+    {
+      "op": "GET /organizations",
+      "name": "list_organizations",
+      "says": "Lists the institution's colleges, schools and departments.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"]
+    },
+    {
+      "op": "GET /affiliations",
+      "name": "list_affiliations",
+      "says": "Lists people's affiliations with organizations.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"]
+    }
+  ]
+}

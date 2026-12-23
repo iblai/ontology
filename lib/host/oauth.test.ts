@@ -170,6 +170,96 @@ describe("a token request", () => {
   });
 });
 
+describe("an API key traded for a token (Ellucian Ethos)", () => {
+  const JWT = "eyJhbGciOiJSUzI1NiJ9.eyJ0ZW5hbnQiOiJjb2xsZWdlIn0.c2lnbmF0dXJl";
+  const key = { grant: "api_key", tokenUrl: "/auth", clientId: "" } as const;
+  const keyed = () =>
+    ask(key, { baseUrl: "https://integrate.elluciancloud.com/", clientSecret: "ethos-api-key-1" });
+
+  it("posts the key as a bearer with no body, and takes the plain-text answer as the token", async () => {
+    const fetcher = answering(`${JWT}\n`);
+    const got = await requestToken(keyed(), fetcher);
+    const { url, init, headers } = sent(fetcher);
+    expect(url).toBe("https://integrate.elluciancloud.com/auth");
+    expect(init.method).toBe("POST");
+    expect(init.redirect).toBe("error");
+    expect(init.body).toBeUndefined();
+    expect(headers).toEqual({
+      authorization: "Bearer ethos-api-key-1",
+      accept: "text/plain, application/json",
+    });
+    // Ethos gives no lifetime: five minutes, which is how long its tokens last.
+    expect(got).toEqual({ token: JWT, seconds: 300, refreshToken: null });
+    expect(apiAddress).toHaveBeenCalledWith("https://integrate.elluciancloud.com/auth");
+  });
+
+  it("takes a JSON answer too, with its lifetime", async () => {
+    const got = await requestToken(keyed(), answering({ access_token: JWT, expires_in: 120 }));
+    expect(got).toEqual({ token: JWT, seconds: 120, refreshToken: null });
+  });
+
+  it("says why it was refused, in the API’s words, with the key hidden", async () => {
+    const json = await failure(() =>
+      requestToken(keyed(), answering({ message: "Invalid API KEY ethos-api-key-1" }, 401)),
+    );
+    expect(json.message).toBe(
+      "integrate.elluciancloud.com refused the sign-in (401): Invalid API KEY ********",
+    );
+    const plain = await failure(() => requestToken(keyed(), answering("Unauthorized", 401)));
+    expect(plain.message).toBe(
+      "integrate.elluciancloud.com refused the sign-in (401): Unauthorized",
+    );
+    expect(json).not.toBeInstanceOf(HostError);
+  });
+
+  it("refuses an answer that is no token: a page, nothing, or JSON without one", async () => {
+    for (const body of ["<html><body>Sign in</body></html>", "", "two words", { ok: true }]) {
+      const error = await failure(() => requestToken(keyed(), answering(body)));
+      expect(error.message).toBe("integrate.elluciancloud.com answered the sign-in with no token.");
+    }
+    const huge = await failure(() => requestToken(keyed(), answering("x".repeat(70_000))));
+    expect(huge.message).toContain("more than 64 KB");
+  });
+
+  it("says when the token address did not answer, and asks nothing of a refused address", async () => {
+    const down = vi.fn<typeof fetch>(async () => {
+      throw new TypeError("fetch failed", { cause: new Error("connect ECONNREFUSED") });
+    });
+    const none = await failure(() => requestToken(keyed(), down));
+    expect(none.message).toBe(
+      "integrate.elluciancloud.com did not answer the sign-in: connect ECONNREFUSED",
+    );
+    vi.mocked(apiAddress).mockRejectedValueOnce(new HostError(400, "is this machine"));
+    const fetcher = answering(JWT);
+    await expect(requestToken(keyed(), fetcher)).rejects.toThrow("is this machine");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("is kept and renewed like any token: one trade until a minute before its end", async () => {
+    vi.mocked(readEnv).mockResolvedValue({
+      ELLUCIAN_COLLEAGUE_OAUTH_CLIENT_SECRET: "ethos-api-key-1",
+    });
+    const fetcher = answering(JWT);
+    let clock = 1_000_000;
+    const api = {
+      name: "ellucian-colleague",
+      baseUrl: "https://integrate.elluciancloud.com/",
+      oauth: oauth(key),
+    };
+    expect(await tokenFor(api, fetcher, () => clock)).toBe(JWT);
+    clock += 239_000; // under four minutes: the same token
+    expect(await tokenFor(api, fetcher, () => clock)).toBe(JWT);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    clock += 2_000; // inside the last minute: traded again
+    await tokenFor(api, fetcher, () => clock);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(sent(fetcher).headers.authorization).toBe("Bearer ethos-api-key-1");
+    expect(setEnv).not.toHaveBeenCalled();
+    expect(liveTokens()).toContain(JWT);
+    forget("ellucian-colleague");
+  });
+});
+
 describe("the token kept for an API", () => {
   const api = (name: string, extra: Partial<HostApiOAuth> = {}) => ({
     name,

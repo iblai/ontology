@@ -223,10 +223,14 @@ export default function SystemsPage() {
   const signIn: HostApiOAuthInput = {
     ...oauth,
     grant:
-      oauth.refreshToken.trim() || oauth.grant === "refresh_token"
-        ? "refresh_token"
-        : "client_credentials",
+      oauth.grant === "api_key"
+        ? "api_key"
+        : oauth.refreshToken.trim() || oauth.grant === "refresh_token"
+          ? "refresh_token"
+          : "client_credentials",
   };
+  // A key traded for a token: the token address and the key are all the form asks for.
+  const keyed = oauth.grant === "api_key";
   const auth = oauthOn ? { authHeader: "", oauth: signIn } : { authHeader };
   // The ready-made API the form was filled from, for its example address and its hint.
   const [ready, setReady] = useState<ReadyApi | null>(null);
@@ -772,17 +776,19 @@ export default function SystemsPage() {
                         onChange={(e) => setSignIn({ tokenUrl: e.target.value })}
                       />
                     </div>
-                    <div>
-                      <Label className="mb-1 text-xs font-normal text-gray-600">Client ID</Label>
-                      <Input
-                        className="mono h-9"
-                        value={oauth.clientId}
-                        onChange={(e) => setSignIn({ clientId: e.target.value })}
-                      />
-                    </div>
+                    {!keyed && (
+                      <div>
+                        <Label className="mb-1 text-xs font-normal text-gray-600">Client ID</Label>
+                        <Input
+                          className="mono h-9"
+                          value={oauth.clientId}
+                          onChange={(e) => setSignIn({ clientId: e.target.value })}
+                        />
+                      </div>
+                    )}
                     <div>
                       <Label className="mb-1 text-xs font-normal text-gray-600">
-                        Client Secret
+                        {keyed ? "API Key" : "Client Secret"}
                       </Label>
                       <Input
                         className="mono h-9"
@@ -792,43 +798,49 @@ export default function SystemsPage() {
                         onChange={(e) => setSignIn({ clientSecret: e.target.value })}
                       />
                     </div>
-                    <div>
-                      <Label className="mb-1 text-xs font-normal text-gray-600">
-                        Scope (optional)
-                      </Label>
-                      <Input
-                        className="mono h-9"
-                        value={oauth.scope}
-                        onChange={(e) => setSignIn({ scope: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <Label className="mb-1 text-xs font-normal text-gray-600">
-                        {oauth.grant === "refresh_token"
-                          ? "Refresh Token"
-                          : "Refresh Token (optional)"}
-                      </Label>
-                      <Input
-                        className="mono h-9"
-                        type="password"
-                        autoComplete="off"
-                        value={oauth.refreshToken}
-                        onChange={(e) => setSignIn({ refreshToken: e.target.value })}
-                      />
-                    </div>
-                    <label className="flex items-start gap-2.5 rounded-md border border-[var(--border-color)] p-2.5 text-sm">
-                      <Checkbox
-                        checked={oauth.clientAuth === "body"}
-                        onCheckedChange={(on) => setSignIn({ clientAuth: on ? "body" : "basic" })}
-                        className="mt-0.5"
-                      />{" "}
-                      <span>
-                        Credentials in the body{" "}
-                        <span className="text-xs text-gray-600">
-                          · for a token URL that takes no Basic header
-                        </span>
-                      </span>
-                    </label>
+                    {!keyed && (
+                      <>
+                        <div>
+                          <Label className="mb-1 text-xs font-normal text-gray-600">
+                            Scope (optional)
+                          </Label>
+                          <Input
+                            className="mono h-9"
+                            value={oauth.scope}
+                            onChange={(e) => setSignIn({ scope: e.target.value })}
+                          />
+                        </div>
+                        <div>
+                          <Label className="mb-1 text-xs font-normal text-gray-600">
+                            {oauth.grant === "refresh_token"
+                              ? "Refresh Token"
+                              : "Refresh Token (optional)"}
+                          </Label>
+                          <Input
+                            className="mono h-9"
+                            type="password"
+                            autoComplete="off"
+                            value={oauth.refreshToken}
+                            onChange={(e) => setSignIn({ refreshToken: e.target.value })}
+                          />
+                        </div>
+                        <label className="flex items-start gap-2.5 rounded-md border border-[var(--border-color)] p-2.5 text-sm">
+                          <Checkbox
+                            checked={oauth.clientAuth === "body"}
+                            onCheckedChange={(on) =>
+                              setSignIn({ clientAuth: on ? "body" : "basic" })
+                            }
+                            className="mt-0.5"
+                          />{" "}
+                          <span>
+                            Credentials in the body{" "}
+                            <span className="text-xs text-gray-600">
+                              · for a token URL that takes no Basic header
+                            </span>
+                          </span>
+                        </label>
+                      </>
+                    )}
                   </div>
                 ) : (
                   <Input

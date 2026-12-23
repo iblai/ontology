@@ -115,8 +115,9 @@ that never leaves the host.
   Workspace Admin.
 - **Microsoft**: Microsoft Teams, Microsoft SharePoint, Microsoft OneDrive, Microsoft Outlook,
   Microsoft Entra ID, Microsoft Planner and Microsoft 365 Education.
-- **Others**: Blackboard Learn, Canvas LMS, Change Healthcare, Clever, Clio Manage, OneRoster 1.2,
-  SAM.gov, Socrata Open Data, Workday and Zendesk.
+- **Others**: 1EdTech Edu-API, Blackboard Learn, Canvas LMS, Change Healthcare, Clever, Clio
+  Manage, D2L Brightspace, Ellucian Banner, Ellucian Colleague, OneRoster 1.2, Salesforce Education
+  Cloud, SAM.gov, Socrata Open Data, Workday and Zendesk.
 
 Click one and the form is filled: its address, or an example of one where each customer has their
 own; how it signs in, with a line on where the key comes from; and a chosen set of its endpoints,
@@ -169,6 +170,12 @@ Watch: [Connect the data source, create an MCP, and connect to an agent in 3 min
    Fetch Spec signs in the same way with client credentials. With a refresh token it asks for the
    document without a token, so the refresh token is not spent before the API is saved; a document
    that needs a token then answers 401 or 403, and the error says why.
+
+   **An API key traded for a token.** Ellucian Banner and Ellucian Colleague are reached through
+   Ethos Integration, which takes an application's API key at `/auth` and answers a token that
+   lasts five minutes. Their tiles ask for the **API Key** alone. The key goes into `env` where a
+   client secret would; the host trades it as you save, keeps the token in memory and trades again
+   before it ends.
 
 4. Tick the **Endpoints to Wrap**, or name them by hand. Each becomes an `http` tool. `GET`
    endpoints go in the toolset `<api>-reads`; the rest go in `<api>-writes`, which is reached

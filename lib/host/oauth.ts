@@ -67,6 +67,7 @@ export async function requestToken(ask: TokenAsk, fetcher: Fetcher = fetch): Pro
   const { oauth, clientSecret, refreshToken } = ask;
   const url = tokenUrlOf(oauth.tokenUrl, ask.baseUrl);
   await apiAddress(url);
+  if (oauth.grant === "api_key") return tradeKey(url, clientSecret, fetcher);
   const form = new URLSearchParams({ grant_type: oauth.grant });
   if (oauth.grant === "refresh_token") form.set("refresh_token", refreshToken);
   if (oauth.scope) form.set("scope", oauth.scope);
@@ -130,6 +131,57 @@ export async function requestToken(ask: TokenAsk, fetcher: Fetcher = fetch): Pro
     seconds: Number.isFinite(given) && given > 0 ? Math.min(given, DAY_S) : DEFAULT_S,
     refreshToken:
       typeof said.refresh_token === "string" && said.refresh_token ? said.refresh_token : null,
+  };
+}
+
+// A token as a header may carry it: a JWT's characters, and no more.
+const TOKEN = /^[A-Za-z0-9._~+/=-]{8,8192}$/;
+
+/**
+ * An API key traded for a token, as Ellucian Ethos does: the key goes as a bearer to the token
+ * address, with no body, and the answer is the token as plain text (or JSON, as OAuth answers).
+ * Throws Error in the token endpoint's own words, the key masked.
+ */
+async function tradeKey(url: string, key: string, fetcher: Fetcher): Promise<TokenAnswer> {
+  const host = new URL(url).host;
+  const hide = (text: string) => (key.length >= 6 ? text.split(key).join("********") : text);
+  let answer: Response;
+  let text: string;
+  try {
+    answer = await fetcher(url, {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, accept: "text/plain, application/json" },
+      redirect: "error",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    text = await answer.text();
+  } catch (error) {
+    const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
+    throw new Error(hide(`${host} did not answer the sign-in: ${reason(cause)}`));
+  }
+  if (text.length > CAP) throw new Error(`${host} answered the sign-in with more than 64 KB.`);
+  let token = text.trim();
+  let given = NaN;
+  let why = "";
+  try {
+    const body: unknown = JSON.parse(text);
+    if (typeof body === "object" && body !== null) {
+      const said = body as Record<string, unknown>;
+      token = typeof said.access_token === "string" ? said.access_token : "";
+      given = Number(said.expires_in);
+      const told = said.message ?? said.error_description ?? said.error;
+      if (typeof told === "string") why = `: ${hide(told).slice(0, 300)}`;
+    }
+  } catch {
+    // plain text: the token itself when the sign-in was taken, the refusal's words otherwise
+    if (!answer.ok && text.trim()) why = `: ${hide(text.trim()).slice(0, 300)}`;
+  }
+  if (!answer.ok) throw new Error(`${host} refused the sign-in (${answer.status})${why}`);
+  if (!TOKEN.test(token)) throw new Error(`${host} answered the sign-in with no token.`);
+  return {
+    token,
+    seconds: Number.isFinite(given) && given > 0 ? Math.min(given, DAY_S) : DEFAULT_S,
+    refreshToken: null,
   };
 }
 

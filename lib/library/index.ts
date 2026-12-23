@@ -4,11 +4,15 @@ import type { ReadyApi, ReadyTile } from "./types";
 
 /** The ready-made systems, as the catalog's tiles. */
 export const library: ReadyTile[] = [
+  { id: "edu-api", name: "1EdTech Edu-API", abbr: "Ed", color: "#0B5CAB" },
   { id: "blackboard", name: "Blackboard Learn", abbr: "Bb", color: "#262626" },
   { id: "canvas", name: "Canvas LMS", abbr: "Cv", color: "#E72429" },
   { id: "change-healthcare", name: "Change Healthcare", abbr: "CHC", color: "#FF612B" },
   { id: "clever", name: "Clever", abbr: "Cl", color: "#4274F6" },
   { id: "clio", name: "Clio Manage", abbr: "Cm", color: "#0070E0" },
+  { id: "brightspace", name: "D2L Brightspace", abbr: "D2", color: "#E87511" },
+  { id: "ellucian-banner", name: "Ellucian Banner", abbr: "Bn", color: "#7A1FA2" },
+  { id: "ellucian-colleague", name: "Ellucian Colleague", abbr: "Co", color: "#5B2C82" },
   { id: "gmail", name: "Gmail", abbr: "Gm", color: "#EA4335" },
   { id: "google-calendar", name: "Google Calendar", abbr: "Ca", color: "#4285F4" },
   { id: "google-classroom", name: "Google Classroom", abbr: "Cr", color: "#0F9D58" },
@@ -23,6 +27,7 @@ export const library: ReadyTile[] = [
   { id: "sharepoint", name: "Microsoft SharePoint", abbr: "SPO", color: "#038387" },
   { id: "teams", name: "Microsoft Teams", abbr: "Te", color: "#5059C9" },
   { id: "oneroster", name: "OneRoster 1.2", abbr: "1R", color: "#00629B" },
+  { id: "salesforce-education", name: "Salesforce Education Cloud", abbr: "Sf", color: "#00A1E0" },
   { id: "sam-gov", name: "SAM.gov", abbr: "SAM", color: "#005EA2" },
   { id: "socrata", name: "Socrata Open Data", abbr: "So", color: "#2C5697" },
   { id: "workday", name: "Workday", abbr: "Wd", color: "#005CB9" },
@@ -32,11 +37,17 @@ export const library: ReadyTile[] = [
 /** A system's definition, loaded when its tile is picked. */
 export const load: Record<string, () => Promise<ReadyApi>> = {
   blackboard: async () => (await import("./blackboard.json")).default as unknown as ReadyApi,
+  brightspace: async () => (await import("./brightspace.json")).default as unknown as ReadyApi,
   canvas: async () => (await import("./canvas.json")).default as unknown as ReadyApi,
   "change-healthcare": async () =>
     (await import("./change-healthcare.json")).default as unknown as ReadyApi,
   clever: async () => (await import("./clever.json")).default as unknown as ReadyApi,
   clio: async () => (await import("./clio.json")).default as unknown as ReadyApi,
+  "edu-api": async () => (await import("./edu-api.json")).default as unknown as ReadyApi,
+  "ellucian-banner": async () =>
+    (await import("./ellucian-banner.json")).default as unknown as ReadyApi,
+  "ellucian-colleague": async () =>
+    (await import("./ellucian-colleague.json")).default as unknown as ReadyApi,
   "entra-id": async () => (await import("./entra-id.json")).default as unknown as ReadyApi,
   gmail: async () => (await import("./gmail.json")).default as unknown as ReadyApi,
   "google-admin": async () => (await import("./google-admin.json")).default as unknown as ReadyApi,
@@ -53,6 +64,8 @@ export const load: Record<string, () => Promise<ReadyApi>> = {
   oneroster: async () => (await import("./oneroster.json")).default as unknown as ReadyApi,
   outlook: async () => (await import("./outlook.json")).default as unknown as ReadyApi,
   planner: async () => (await import("./planner.json")).default as unknown as ReadyApi,
+  "salesforce-education": async () =>
+    (await import("./salesforce-education.json")).default as unknown as ReadyApi,
   "sam-gov": async () => (await import("./sam-gov.json")).default as unknown as ReadyApi,
   sharepoint: async () => (await import("./sharepoint.json")).default as unknown as ReadyApi,
   socrata: async () => (await import("./socrata.json")).default as unknown as ReadyApi,
