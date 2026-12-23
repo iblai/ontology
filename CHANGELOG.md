@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.0](https://github.com/iblai/ontology/compare/v1.4.1...v1.5.0) (2026-12-23)
+
+### Features
+
+* issue API keys with Owner permissions by default ([013b4b6](https://github.com/iblai/ontology/commit/013b4b63d2fbaf28a250242c3712e6e5d02baaea))
+
+### Bug Fixes
+
+* let platform admins in without the grants call that Cloudflare blocks ([7d52053](https://github.com/iblai/ontology/commit/7d5205351b0462341b3c726ea7d461e2789621d1))
+* say when a firewall blocks the call to ibl.ai instead of refusing the token ([f7e22f8](https://github.com/iblai/ontology/commit/f7e22f83d2a472ec1c9673530f9b7a440f70fbbb))
+* sign out when a session ends instead of renewing it ([81fcc4a](https://github.com/iblai/ontology/commit/81fcc4a33a9128862d4e5fe797df02a4b5279f2e))
+
 ## [1.4.1](https://github.com/iblai/ontology/compare/v1.4.0...v1.4.1) (2026-12-23)
 
 ### Bug Fixes
