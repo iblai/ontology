@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.4.1](https://github.com/iblai/ontology/compare/v1.4.0...v1.4.1) (2026-12-23)
+
+### Bug Fixes
+
+* renew an expired session in place instead of signing out or stopping on 401 and 403 ([dfa5735](https://github.com/iblai/ontology/commit/dfa5735037273ea7dcfee1ee3a0a25ac113c10ad))
+
+### Documentation
+
+* tell agents to renew an ended session instead of signing out ([1099382](https://github.com/iblai/ontology/commit/10993820672ad783b5aa4c5592becb77c9f5c228))
+
 ## [1.4.0](https://github.com/iblai/ontology/compare/v1.3.4...v1.4.0) (2026-12-23)
 
 ### Features
