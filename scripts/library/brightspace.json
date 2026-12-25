@@ -99,12 +99,13 @@
       "name": "list_classlist",
       "method": "GET",
       "path": "/d2l/api/le/{version}/{orgUnitId}/classlist/paged/",
-      "description": "Lists a course's classlist.",
-      "query": ["bookmark"],
+      "description": "Lists a course's classlist a page at a time; the answer's Next address gives the following page.",
+      "query": ["searchTerm", "roleId"],
       "notes": {
         "version": "The API version the site serves, e.g. 1.49 for lp and 1.82 for le; GET /d2l/api/versions/ lists them.",
-        "bookmark": "The bookmark the page before gave, for the next page.",
-        "orgUnitId": "The course offering's or org unit's ID."
+        "orgUnitId": "The course offering's or org unit's ID.",
+        "searchTerm": "Text to find in a person's name, username or org-defined ID.",
+        "roleId": "Keep only the people who hold this role in the course."
       }
     },
     {
