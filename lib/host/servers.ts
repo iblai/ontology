@@ -1,7 +1,7 @@
 // The servers on this host: their files under servers/<slug>/ and the steps of a save.
 
 import { readdir, rm, stat } from "node:fs/promises";
-import { dollarQueries, signedTools } from "./apis";
+import { dollarQueries, signedTools, textParams } from "./apis";
 import { HostError } from "./errors";
 import { assertSlug, homePath, readText, writeAtomic } from "./files";
 import { filesTools, isFilesToolset } from "./local";
@@ -35,6 +35,7 @@ export type Serving = {
   files: string[]; // the filesystems' toolsets, which the gateway answers itself
   signed: Record<string, string>; // tool → the OAuth API whose token the gateway sets on it
   dollars: Record<string, string[]>; // tool → its $ query names, which callers know without the $
+  texts: Record<string, string[]>; // tool → its path and query names the runtime takes as text
 };
 
 /** flags.json: what the builder saved, the current revision, and whether it is deployed. */
@@ -65,6 +66,7 @@ const parsed = new Map<
     writes: string[];
     signed: Record<string, string>;
     dollars: Record<string, string[]>;
+    texts: Record<string, string[]>;
   }
 >();
 
@@ -219,6 +221,7 @@ export async function serving(slug: string): Promise<Serving | null> {
       writes: writingToolsets(docs),
       signed: signedTools(docs),
       dollars: dollarQueries(docs),
+      texts: textParams(docs),
     };
     parsed.set(file, hit);
   }
@@ -230,6 +233,7 @@ export async function serving(slug: string): Promise<Serving | null> {
     files: Object.keys(own).filter(isFilesToolset),
     signed: hit.signed,
     dollars: hit.dollars,
+    texts: hit.texts,
   };
 }
 

@@ -483,6 +483,27 @@ export function dollarQueries(docs: ToolboxDoc[]): Record<string, string[]> {
   return found;
 }
 
+/**
+ * The path and query names of a config's http tools that the runtime takes as text, by tool. A
+ * caller may send such a value as a JSON number or boolean (`"retmax": 2`), which the runtime
+ * refuses; the gateway turns those into the text the URL carries anyway. Body and header values
+ * are left as they are.
+ */
+export function textParams(docs: ToolboxDoc[]): Record<string, string[]> {
+  // No prototype: a tool may be named "constructor".
+  const found: Record<string, string[]> = Object.create(null);
+  for (const doc of docs) {
+    if (doc.kind !== "tool" || doc.type !== "http") continue;
+    const named = [doc.pathParams, doc.queryParams]
+      .flatMap((params) => (Array.isArray(params) ? params : []))
+      .filter((param) => isRecord(param) && param.type === "string")
+      .map((param) => (typeof param.name === "string" ? param.name : ""))
+      .filter(Boolean);
+    if (named.length) found[doc.name] = [...new Set(named)];
+  }
+  return found;
+}
+
 // An endpoint as the runtime's http tool on the API's source for its kind.
 function toolOf(endpoint: HostApiEndpoint, source: string, signed: boolean): ToolboxDoc {
   const doc: ToolboxDoc = {

@@ -242,7 +242,7 @@ async function callFor(ctx: RpcContext, params: Record<string, unknown>): Promis
     } else {
       await ensureRunning(slug);
       const api = Object.hasOwn(serving.signed, name) ? serving.signed[name] : undefined;
-      const named = withDollars(args, dollarsOf(serving, name));
+      const named = asText(withDollars(args, dollarsOf(serving, name)), textsOf(serving, name));
       // The header is the gateway's to set: what a caller sent in its place is dropped.
       const sent = api ? { ...named, [SIGNED_HEADER]: await bearerOf(api) } : named;
       result = await callTool(slug, toolset, name, sent, forward);
@@ -328,6 +328,38 @@ function withDollars(args: Record<string, unknown>, dollars: string[]): Record<s
   }
   return sent;
 }
+
+// The tool's path and query names the runtime takes as text, as the server's tools.yaml declares.
+const textsOf = (serving: Serving, tool: string) =>
+  Object.hasOwn(serving.texts, tool) ? serving.texts[tool] : [];
+
+/**
+ * A caller's arguments with each number or boolean sent for a text parameter written as the text
+ * a URL would carry: 2 → "2", true → "true". Models send `"retmax": 2`, which the runtime refuses
+ * ("not type string"). Any other value (null, an array, an object) reaches the runtime as sent,
+ * and no name is added.
+ */
+export function asText(args: Record<string, unknown>, names: string[]): Record<string, unknown> {
+  let sent: Record<string, unknown> | null = null;
+  for (const name of names) {
+    if (!Object.hasOwn(args, name)) continue;
+    const value = args[name];
+    const text =
+      typeof value === "boolean"
+        ? String(value)
+        : typeof value === "number" && Number.isFinite(value)
+          ? numberText(value)
+          : null;
+    if (text === null) continue;
+    sent ??= { ...args };
+    sent[name] = text;
+  }
+  return sent ?? args;
+}
+
+// A number as plain digits: an integer past 1e21 is never written "1e+21".
+const numberText = (value: number) =>
+  Number.isInteger(value) ? BigInt(value).toString() : String(value);
 
 // "Bearer <token>" for an OAuth API's tool, or an OAuth 1.0a header made for this call. A plain
 // Error: the agent reads why there is none.

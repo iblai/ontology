@@ -9,6 +9,7 @@ import { callLocal } from "./local";
 import {
   PROTOCOL_VERSION,
   RPC,
+  asText,
   checkRate,
   handleMessage,
   hostAllowed,
@@ -69,6 +70,7 @@ const serving: Serving = {
   files: [],
   signed: {},
   dollars: {},
+  texts: {},
 };
 
 const scope = (held: Partial<Scope>): Scope => ({
@@ -307,6 +309,7 @@ describe("a filesystem’s toolset", () => {
     files: ["docs-files"],
     signed: {},
     dollars: {},
+    texts: {},
   };
   const ask = (held: Partial<Scope>, message: object) =>
     handleMessage(
@@ -344,6 +347,7 @@ describe("tools/list", () => {
     files: [],
     signed: {},
     dollars: {},
+    texts: {},
   };
   const names = async () => {
     const reply = await handleMessage({ ...ctx, serving: own }, { id: 1, method: "tools/list" });
@@ -366,6 +370,7 @@ describe("an OAuth API’s tool", () => {
     files: [],
     signed: { canvas_list_courses: "canvas" },
     dollars: {},
+    texts: {},
   };
   const api: StoredApi = {
     name: "canvas",
@@ -509,6 +514,7 @@ describe("a tool whose query names start with $", () => {
     files: [],
     signed: { outlook_list_messages: "outlook" },
     dollars: { outlook_list_messages: ["$filter", "$top"] },
+    texts: {},
   };
   const api: StoredApi = {
     name: "outlook",
@@ -583,6 +589,7 @@ describe("a tool whose query names start with $", () => {
       members: { "outlook-reads": ["constructor"] },
       signed: {},
       dollars: {},
+      texts: {},
     };
     const params = { name: "constructor", arguments: { a: "1" } };
     await handleMessage({ ...ctx, serving: own }, { id: 1, method: "tools/call", params });
@@ -594,5 +601,74 @@ describe("a tool whose query names start with $", () => {
     const plain = { ...graph, signed: {}, dollars: {} };
     await call({ filter: "x", $top: "2" }, plain);
     expect(vi.mocked(callTool).mock.calls[0][3]).toEqual({ filter: "x", $top: "2" });
+  });
+});
+
+describe("a number or boolean sent for a parameter the runtime takes as text", () => {
+  const names = ["retmax", "term", "flag", "page", "id"];
+
+  it("is written as the text the URL carries; a string is left as it is", () => {
+    expect(asText({ term: "asthma", retmax: 2, flag: true, page: "3" }, names)).toEqual({
+      term: "asthma",
+      retmax: "2",
+      flag: "true",
+      page: "3",
+    });
+    expect(asText({ flag: false }, names)).toEqual({ flag: "false" });
+  });
+
+  it("keeps a float, a negative and a large integer as plain digits", () => {
+    expect(asText({ retmax: 2.5, page: -7, id: 0 }, names)).toEqual({
+      retmax: "2.5",
+      page: "-7",
+      id: "0",
+    });
+    expect(asText({ id: 9007199254740991 }, names)).toEqual({ id: "9007199254740991" });
+    expect(asText({ id: 1e21 }, names)).toEqual({ id: "1000000000000000000000" });
+    expect(asText({ id: 123456789e15 }, names).id).not.toMatch(/e/i);
+  });
+
+  it("leaves null, an array and an object as the caller sent them", () => {
+    const args = { retmax: null, term: ["a"], page: { n: 1 } };
+    expect(asText(args, names)).toEqual(args);
+  });
+
+  it("changes only the declared names, adds none and keeps the caller's object", () => {
+    const args = { body: { n: 1 }, count: 5 };
+    const sent = asText(args, names);
+    expect(sent).toBe(args);
+    expect(asText({ retmax: 2 }, ["retmax", "absent"])).toEqual({ retmax: "2" });
+    const own = asText({ retmax: 2 }, ["constructor", "retmax"]);
+    expect(Object.keys(own)).toEqual(["retmax"]);
+  });
+});
+
+describe("a tools/call with a number for a text query value", () => {
+  const pubmed: Serving = {
+    draft: { toolsets: ["pubmed-reads"], auth: { platform: true }, origins: [], hosts: [] },
+    members: { "pubmed-reads": ["pubmed_search_articles"] },
+    writes: [],
+    files: [],
+    signed: {},
+    dollars: {},
+    texts: { pubmed_search_articles: ["term", "retmax"] },
+  };
+
+  beforeEach(() => {
+    vi.mocked(callTool).mockReset();
+    vi.mocked(callTool).mockResolvedValue({ content: [{ type: "text", text: "{}" }] });
+  });
+
+  it("reaches the runtime as text, and a body value keeps its JSON type", async () => {
+    const params = {
+      name: "pubmed_search_articles",
+      arguments: { term: "asthma", retmax: 2, body: { limit: 3 } },
+    };
+    await handleMessage({ ...ctx, serving: pubmed }, { id: 1, method: "tools/call", params });
+    expect(vi.mocked(callTool).mock.calls[0][3]).toEqual({
+      term: "asthma",
+      retmax: "2",
+      body: { limit: 3 },
+    });
   });
 });

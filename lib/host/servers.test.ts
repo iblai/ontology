@@ -269,6 +269,7 @@ describe("serving", () => {
         files: [],
         signed: {},
         dollars: {},
+        texts: {},
       });
     }),
   );
@@ -298,6 +299,11 @@ describe("serving", () => {
       await saveServer("mail", draft(["outlook-reads"]), true);
       expect((await serving("mail"))?.dollars).toEqual({
         outlook_list_messages: ["$filter", "$top"],
+      });
+      // Each http tool's text query names, which a caller may send as a number.
+      expect((await serving("mail"))?.texts).toEqual({
+        outlook_list_messages: ["$filter", "$top", "pageToken"],
+        crm_list_deals: ["q"],
       });
     }),
   );

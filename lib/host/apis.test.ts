@@ -4,6 +4,7 @@ import {
   apiDocs,
   checkApi,
   dollarQueries,
+  textParams,
   endpointsFromSpec,
   listApis,
   saveApi,
@@ -910,6 +911,20 @@ describe("OAuth", () => {
     );
     const found = dollarQueries(apiDocs(api));
     expect(found).toEqual({ list_invoices: ["$filter"] });
+    expect("constructor" in found).toBe(false);
+  });
+
+  it("names each tool’s path and query names as text, never its body", async () => {
+    const { api } = await checkApi(
+      input({
+        endpoints: [
+          endpoint({ path: "/invoices/{invoice_id}", query: ["status", "limit"] }),
+          endpoint({ name: "add_note", method: "POST", path: "/notes", query: [] }),
+        ],
+      }),
+    );
+    const found = textParams(apiDocs(api));
+    expect(found).toEqual({ list_invoices: ["invoice_id", "status", "limit"] });
     expect("constructor" in found).toBe(false);
   });
 

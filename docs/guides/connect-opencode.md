@@ -156,17 +156,27 @@ semaglutide).
 report the hit count, and give 3 PMIDs with titles from the summaries.
 
 **Tool calls:** `proof_pubmed_search_articles` (term only), a second `proof_pubmed_search_articles`
-that failed because the model sent `retmax` as a number where the schema says string ("Provided
-parameters were invalid"), then `proof_pubmed_get_summaries` with `id=43241409,43239755,43238877`.
+that was refused because the model sent `retmax` as a JSON number (`2`) where the tool declares
+text ("Provided parameters were invalid"), then `proof_pubmed_get_summaries` with
+`id=43241409,43239755,43238877`.
 
 **Answer:** 732 hits; PMID 43241409 (cardiovascular follow-up plans with ReAct and
 retrieval-enhanced agents), 43239755 (on-device LLMs predicting daily mental well-being), 43238877
 (the CASSIE agent in chronic pelvic pain).
 
 **Verified: match.** The search returned count 732 with those three PMIDs first, and the summaries
-carry those titles. The failed call is the model's mistake, and it recovered on its own.
+carry those titles. The model recovered on its own.
 
-![opencode web app: the PubMed session, showing a search call, a refused second search, a get_summaries call and the answer of 732 hits with three PMIDs and titles](screenshots/opencode/opencode-pubmed.png)
+**Found by this run, and fixed.** Models send numbers for limit, page and count values, and every
+HTTP tool declares its path and query values as text, so the runtime refused every such call on
+every ready-made system. The gateway now writes a number or boolean sent for one of those values as
+the text the URL carries (`2` → `"2"`, `true` → `"true"`) before the runtime reads it; what reaches
+the API is unchanged, a request body keeps its JSON types, and a list, an object or null reaches the
+runtime as it did before. `lib/library/numeric-args.e2e.test.ts` proves it against PubMed (`retmax: 2`) and
+ClinicalTrials.gov (`pageSize: 3`). The screenshot below was taken before the fix, so it still
+shows the refused call.
+
+![opencode web app: the PubMed session, showing a search call, a second search refused before the fix, a get_summaries call and the answer of 732 hits with three PMIDs and titles](screenshots/opencode/opencode-pubmed.png)
 
 ### USAspending
 
@@ -222,6 +232,19 @@ instance 1); its other modules are a page, a forum and two files.
 
 ![opencode web app: the Moodle session, showing calls to list_enrolled_users and get_course_contents for course 2 and the answer of two enrolled users and one assignment](screenshots/opencode/opencode-moodle.png)
 
+## 5. See the calls in the console
+
+Every call opencode made shows on the server's **Activity** tab, with the tool, the caller the key
+belongs to, and the result. The 50 calls below are the runs in this guide.
+
+![The proof server's Activity tab in the console: 50 agent tool calls in 24 hours across 49 tools, the latest rows salesforce_query, salesforce_get_limits and salesforce_get_record, each with the result ok](screenshots/opencode/console-activity.jpg)
+
+The same deployment also carries two servers nobody created by hand. They were seeded as the
+server started, from `ONTOLOGY_SEED_SECTORS=government,healthcare-life-sciences`
+([sectors](../sectors/README.md)), and each answered a live call with the same key.
+
+![The console's MCP Servers list on the local deployment: government (13 tools), healthcare-life-sciences (23 tools), moodle (13 tools) and proof (49 tools), all enabled](screenshots/opencode/console-servers.jpg)
+
 ## What this proves and what it does not
 
 **It proves** that a client with no ibl.ai code in it reached the gateway with an `Api-Token` key,
@@ -247,12 +270,12 @@ call opencode made is listed there.
 
 ## Troubleshooting
 
-| What you see                                                     | Meaning                                                                                                                   | Fix                                                                                                                                  |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `✗ failed`, `SSE error: Non-200 status code (405)` in `mcp list` | no key reached the server: `ONTOLOGY_TOKEN` is not set in this shell. The gateway answered `401`; opencode then tried SSE | load the key into the environment and run again; `curl` without the header shows the real `401 {"error":"Authentication required."}` |
-| `opencode run` never ends                                        | it is waiting for permission to call a tool                                                                               | add `"<server>_*": "allow"` under `permission`, and run with `</dev/null`                                                            |
-| "The tool call succeeded but the output was truncated"           | the result is bigger than opencode puts in the model's context; it saved it under `~/.local/share/opencode/tool-output/`  | expected; the model searches the file. Ask narrower questions (`fields`, `pageSize`, a SOQL `COUNT()`) to keep results small         |
-| a tool call refused, "Provided parameters were invalid"          | the model sent an argument of the wrong type (a number where the schema says string)                                      | nothing to fix on the server; the model usually retries                                                                              |
-| a tool result with `tls: failed to verify certificate`           | seen once in five identical ClinicalTrials.gov calls; the server's call to the public API failed, not opencode's          | call again; if it persists, check the network between the server and that API                                                        |
-| `The runtime does not answer on port …`                          | seen once, a few seconds after a run; the server's runtime was not answering for a moment                                 | call again; if it persists, check the server in the console                                                                          |
-| `opencode serve` warns `OPENCODE_SERVER_PASSWORD is not set`     | its API is open to anything on the machine, including `/config`, which returns the MCP headers with the key filled in     | set `OPENCODE_SERVER_PASSWORD` before `opencode serve` or `opencode web`, keep it on `127.0.0.1`, and stop it when you are done      |
+| What you see                                                     | Meaning                                                                                                                                                                 | Fix                                                                                                                                  |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `✗ failed`, `SSE error: Non-200 status code (405)` in `mcp list` | no key reached the server: `ONTOLOGY_TOKEN` is not set in this shell. The gateway answered `401`; opencode then tried SSE                                               | load the key into the environment and run again; `curl` without the header shows the real `401 {"error":"Authentication required."}` |
+| `opencode run` never ends                                        | it is waiting for permission to call a tool                                                                                                                             | add `"<server>_*": "allow"` under `permission`, and run with `</dev/null`                                                            |
+| "The tool call succeeded but the output was truncated"           | the result is bigger than opencode puts in the model's context; it saved it under `~/.local/share/opencode/tool-output/`                                                | expected; the model searches the file. Ask narrower questions (`fields`, `pageSize`, a SOQL `COUNT()`) to keep results small         |
+| a tool call refused, "Provided parameters were invalid"          | the model sent an argument of the wrong type (a list or an object for a single value). A number or boolean for a path or query value is accepted since this guide's run | nothing to fix on the server; the model usually retries                                                                              |
+| a tool result with `tls: failed to verify certificate`           | seen once in five identical ClinicalTrials.gov calls; the server's call to the public API failed, not opencode's                                                        | call again; if it persists, check the network between the server and that API                                                        |
+| `The runtime does not answer on port …`                          | seen once, a few seconds after a run; the server's runtime was not answering for a moment                                                                               | call again; if it persists, check the server in the console                                                                          |
+| `opencode serve` warns `OPENCODE_SERVER_PASSWORD is not set`     | its API is open to anything on the machine, including `/config`, which returns the MCP headers with the key filled in                                                   | set `OPENCODE_SERVER_PASSWORD` before `opencode serve` or `opencode web`, keep it on `127.0.0.1`, and stop it when you are done      |
