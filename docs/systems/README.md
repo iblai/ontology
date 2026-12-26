@@ -44,9 +44,9 @@ Each system below is a set of MCP tools the console adds from a tile. Its page s
 | [PowerSchool SIS](powerschool-sis.md) | none yet | https://support.powerschool.com/developer/ answers by redirecting to `login.action`, PowerSource's sign-in page (checked 2026-12-26). |
 | [PubMed (NCBI E-utilities)](pubmed.md) | 14 | **No OpenAPI document exists**; every tool is an `extra` checked against the parameter reference. NCBI's own book (https://www.ncbi.nlm.nih.gov/books/NBK25499/) |
 | [QuickBooks Online](quickbooks-online.md) | 12 | **Base URLs, request URI patterns and headers:** https://developer.intuit.com/app/developer/qbo/docs/learn/rest-api-features (read in a browser; the page render |
-| [Blackbaud Raiser's Edge NXT](raisers-edge-nxt.md) | 15 | The four OpenAPI 3 documents and every path and query parameter in the pick file: fetched from Blackbaud's own API Management export, the address the developer  |
-| [Salesforce](salesforce.md) | 10 | **Every path and parameter** was written by hand from Salesforce's REST API Developer Guide, read on 2026-12-26 through its markdown pages (the HTML pages refus |
-| [Salesforce Education Cloud](salesforce-education.md) | 7 | **Paths:** the 7 paths match the simple-salesforce client library, which is third-party. |
+| [Blackbaud Raiser's Edge NXT](raisers-edge-nxt.md) | 15 | **Routes, with a real subscription key, 2026-12-26.** With a SKY developer account's free-tier subscription key in `Bb-Api-Subscription-Key` and a dummy bearer  |
+| [Salesforce](salesforce.md) | 10 | **Live, on 2026-12-26, against a Developer Edition org**, through the host's own path (the console's save, a server with `salesforce-reads` and `salesforce-writ |
+| [Salesforce Education Cloud](salesforce-education.md) | 7 | **Live, on 2026-12-26, against a Developer Edition org** (not an Education Cloud org), through the host's own path (the console's save, a server with `salesforc |
 | [SAP S/4HANA Cloud](sap-s4hana.md) | 12 | **No OpenAPI document could be read.** The SAP Business Accelerator Hub (https://api.sap.com) serves its OpenAPI and EDMX files only after sign-in (an anonymous |
 | [Schoology](schoology.md) | 15 | All paths and parameters were read from Schoology's own REST API v1 reference pages, fetched on 2026-12-26: |
 | [Seesaw](seesaw.md) | none yet | Checked on 2026-12-26: |
