@@ -1,0 +1,177 @@
+{
+  "id": "gusto",
+  "name": "Gusto",
+  "abbr": "Gu",
+  "color": "#F45D48",
+  "baseUrl": "",
+  "example": "https://api.gusto.com",
+  "hint": "An approved Gusto app’s client ID and secret from the Developer Portal (dev.gusto.com), a refresh token from its OAuth grant by a company admin, read scopes only; api.gusto-demo.com while testing.",
+  "auth": {
+    "oauth": {
+      "grant": "refresh_token",
+      "tokenUrl": "/oauth/token",
+      "clientAuth": "body",
+      "scope": ""
+    }
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "get_token_info",
+      "method": "GET",
+      "path": "/v1/token_info",
+      "description": "Returns the access token’s scopes and the company it belongs to: start here for the company UUID every other tool takes.",
+      "query": []
+    },
+    {
+      "name": "get_company",
+      "method": "GET",
+      "path": "/v1/companies/{company_id}",
+      "description": "Returns the company: names, entity type, locations and status; some fields need further read scopes.",
+      "query": [],
+      "notes": { "company_id": "The UUID of the company." }
+    },
+    {
+      "name": "list_employees",
+      "method": "GET",
+      "path": "/v1/companies/{company_id}/employees",
+      "description": "Lists a company’s employees, 25 to a page by default; search_term matches names; terminated=false leaves out former employees.",
+      "query": [
+        "search_term",
+        "terminated",
+        "terminated_today",
+        "onboarded",
+        "onboarded_active",
+        "location_uuid",
+        "payroll_uuid",
+        "sort_by",
+        "include",
+        "page",
+        "per"
+      ],
+      "notes": {
+        "company_id": "The UUID of the company.",
+        "sort_by": "A field with :asc or :desc, e.g. name:desc; not with search_term.",
+        "include": "Extra attributes, comma-separated: all_compensations, all_home_addresses, current_home_address, custom_fields, company_name, portal_invitations.",
+        "per": "Results per page; 25 if left out."
+      }
+    },
+    {
+      "name": "get_employee",
+      "method": "GET",
+      "path": "/v1/employees/{employee_id}",
+      "description": "Returns one employee: names, email, jobs and employment status; pay rates come back only with the compensations:read scope.",
+      "query": ["include"],
+      "notes": { "employee_id": "The UUID of the employee." }
+    },
+    {
+      "name": "list_employee_jobs",
+      "method": "GET",
+      "path": "/v1/employees/{employee_id}/jobs",
+      "description": "Lists an employee’s jobs with their titles and current compensation (rates need compensations:read); include=all_compensations brings every effective-dated compensation.",
+      "query": ["include", "page", "per"],
+      "notes": { "employee_id": "The UUID of the employee." }
+    },
+    {
+      "name": "list_contractors",
+      "method": "GET",
+      "path": "/v1/companies/{company_uuid}/contractors",
+      "description": "Lists a company’s contractors, individuals and businesses, 25 to a page by default.",
+      "query": ["search_term", "terminated", "onboarded", "sort_by", "include", "page", "per"],
+      "notes": { "company_uuid": "The UUID of the company." }
+    },
+    {
+      "name": "list_payrolls",
+      "method": "GET",
+      "path": "/v1/companies/{company_id}/payrolls",
+      "description": "Lists a company’s payrolls, by default the processed regular ones of the past six months; start_date and end_date (YYYY-MM-DD) bound the pay periods; include=totals adds amounts.",
+      "query": [
+        "processing_statuses",
+        "payroll_types",
+        "start_date",
+        "end_date",
+        "date_filter_by",
+        "include",
+        "sort_order",
+        "page",
+        "per"
+      ],
+      "notes": {
+        "company_id": "The UUID of the company.",
+        "processing_statuses": "processed, unprocessed or both, comma-separated; processed if left out.",
+        "payroll_types": "regular, off_cycle or external, comma-separated; regular if left out.",
+        "include": "Extra attributes, comma-separated: totals, taxes, payroll_status_meta, risk_blockers, reversals.",
+        "sort_order": "asc or desc."
+      }
+    },
+    {
+      "name": "get_payroll",
+      "method": "GET",
+      "path": "/v1/companies/{company_id}/payrolls/{payroll_id}",
+      "description": "Returns one payroll with its pay period, check date and, once calculated, totals and each employee’s compensation (up to 100 a page); include adds taxes, benefits and deductions.",
+      "query": ["include", "sort_by", "page", "per"],
+      "notes": {
+        "company_id": "The UUID of the company.",
+        "payroll_id": "The UUID of the payroll.",
+        "include": "Extra attributes, comma-separated, e.g. taxes, benefits, deductions."
+      }
+    },
+    {
+      "name": "list_pay_periods",
+      "method": "GET",
+      "path": "/v1/companies/{company_id}/pay_periods",
+      "description": "Lists a company’s pay periods between start_date and end_date (YYYY-MM-DD; by default the last six months), with the payroll each belongs to.",
+      "query": ["start_date", "end_date", "payroll_types"],
+      "notes": { "company_id": "The UUID of the company." }
+    },
+    {
+      "name": "list_pay_schedules",
+      "method": "GET",
+      "path": "/v1/companies/{company_id}/pay_schedules",
+      "description": "Lists a company’s pay schedules with their frequency and anchor dates.",
+      "query": ["page", "per"],
+      "notes": { "company_id": "The UUID of the company." }
+    },
+    {
+      "name": "list_contractor_payments",
+      "method": "GET",
+      "path": "/v1/companies/{company_id}/contractor_payments",
+      "description": "Lists payments to contractors between start_date and end_date (YYYY-MM-DD), for one contractor by contractor_uuid or all.",
+      "query": ["start_date", "end_date", "contractor_uuid", "group_by_date", "page", "per"],
+      "notes": { "company_id": "The UUID of the company." }
+    },
+    {
+      "name": "list_locations",
+      "method": "GET",
+      "path": "/v1/companies/{company_id}/locations",
+      "description": "Lists a company’s locations, the addresses employees work at or the company files from.",
+      "query": ["page", "per"],
+      "notes": { "company_id": "The UUID of the company." }
+    },
+    {
+      "name": "list_departments",
+      "method": "GET",
+      "path": "/v1/companies/{company_uuid}/departments",
+      "description": "Lists a company’s departments and the employees and contractors in each.",
+      "query": [],
+      "notes": { "company_uuid": "The UUID of the company." }
+    },
+    {
+      "name": "list_time_off_requests",
+      "method": "GET",
+      "path": "/v1/companies/{company_id}/time_off_requests",
+      "description": "Lists time off requests, starting on or after start_date and ending on or before end_date (YYYY-MM-DD).",
+      "query": ["start_date", "end_date"],
+      "notes": { "company_id": "The UUID of the company." }
+    },
+    {
+      "name": "list_company_benefits",
+      "method": "GET",
+      "path": "/v1/companies/{company_id}/company_benefits",
+      "description": "Lists the benefits a company offers; active=true leaves out ended ones; enrollment_count=true adds how many employees are enrolled.",
+      "query": ["active", "enrollment_count", "benefit_type"],
+      "notes": { "company_id": "The UUID of the company." }
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "id": "square",
+  "name": "Square",
+  "abbr": "Sq",
+  "color": "#000000",
+  "baseUrl": "https://connect.squareup.com",
+  "example": "https://connect.squareup.com",
+  "hint": "A production access token from the Square Developer Console, under your app’s Credentials; use connect.squareupsandbox.com and the sandbox token to try it first.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json"
+    }
+  ],
+  "ask": ["search_orders", "search_customers", "get_inventory_counts"],
+  "pick": [
+    {
+      "op": "GET /v2/locations",
+      "name": "list_locations",
+      "says": "Lists the seller’s locations, with their IDs, addresses, currency and status; most other tools filter by a location ID."
+    },
+    {
+      "op": "GET /v2/payments",
+      "name": "list_payments",
+      "says": "Lists payments, newest first by default; begin_time and end_time are RFC 3339 and default to the last year; without location_id only the main location’s; the answer’s cursor fetches the next page.",
+      "query": [
+        "begin_time",
+        "end_time",
+        "sort_order",
+        "location_id",
+        "total",
+        "last_4",
+        "card_brand",
+        "limit",
+        "cursor"
+      ]
+    },
+    {
+      "op": "GET /v2/payments/{payment_id}",
+      "name": "get_payment",
+      "says": "Returns one payment: amount, fees, card details, status and the order it paid for."
+    },
+    {
+      "op": "GET /v2/refunds",
+      "name": "list_refunds",
+      "says": "Lists refunds of payments; begin_time and end_time are RFC 3339; the answer’s cursor fetches the next page.",
+      "query": [
+        "begin_time",
+        "end_time",
+        "sort_order",
+        "location_id",
+        "status",
+        "source_type",
+        "limit",
+        "cursor"
+      ]
+    },
+    {
+      "op": "POST /v2/orders/search",
+      "name": "search_orders",
+      "says": "Finds orders at up to 10 locations; it changes nothing. Body: {\"location_ids\": [\"<location ID>\"], \"query\": {\"filter\": {\"state_filter\": {\"states\": [\"COMPLETED\"]}, \"date_time_filter\": {\"closed_at\": {\"start_at\": \"2026-01-01T00:00:00Z\"}}}, \"sort\": {\"sort_field\": \"CLOSED_AT\", \"sort_order\": \"DESC\"}}, \"limit\": 50, \"cursor\"}."
+    },
+    {
+      "op": "GET /v2/orders/{order_id}",
+      "name": "get_order",
+      "says": "Returns one order with its line items, taxes, discounts, tenders and fulfillments."
+    },
+    {
+      "op": "GET /v2/customers",
+      "name": "list_customers",
+      "says": "Lists customer profiles in the seller’s directory; the answer’s cursor fetches the next page.",
+      "query": ["limit", "sort_field", "sort_order", "cursor"]
+    },
+    {
+      "op": "POST /v2/customers/search",
+      "name": "search_customers",
+      "says": "Finds customer profiles; it changes nothing. Body: {\"query\": {\"filter\": {\"email_address\": {\"fuzzy\": \"rivera\"}}}, \"limit\": 50, \"cursor\"}; phone_number, created_at and group_ids filter too."
+    },
+    {
+      "op": "GET /v2/customers/{customer_id}",
+      "name": "get_customer",
+      "says": "Returns one customer profile: name, contact details, groups and notes."
+    },
+    {
+      "op": "GET /v2/catalog/list",
+      "name": "list_catalog",
+      "says": "Lists catalog objects; types narrows to a comma-separated list such as ITEM,CATEGORY,DISCOUNT,TAX; the answer’s cursor fetches the next page.",
+      "query": ["types", "cursor"]
+    },
+    {
+      "op": "GET /v2/catalog/object/{object_id}",
+      "name": "get_catalog_object",
+      "says": "Returns one catalog object, such as an item with its variations; include_related_objects=true brings its categories, taxes and images along.",
+      "query": ["include_related_objects"]
+    },
+    {
+      "op": "POST /v2/inventory/counts/batch-retrieve",
+      "name": "get_inventory_counts",
+      "says": "Returns current stock counts; it changes nothing. Body: {\"catalog_object_ids\": [\"<item variation ID>\"], \"location_ids\": [\"<location ID>\"], \"states\": [\"IN_STOCK\"], \"cursor\"}."
+    },
+    {
+      "op": "GET /v2/invoices",
+      "name": "list_invoices",
+      "says": "Lists the invoices of one location, given by location_id; the answer’s cursor fetches the next page.",
+      "query": ["location_id", "limit", "cursor"]
+    },
+    {
+      "op": "GET /v2/invoices/{invoice_id}",
+      "name": "get_invoice",
+      "says": "Returns one invoice with its payment requests, recipient and status."
+    },
+    {
+      "op": "GET /v2/payouts",
+      "name": "list_payouts",
+      "says": "Lists payouts to the seller’s bank account; begin_time and end_time are RFC 3339; the answer’s cursor fetches the next page.",
+      "query": ["location_id", "status", "begin_time", "end_time", "sort_order", "limit", "cursor"]
+    },
+    {
+      "op": "GET /v2/payouts/{payout_id}/payout-entries",
+      "name": "list_payout_entries",
+      "says": "Lists the entries a payout is made of: the payments, refunds and fees it settled.",
+      "query": ["sort_order", "limit", "cursor"]
+    }
+  ]
+}

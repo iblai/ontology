@@ -46,6 +46,20 @@ const kinds: CatalogKind[] = [
 
 // Socrata publishes no vector mark; the others' marks are not ours to ship yet.
 const BADGED = new Set([
+  "clinicaltrials-gov",
+  "pubmed",
+  "usaspending",
+  "fhir",
+  "pagerduty",
+  "crowdstrike-falcon",
+  "splunk",
+  "quickbooks-online",
+  "xero",
+  "shopify",
+  "square",
+  "mailchimp",
+  "gusto",
+  "microsoft-security",
   "socrata",
   "ellucian-banner",
   "ellucian-colleague",

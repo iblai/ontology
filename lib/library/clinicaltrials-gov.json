@@ -1,0 +1,138 @@
+{
+  "id": "clinicaltrials-gov",
+  "name": "ClinicalTrials.gov",
+  "abbr": "CT",
+  "color": "#205493",
+  "baseUrl": "https://clinicaltrials.gov/api/v2",
+  "example": "https://clinicaltrials.gov/api/v2",
+  "hint": "No key: the ClinicalTrials.gov API is public and takes none.",
+  "auth": {
+    "header": ""
+  },
+  "sources": [
+    {
+      "url": "https://clinicaltrials.gov/api/oas/v2",
+      "version": "2.0.5"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "search_studies",
+      "method": "GET",
+      "path": "/studies",
+      "description": "Searches registered clinical studies by condition, intervention, place, sponsor, outcome or free text, with filters on overall status and distance from a point; returns a page and a nextPageToken while more remain.",
+      "query": [
+        "query.cond",
+        "query.term",
+        "query.locn",
+        "query.titles",
+        "query.intr",
+        "query.outc",
+        "query.spons",
+        "query.lead",
+        "query.id",
+        "filter.overallStatus",
+        "filter.geo",
+        "filter.ids",
+        "filter.advanced",
+        "fields",
+        "sort",
+        "countTotal",
+        "pageSize",
+        "pageToken"
+      ],
+      "notes": {
+        "query.cond": "\"Conditions or disease\" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See \"ConditionSearch Area\" on [Search Areas](/data-api/about-api/search-areas#ConditionSearch) for more details.",
+        "query.term": "\"Other terms\" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See \"BasicSearch Area\" on [Search Areas](/data-api/about-api/search-areas#BasicSearch) for more details.",
+        "query.locn": "\"Location terms\" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See \"LocationSearch Area\" on [Search Areas](/data-api/about-api/search-areas#LocationSearch) for more details.",
+        "query.titles": "\"Title / acronym\" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See \"TitleSearch Area\" on [Search Areas](/data-api/about-api/search-areas#TitleSearch) for more details.",
+        "query.intr": "\"Intervention / treatment\" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See \"InterventionSearch Area\" on [Search Areas](/data-api/about-api/search-areas#InterventionSearch) for more details.",
+        "query.outc": "\"Outcome measure\" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See \"OutcomeSearch Area\" on [Search Areas](/data-api/about-api/search-areas#OutcomeSearch) for more details.",
+        "query.spons": "\"Sponsor / collaborator\" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See \"SponsorSearch Area\" on [Search Areas](/data-api/about-api/search-areas#SponsorSearch) for more details.",
+        "query.lead": "Searches in \"LeadSponsorName\" field. See [Study Data Structure](/data-api/about-api/study-data-structure#LeadSponsorName) for more details. The query is in [Essie expression syntax](/find-studies/constructing-complex-search-queries).",
+        "query.id": "\"Study IDs\" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See \"IdSearch Area\" on [Search Areas](/data-api/about-api/search-areas#IdSearch) for more details.",
+        "filter.overallStatus": "Filter by comma- or pipe-separated list of statuses",
+        "filter.geo": "Filter by geo-function. Currently only distance function is supported. Format: `distance(latitude,longitude,distance)`",
+        "filter.ids": "Filter by comma- or pipe-separated list of NCT IDs (a.k.a. ClinicalTrials.gov identifiers). The provided IDs will be searched in [NCTId](data-api/about-api/study-data-structure#NCTId) and [NCTIdAlias](data-api/about-api/study-data-structure#NCTIdAlias) fields.",
+        "filter.advanced": "Filter by query in [Essie expression syntax](/find-studies/constructing-complex-search-queries)",
+        "fields": "If specified, must be non-empty comma- or pipe-separated list of fields to return. If unspecified, all fields will be returned. Order of the fields does not matter. For `csv` format, specify list of columns. The column names are available on [CSV Download](/data-api/about-api/csv-download). For `jso",
+        "sort": "Comma- or pipe-separated list of sorting options of the studies. The returning studies are not sorted by default for a performance reason. Every list item contains a field/piece name and an optional sort direction (`asc` for ascending or `desc` for descending) after colon character. All piece and fi",
+        "countTotal": "Count total number of studies in all pages and return `totalCount` field with first page, if `true`. For CSV, the result can be found in `x-total-count` response header. The parameter is ignored for the subsequent pages.",
+        "pageSize": "Page size is maximum number of studies to return in response. It does not have to be the same for every page. If not specified or set to 0, the default value will be used. It will be coerced down to 1,000, if greater than that.",
+        "pageToken": "Token to get next page. Set it to a `nextPageToken` value returned with the previous page in JSON format. For CSV, it can be found in `x-next-page-token` response header. Do not specify it for first page."
+      }
+    },
+    {
+      "name": "get_study",
+      "method": "GET",
+      "path": "/studies/{nctId}",
+      "description": "Returns one study by its NCT number (NCT01234567): its protocol, eligibility, locations, contacts and, where posted, results.",
+      "query": ["fields", "markupFormat"],
+      "notes": {
+        "nctId": "NCT Number of a study. If found in [NCTIdAlias](data-api/about-api/study-data-structure#NCTIdAlias) field, 301 HTTP redirect to the actual study will be returned.",
+        "fields": "If specified, must be non-empty comma- or pipe-separated list of fields to return. If unspecified, all fields will be returned. Order of the fields does not matter. For `csv` format, specify list of columns. The column names are available on [CSV Download](/data-api/about-api/csv-download). For `jso",
+        "markupFormat": "Format of `markup` type fields: * `markdown`- [markdown](https://spec.commonmark.org/0.28/) format * `legacy`- compatible with classic PRS Applicable only to `json` format."
+      }
+    },
+    {
+      "name": "get_data_model",
+      "method": "GET",
+      "path": "/studies/metadata",
+      "description": "Returns the study data model: every field's name, piece name and type, which fields and sort may name.",
+      "query": ["includeIndexedOnly", "includeHistoricOnly"],
+      "notes": {
+        "includeIndexedOnly": "Include indexed-only fields, if `true`",
+        "includeHistoricOnly": "Include fields available only in historic data, if `true`"
+      }
+    },
+    {
+      "name": "list_search_areas",
+      "method": "GET",
+      "path": "/studies/search-areas",
+      "description": "Lists the search areas behind each query.* parameter and the fields each one searches.",
+      "query": []
+    },
+    {
+      "name": "list_enums",
+      "method": "GET",
+      "path": "/studies/enums",
+      "description": "Lists every enumerated field's allowed values, e.g. the overall statuses filter.overallStatus takes.",
+      "query": []
+    },
+    {
+      "name": "get_size_stats",
+      "method": "GET",
+      "path": "/stats/size",
+      "description": "Returns statistics on study record sizes: the total count, average size and the largest studies.",
+      "query": []
+    },
+    {
+      "name": "get_field_value_stats",
+      "method": "GET",
+      "path": "/stats/field/values",
+      "description": "Returns the most frequent values of given fields across all studies, with counts, e.g. fields=Phase or OverallStatus.",
+      "query": ["fields", "types"],
+      "notes": {
+        "fields": "Filter by piece names or field paths of leaf fields. See [Data Structure](/data-api/about-api/study-data-structure) for the available values. If specified, must be non-empty comma- or pipe-separated list of fields to return.",
+        "types": "Filter by field types"
+      }
+    },
+    {
+      "name": "get_field_size_stats",
+      "method": "GET",
+      "path": "/stats/field/sizes",
+      "description": "Returns how many items list fields hold across studies, e.g. how many locations or conditions studies list.",
+      "query": ["fields"],
+      "notes": {
+        "fields": "Filter by piece names or field paths of leaf fields. See [Data Structure](/data-api/about-api/study-data-structure) for the available values. If specified, must be non-empty comma- or pipe-separated list of fields to return. If unspecified, all available stats will be returned."
+      }
+    },
+    {
+      "name": "get_version",
+      "method": "GET",
+      "path": "/version",
+      "description": "Returns the API version and the date the study data was last refreshed.",
+      "query": []
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "id": "quickbooks-online",
+  "name": "QuickBooks Online",
+  "abbr": "Qb",
+  "color": "#2CA01C",
+  "baseUrl": "",
+  "example": "https://quickbooks.api.intuit.com/v3/company/1234567890",
+  "hint": "An Intuit Developer app’s client ID and secret, a refresh token from its authorization code grant with the com.intuit.quickbooks.accounting scope, and your company’s realm ID at the end of the base address.",
+  "auth": {
+    "oauth": {
+      "grant": "refresh_token",
+      "tokenUrl": "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+      "clientAuth": "basic",
+      "scope": ""
+    }
+  },
+  "sources": [],
+  "endpoints": [
+    {
+      "name": "query",
+      "method": "GET",
+      "path": "/query",
+      "description": "Reads any entity with QuickBooks’ query language, one entity per query: SELECT * FROM Invoice WHERE TxnDate >= '2026-01-01' AND Balance > '0' ORDERBY TxnDate DESC STARTPOSITION 1 MAXRESULTS 100. No OR, JOIN or GROUP BY; SELECT COUNT(*) counts. Entities include Invoice, Bill, Customer, Vendor, Account, Item, Payment, BillPayment, Purchase, Deposit, JournalEntry, Estimate, CompanyInfo.",
+      "query": ["query"],
+      "notes": {
+        "query": "The select statement. Up to 1000 results per query, 100 if MAXRESULTS is left out; page with STARTPOSITION. Only = and IN work on Id; LIKE takes % only."
+      }
+    },
+    {
+      "name": "get_invoice",
+      "method": "GET",
+      "path": "/invoice/{id}",
+      "description": "Returns one invoice with its lines, customer, due date, balance and linked payments.",
+      "query": [],
+      "notes": {
+        "id": "The invoice’s Id, as a query returns it."
+      }
+    },
+    {
+      "name": "get_bill",
+      "method": "GET",
+      "path": "/bill/{id}",
+      "description": "Returns one vendor bill with its lines, due date and balance.",
+      "query": [],
+      "notes": {
+        "id": "The bill’s Id."
+      }
+    },
+    {
+      "name": "get_payment",
+      "method": "GET",
+      "path": "/payment/{id}",
+      "description": "Returns one customer payment and the invoices it was applied to.",
+      "query": [],
+      "notes": {
+        "id": "The payment’s Id."
+      }
+    },
+    {
+      "name": "get_customer",
+      "method": "GET",
+      "path": "/customer/{id}",
+      "description": "Returns one customer: names, contact details, terms and open balance.",
+      "query": [],
+      "notes": {
+        "id": "The customer’s Id."
+      }
+    },
+    {
+      "name": "get_vendor",
+      "method": "GET",
+      "path": "/vendor/{id}",
+      "description": "Returns one vendor: names, contact details, terms and open balance.",
+      "query": [],
+      "notes": {
+        "id": "The vendor’s Id."
+      }
+    },
+    {
+      "name": "get_account",
+      "method": "GET",
+      "path": "/account/{id}",
+      "description": "Returns one account of the chart of accounts with its type and current balance.",
+      "query": [],
+      "notes": {
+        "id": "The account’s Id."
+      }
+    },
+    {
+      "name": "report_profit_and_loss",
+      "method": "GET",
+      "path": "/reports/ProfitAndLoss",
+      "description": "Returns the profit and loss report for start_date to end_date (YYYY-MM-DD) or a date_macro such as This Fiscal Year-to-date; summarize_column_by splits columns by Month, Quarter, Customers, Classes and more.",
+      "query": [
+        "start_date",
+        "end_date",
+        "date_macro",
+        "accounting_method",
+        "summarize_column_by",
+        "customer",
+        "vendor",
+        "item",
+        "class",
+        "department",
+        "sort_order"
+      ],
+      "notes": {
+        "accounting_method": "Cash or Accrual.",
+        "summarize_column_by": "Total, Month, Week, Days, Quarter, Year, Customers, Vendors, Classes, Departments, Employees or ProductsAndServices.",
+        "customer": "Comma-separated customer Ids to narrow the report to."
+      }
+    },
+    {
+      "name": "report_balance_sheet",
+      "method": "GET",
+      "path": "/reports/BalanceSheet",
+      "description": "Returns the balance sheet for start_date to end_date (YYYY-MM-DD) or a date_macro; summarize_column_by splits columns by period or segment.",
+      "query": [
+        "start_date",
+        "end_date",
+        "date_macro",
+        "accounting_method",
+        "summarize_column_by",
+        "customer",
+        "vendor",
+        "item",
+        "class",
+        "department",
+        "sort_order"
+      ],
+      "notes": {
+        "accounting_method": "Cash or Accrual."
+      }
+    },
+    {
+      "name": "report_cash_flow",
+      "method": "GET",
+      "path": "/reports/CashFlow",
+      "description": "Returns the statement of cash flows for start_date to end_date (YYYY-MM-DD) or a date_macro.",
+      "query": [
+        "start_date",
+        "end_date",
+        "date_macro",
+        "summarize_column_by",
+        "customer",
+        "vendor",
+        "item",
+        "class",
+        "department",
+        "sort_order"
+      ]
+    },
+    {
+      "name": "report_aged_receivables",
+      "method": "GET",
+      "path": "/reports/AgedReceivables",
+      "description": "Returns the accounts receivable aging summary as at report_date (YYYY-MM-DD): what each customer owes, by age bucket.",
+      "query": [
+        "report_date",
+        "date_macro",
+        "aging_method",
+        "customer",
+        "department",
+        "sort_order"
+      ],
+      "notes": {
+        "aging_method": "Report_Date or Current: the date the ages are counted from."
+      }
+    },
+    {
+      "name": "report_aged_payables",
+      "method": "GET",
+      "path": "/reports/AgedPayables",
+      "description": "Returns the accounts payable aging summary as at report_date (YYYY-MM-DD): what is owed to each vendor, by age bucket.",
+      "query": ["report_date", "date_macro", "aging_method", "vendor", "department", "sort_order"],
+      "notes": {
+        "aging_method": "Report_Date or Current: the date the ages are counted from."
+      }
+    }
+  ]
+}

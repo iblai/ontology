@@ -1,0 +1,146 @@
+{
+  "id": "shopify",
+  "name": "Shopify",
+  "abbr": "Sh",
+  "color": "#5E8E3E",
+  "baseUrl": "",
+  "example": "https://your-store.myshopify.com/admin/api/2026-10",
+  "hint": "An Admin API access token (shpat_…) of a custom app on your store with only read_orders, read_customers, read_locations and read_inventory, and your store’s address with the API version in the base address.",
+  "auth": {
+    "header": "X-Shopify-Access-Token: "
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "get_shop",
+      "method": "GET",
+      "path": "/shop.json",
+      "description": "Returns the store’s configuration: name, domain, currency, time zone, plan and address.",
+      "query": ["fields"],
+      "notes": { "fields": "The fields to return, comma-separated." }
+    },
+    {
+      "name": "list_orders",
+      "method": "GET",
+      "path": "/orders.json",
+      "description": "Lists orders, 50 to a page or up to 250 by limit; status defaults to open, so pass any for every order; only the last 60 days unless the app has read_all_orders. Page with since_id set to the last order’s id.",
+      "query": [
+        "status",
+        "financial_status",
+        "fulfillment_status",
+        "created_at_min",
+        "created_at_max",
+        "updated_at_min",
+        "updated_at_max",
+        "processed_at_min",
+        "processed_at_max",
+        "name",
+        "ids",
+        "since_id",
+        "limit",
+        "fields"
+      ],
+      "notes": {
+        "status": "open (the default), closed, cancelled or any.",
+        "created_at_min": "ISO 8601, e.g. 2026-01-01T00:00:00-05:00.",
+        "since_id": "Only orders after this ID; set to the last id of the page before."
+      }
+    },
+    {
+      "name": "get_order",
+      "method": "GET",
+      "path": "/orders/{order_id}.json",
+      "description": "Returns one order with its line items, customer, addresses, discounts, taxes, shipping lines and fulfillments.",
+      "query": ["fields"]
+    },
+    {
+      "name": "count_orders",
+      "method": "GET",
+      "path": "/orders/count.json",
+      "description": "Counts the orders that match; status defaults to open, so pass any to count every order.",
+      "query": [
+        "status",
+        "financial_status",
+        "fulfillment_status",
+        "created_at_min",
+        "created_at_max",
+        "updated_at_min",
+        "updated_at_max"
+      ]
+    },
+    {
+      "name": "list_order_transactions",
+      "method": "GET",
+      "path": "/orders/{order_id}/transactions.json",
+      "description": "Lists the payment transactions on one order: authorizations, captures, sales, voids and refunds, with gateway and amounts.",
+      "query": ["fields", "in_shop_currency", "since_id"]
+    },
+    {
+      "name": "list_order_refunds",
+      "method": "GET",
+      "path": "/orders/{order_id}/refunds.json",
+      "description": "Lists the refunds on one order, with the line items and amounts refunded.",
+      "query": ["fields", "in_shop_currency", "limit"]
+    },
+    {
+      "name": "list_customers",
+      "method": "GET",
+      "path": "/customers.json",
+      "description": "Lists customers, 50 to a page or up to 250 by limit; page with since_id set to the last customer’s id.",
+      "query": [
+        "ids",
+        "created_at_min",
+        "created_at_max",
+        "updated_at_min",
+        "updated_at_max",
+        "since_id",
+        "limit",
+        "fields"
+      ]
+    },
+    {
+      "name": "search_customers",
+      "method": "GET",
+      "path": "/customers/search.json",
+      "description": "Searches customers by field:value, e.g. email:ana@example.com, last_name:Rivera or tag:wholesale; a field Shopify does not support returns every customer.",
+      "query": ["query", "order", "limit", "fields"],
+      "notes": { "order": "The field and direction to sort by; last_order_date DESC if left out." }
+    },
+    {
+      "name": "get_customer",
+      "method": "GET",
+      "path": "/customers/{customer_id}.json",
+      "description": "Returns one customer: names, email, phone, addresses, order count, amount spent and tags.",
+      "query": ["fields"]
+    },
+    {
+      "name": "list_customer_orders",
+      "method": "GET",
+      "path": "/customers/{customer_id}/orders.json",
+      "description": "Lists one customer’s orders; status defaults to open, so pass any for every order.",
+      "query": ["status"]
+    },
+    {
+      "name": "count_customers",
+      "method": "GET",
+      "path": "/customers/count.json",
+      "description": "Counts customers, optionally created or updated within a range.",
+      "query": ["created_at_min", "created_at_max", "updated_at_min", "updated_at_max"]
+    },
+    {
+      "name": "list_locations",
+      "method": "GET",
+      "path": "/locations.json",
+      "description": "Lists the store’s locations: shops, warehouses and pop-ups, with their IDs and addresses.",
+      "query": ["limit"]
+    },
+    {
+      "name": "list_inventory_levels",
+      "method": "GET",
+      "path": "/inventory_levels.json",
+      "description": "Lists available stock by inventory item and location; give inventory_item_ids, location_ids or both (up to 50 IDs each, comma-separated).",
+      "query": ["inventory_item_ids", "location_ids", "updated_at_min", "limit"]
+    }
+  ]
+}

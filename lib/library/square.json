@@ -1,0 +1,219 @@
+{
+  "id": "square",
+  "name": "Square",
+  "abbr": "Sq",
+  "color": "#000000",
+  "baseUrl": "https://connect.squareup.com",
+  "example": "https://connect.squareup.com",
+  "hint": "A production access token from the Square Developer Console, under your app’s Credentials; use connect.squareupsandbox.com and the sandbox token to try it first.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "ask": ["search_orders", "search_customers", "get_inventory_counts"],
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json",
+      "version": "2.0"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "list_locations",
+      "method": "GET",
+      "path": "/v2/locations",
+      "description": "Lists the seller’s locations, with their IDs, addresses, currency and status; most other tools filter by a location ID.",
+      "query": []
+    },
+    {
+      "name": "list_payments",
+      "method": "GET",
+      "path": "/v2/payments",
+      "description": "Lists payments, newest first by default; begin_time and end_time are RFC 3339 and default to the last year; without location_id only the main location’s; the answer’s cursor fetches the next page.",
+      "query": [
+        "begin_time",
+        "end_time",
+        "sort_order",
+        "location_id",
+        "total",
+        "last_4",
+        "card_brand",
+        "limit",
+        "cursor"
+      ],
+      "notes": {
+        "begin_time": "Indicates the start of the time range to retrieve payments for, in RFC 3339 format. The range is determined using the `created_at` field for each Payment. Inclusive. Default: The current time minus one year.",
+        "end_time": "Indicates the end of the time range to retrieve payments for, in RFC 3339 format. The range is determined using the `created_at` field for each Payment. Default: The current time.",
+        "sort_order": "The order in which results are listed by `ListPaymentsRequest.sort_field`: - `ASC` - Oldest to newest. - `DESC` - Newest to oldest (default).",
+        "location_id": "Limit results to the location supplied. By default, results are returned for the default (main) location associated with the seller.",
+        "total": "The exact amount in the `total_money` for a payment.",
+        "last_4": "The last four digits of a payment card.",
+        "card_brand": "The brand of the payment card (for example, VISA).",
+        "limit": "The maximum number of results to be returned in a single page. It is possible to receive fewer results than the specified limit on a given page. The default value of 100 is also the maximum allowed value. If the provided value is greater than 100, it is ignored and the default value is used instead.",
+        "cursor": "A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for the original query. For more information, see [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination)."
+      }
+    },
+    {
+      "name": "get_payment",
+      "method": "GET",
+      "path": "/v2/payments/{payment_id}",
+      "description": "Returns one payment: amount, fees, card details, status and the order it paid for.",
+      "query": [],
+      "notes": {
+        "payment_id": "A unique ID for the desired payment."
+      }
+    },
+    {
+      "name": "list_refunds",
+      "method": "GET",
+      "path": "/v2/refunds",
+      "description": "Lists refunds of payments; begin_time and end_time are RFC 3339; the answer’s cursor fetches the next page.",
+      "query": [
+        "begin_time",
+        "end_time",
+        "sort_order",
+        "location_id",
+        "status",
+        "source_type",
+        "limit",
+        "cursor"
+      ],
+      "notes": {
+        "begin_time": "Indicates the start of the time range to retrieve each `PaymentRefund` for, in RFC 3339 format. The range is determined using the `created_at` field for each `PaymentRefund`. Default: The current time minus one year.",
+        "end_time": "Indicates the end of the time range to retrieve each `PaymentRefund` for, in RFC 3339 format. The range is determined using the `created_at` field for each `PaymentRefund`. Default: The current time.",
+        "sort_order": "The order in which results are listed by `PaymentRefund.created_at`: - `ASC` - Oldest to newest. - `DESC` - Newest to oldest (default).",
+        "location_id": "Limit results to the location supplied. By default, results are returned for all locations associated with the seller.",
+        "status": "If provided, only refunds with the given status are returned. For a list of refund status values, see [PaymentRefund](entity:PaymentRefund). Default: If omitted, refunds are returned regardless of their status.",
+        "source_type": "If provided, only returns refunds whose payments have the indicated source type. Current values include `CARD`, `BANK_ACCOUNT`, `WALLET`, `CASH`, and `EXTERNAL`. For information about these payment source types, see [Take Payments](https://developer.squareup.com/docs/payments-api/take-payments). Def",
+        "limit": "The maximum number of results to be returned in a single page. It is possible to receive fewer results than the specified limit on a given page. If the supplied value is greater than 100, no more than 100 results are returned. Default: 100",
+        "cursor": "A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for the original query. For more information, see [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination)."
+      }
+    },
+    {
+      "name": "search_orders",
+      "method": "POST",
+      "path": "/v2/orders/search",
+      "description": "Finds orders at up to 10 locations; it changes nothing. Body: {\"location_ids\": [\"<location ID>\"], \"query\": {\"filter\": {\"state_filter\": {\"states\": [\"COMPLETED\"]}, \"date_time_filter\": {\"closed_at\": {\"start_at\": \"2026-01-01T00:00:00Z\"}}}, \"sort\": {\"sort_field\": \"CLOSED_AT\", \"sort_order\": \"DESC\"}}, \"limit\": 50, \"cursor\"}.",
+      "query": []
+    },
+    {
+      "name": "get_order",
+      "method": "GET",
+      "path": "/v2/orders/{order_id}",
+      "description": "Returns one order with its line items, taxes, discounts, tenders and fulfillments.",
+      "query": [],
+      "notes": {
+        "order_id": "The ID of the order to retrieve."
+      }
+    },
+    {
+      "name": "list_customers",
+      "method": "GET",
+      "path": "/v2/customers",
+      "description": "Lists customer profiles in the seller’s directory; the answer’s cursor fetches the next page.",
+      "query": ["limit", "sort_field", "sort_order", "cursor"],
+      "notes": {
+        "limit": "The maximum number of results to return in a single page. This limit is advisory. The response might contain more or fewer results. If the specified limit is less than 1 or greater than 100, Square returns a `400 VALUE_TOO_LOW` or `400 VALUE_TOO_HIGH` error. The default value is 100. For more inform",
+        "sort_field": "Indicates how customers should be sorted. The default value is `DEFAULT`.",
+        "sort_order": "Indicates whether customers should be sorted in ascending (`ASC`) or descending (`DESC`) order. The default value is `ASC`.",
+        "cursor": "A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for your original query. For more information, see [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination)."
+      }
+    },
+    {
+      "name": "search_customers",
+      "method": "POST",
+      "path": "/v2/customers/search",
+      "description": "Finds customer profiles; it changes nothing. Body: {\"query\": {\"filter\": {\"email_address\": {\"fuzzy\": \"rivera\"}}}, \"limit\": 50, \"cursor\"}; phone_number, created_at and group_ids filter too.",
+      "query": []
+    },
+    {
+      "name": "get_customer",
+      "method": "GET",
+      "path": "/v2/customers/{customer_id}",
+      "description": "Returns one customer profile: name, contact details, groups and notes.",
+      "query": [],
+      "notes": {
+        "customer_id": "The ID of the customer to retrieve."
+      }
+    },
+    {
+      "name": "list_catalog",
+      "method": "GET",
+      "path": "/v2/catalog/list",
+      "description": "Lists catalog objects; types narrows to a comma-separated list such as ITEM,CATEGORY,DISCOUNT,TAX; the answer’s cursor fetches the next page.",
+      "query": ["types", "cursor"],
+      "notes": {
+        "types": "An optional case-insensitive, comma-separated list of object types to retrieve. The valid values are defined in the [CatalogObjectType](entity:CatalogObjectType) enum, for example, `ITEM`, `ITEM_VARIATION`, `CATEGORY`, `DISCOUNT`, `TAX`, `MODIFIER`, `MODIFIER_LIST`, `IMAGE`, etc. If this is unspecif",
+        "cursor": "The pagination cursor returned in the previous response. Leave unset for an initial request. The page size is currently set to be 100. See [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination) for more information."
+      }
+    },
+    {
+      "name": "get_catalog_object",
+      "method": "GET",
+      "path": "/v2/catalog/object/{object_id}",
+      "description": "Returns one catalog object, such as an item with its variations; include_related_objects=true brings its categories, taxes and images along.",
+      "query": ["include_related_objects"],
+      "notes": {
+        "object_id": "The object ID of any type of catalog objects to be retrieved.",
+        "include_related_objects": "If `true`, the response will include additional objects that are related to the requested objects. Related objects are defined as any objects referenced by ID by the results in the `objects` field of the response. These objects are put in the `related_objects` field. Setting this to `true` is helpfu"
+      }
+    },
+    {
+      "name": "get_inventory_counts",
+      "method": "POST",
+      "path": "/v2/inventory/counts/batch-retrieve",
+      "description": "Returns current stock counts; it changes nothing. Body: {\"catalog_object_ids\": [\"<item variation ID>\"], \"location_ids\": [\"<location ID>\"], \"states\": [\"IN_STOCK\"], \"cursor\"}.",
+      "query": []
+    },
+    {
+      "name": "list_invoices",
+      "method": "GET",
+      "path": "/v2/invoices",
+      "description": "Lists the invoices of one location, given by location_id; the answer’s cursor fetches the next page.",
+      "query": ["location_id", "limit", "cursor"],
+      "notes": {
+        "location_id": "The ID of the location for which to list invoices.",
+        "limit": "The maximum number of invoices to return (200 is the maximum `limit`). If not provided, the server uses a default limit of 100 invoices.",
+        "cursor": "A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for your original query. For more information, see [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination)."
+      }
+    },
+    {
+      "name": "get_invoice",
+      "method": "GET",
+      "path": "/v2/invoices/{invoice_id}",
+      "description": "Returns one invoice with its payment requests, recipient and status.",
+      "query": [],
+      "notes": {
+        "invoice_id": "The ID of the invoice to retrieve."
+      }
+    },
+    {
+      "name": "list_payouts",
+      "method": "GET",
+      "path": "/v2/payouts",
+      "description": "Lists payouts to the seller’s bank account; begin_time and end_time are RFC 3339; the answer’s cursor fetches the next page.",
+      "query": ["location_id", "status", "begin_time", "end_time", "sort_order", "limit", "cursor"],
+      "notes": {
+        "location_id": "The ID of the location for which to list the payouts. By default, payouts are returned for the default (main) location associated with the seller.",
+        "status": "If provided, only payouts with the given status are returned.",
+        "begin_time": "The timestamp for the beginning of the payout creation time, in RFC 3339 format. Inclusive. Default: The current time minus one year.",
+        "end_time": "The timestamp for the end of the payout creation time, in RFC 3339 format. Default: The current time.",
+        "sort_order": "The order in which payouts are listed.",
+        "limit": "The maximum number of results to be returned in a single page. It is possible to receive fewer results than the specified limit on a given page. The default value of 100 is also the maximum allowed value. If the provided value is greater than 100, it is ignored and the default value is used instead.",
+        "cursor": "A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for the original query. For more information, see [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination). If request parameters change betw"
+      }
+    },
+    {
+      "name": "list_payout_entries",
+      "method": "GET",
+      "path": "/v2/payouts/{payout_id}/payout-entries",
+      "description": "Lists the entries a payout is made of: the payments, refunds and fees it settled.",
+      "query": ["sort_order", "limit", "cursor"],
+      "notes": {
+        "payout_id": "The ID of the payout to retrieve the information for.",
+        "sort_order": "The order in which payout entries are listed.",
+        "limit": "The maximum number of results to be returned in a single page. It is possible to receive fewer results than the specified limit on a given page. The default value of 100 is also the maximum allowed value. If the provided value is greater than 100, it is ignored and the default value is used instead.",
+        "cursor": "A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for the original query. For more information, see [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination). If request parameters change betw"
+      }
+    }
+  ]
+}

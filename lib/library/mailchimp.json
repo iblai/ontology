@@ -1,0 +1,263 @@
+{
+  "id": "mailchimp",
+  "name": "Mailchimp",
+  "abbr": "Mc",
+  "color": "#241C15",
+  "baseUrl": "",
+  "example": "https://us21.api.mailchimp.com/3.0",
+  "hint": "A Marketing API key from Profile, Extras, API keys; its ending after the dash (us21) is your data center, which goes in the base address.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/mailchimp/mailchimp-client-lib-codegen/main/spec/marketing.json",
+      "version": "3.0.91"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "ping",
+      "method": "GET",
+      "path": "/ping",
+      "description": "Checks that the key and data center work; answers with a health status only.",
+      "query": []
+    },
+    {
+      "name": "list_audiences",
+      "method": "GET",
+      "path": "/lists",
+      "description": "Lists the account’s audiences (lists) with their member counts and campaign defaults, 10 to a page or up to 1000 by count; offset skips.",
+      "query": [
+        "fields",
+        "count",
+        "offset",
+        "email",
+        "sort_field",
+        "sort_dir",
+        "include_total_contacts"
+      ],
+      "notes": {
+        "fields": "A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.",
+        "count": "The number of records to return. Default value is 10. Maximum value is 1000",
+        "offset": "Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0.",
+        "email": "Restrict results to lists that include a specific subscriber's email address.",
+        "sort_field": "Returns files sorted by the specified field.",
+        "sort_dir": "Determines the order direction for sorted results.",
+        "include_total_contacts": "Deprecated. Return the total_contacts field in the stats response, which contains an approximate count of subscribed, unsubscribed, and transactional contacts. For a complete audience contact count, use the /audiences endpoint instead."
+      }
+    },
+    {
+      "name": "get_audience",
+      "method": "GET",
+      "path": "/lists/{list_id}",
+      "description": "Returns one audience with its stats: members, unsubscribes, open and click rates.",
+      "query": ["fields", "include_total_contacts"],
+      "notes": {
+        "list_id": "The unique ID for the list.",
+        "fields": "A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.",
+        "include_total_contacts": "Deprecated. Return the total_contacts field in the stats response, which contains an approximate count of subscribed, unsubscribed, and transactional contacts. For a complete audience contact count, use the /audiences endpoint instead."
+      }
+    },
+    {
+      "name": "list_members",
+      "method": "GET",
+      "path": "/lists/{list_id}/members",
+      "description": "Lists an audience’s contacts, 10 to a page or up to 1000 by count; status is subscribed, unsubscribed, cleaned, pending, transactional or archived; since_last_changed takes ISO 8601.",
+      "query": [
+        "fields",
+        "count",
+        "offset",
+        "status",
+        "since_last_changed",
+        "before_last_changed",
+        "vip_only",
+        "sort_field",
+        "sort_dir"
+      ],
+      "notes": {
+        "list_id": "The unique ID for the list.",
+        "fields": "A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.",
+        "count": "The number of records to return. Default value is 10. Maximum value is 1000",
+        "offset": "Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0.",
+        "status": "The subscriber's status.",
+        "since_last_changed": "Restrict results to subscribers whose information changed after the set timeframe. Uses ISO 8601 time format: 2015-10-21T15:41:36+00:00.",
+        "before_last_changed": "Restrict results to subscribers whose information changed before the set timeframe. Uses ISO 8601 time format: 2015-10-21T15:41:36+00:00.",
+        "vip_only": "A filter to return only the list's VIP members. Passing `true` will restrict results to VIP list members, passing `false` will return all list members.",
+        "sort_field": "Returns files sorted by the specified field.",
+        "sort_dir": "Determines the order direction for sorted results."
+      }
+    },
+    {
+      "name": "get_member",
+      "method": "GET",
+      "path": "/lists/{list_id}/members/{subscriber_hash}",
+      "description": "Returns one contact of an audience; subscriber_hash is the MD5 hash of the lowercase email address, the address itself, or the contact_id.",
+      "query": ["fields"],
+      "notes": {
+        "list_id": "The unique ID for the list.",
+        "subscriber_hash": "The MD5 hash of the lowercase version of the list member's email address. This endpoint also accepts a list member's email address or contact_id.",
+        "fields": "A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation."
+      }
+    },
+    {
+      "name": "list_member_activity",
+      "method": "GET",
+      "path": "/lists/{list_id}/members/{subscriber_hash}/activity-feed",
+      "description": "Lists a contact’s recent activity, newest first: opens, clicks, bounces, sign-ups and more.",
+      "query": ["fields", "count", "offset", "activity_filters"],
+      "notes": {
+        "list_id": "The unique ID for the list.",
+        "subscriber_hash": "The MD5 hash of the lowercase version of the list member's email address. This endpoint also accepts a list member's email address or contact_id.",
+        "fields": "A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.",
+        "count": "The number of records to return. Default value is 10. Maximum value is 1000",
+        "offset": "Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0.",
+        "activity_filters": "A comma-separated list of activity filters that correspond to a set of activity types, e.g \"?activity_filters=open,bounce,click\"."
+      }
+    },
+    {
+      "name": "list_member_tags",
+      "method": "GET",
+      "path": "/lists/{list_id}/members/{subscriber_hash}/tags",
+      "description": "Lists the tags on one contact.",
+      "query": ["count", "offset"],
+      "notes": {
+        "list_id": "The unique ID for the list.",
+        "subscriber_hash": "The MD5 hash of the lowercase version of the list member's email address. This endpoint also accepts a list member's email address or contact_id.",
+        "count": "The number of records to return. Default value is 10. Maximum value is 1000",
+        "offset": "Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0."
+      }
+    },
+    {
+      "name": "search_members",
+      "method": "GET",
+      "path": "/search-members",
+      "description": "Searches contacts by an email address or a first or last name across the account, or in one audience by list_id.",
+      "query": ["query", "list_id", "fields"],
+      "notes": {
+        "query": "The search query used to filter results. Query should be a valid email, or a string representing a contact's first or last name.",
+        "list_id": "The unique id for the list.",
+        "fields": "A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation."
+      }
+    },
+    {
+      "name": "list_segments",
+      "method": "GET",
+      "path": "/lists/{list_id}/segments",
+      "description": "Lists an audience’s segments and tags, with their member counts.",
+      "query": ["fields", "count", "offset", "type"],
+      "notes": {
+        "list_id": "The unique ID for the list.",
+        "fields": "A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.",
+        "count": "The number of records to return. Default value is 10. Maximum value is 1000",
+        "offset": "Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0.",
+        "type": "Limit results based on segment type."
+      }
+    },
+    {
+      "name": "list_campaigns",
+      "method": "GET",
+      "path": "/campaigns",
+      "description": "Lists campaigns, 10 to a page or up to 1000 by count; status is save, paused, schedule, sending or sent; since_send_time takes ISO 8601.",
+      "query": [
+        "fields",
+        "count",
+        "offset",
+        "type",
+        "status",
+        "since_send_time",
+        "before_send_time",
+        "list_id",
+        "sort_field",
+        "sort_dir"
+      ],
+      "notes": {
+        "fields": "A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.",
+        "count": "The number of records to return. Default value is 10. Maximum value is 1000",
+        "offset": "Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0.",
+        "type": "The campaign type.",
+        "status": "The status of the campaign.",
+        "since_send_time": "Restrict the response to campaigns sent after the set time. Uses ISO 8601 time format: 2015-10-21T15:41:36+00:00.",
+        "before_send_time": "Restrict the response to campaigns sent before the set time. Uses ISO 8601 time format: 2015-10-21T15:41:36+00:00.",
+        "list_id": "The unique id for the list.",
+        "sort_field": "Returns files sorted by the specified field.",
+        "sort_dir": "Determines the order direction for sorted results."
+      }
+    },
+    {
+      "name": "get_campaign",
+      "method": "GET",
+      "path": "/campaigns/{campaign_id}",
+      "description": "Returns one campaign: its audience, settings, send time and summary.",
+      "query": ["fields"],
+      "notes": {
+        "campaign_id": "The unique id for the campaign.",
+        "fields": "A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation."
+      }
+    },
+    {
+      "name": "search_campaigns",
+      "method": "GET",
+      "path": "/search-campaigns",
+      "description": "Searches campaigns by a text query.",
+      "query": ["query", "fields"],
+      "notes": {
+        "query": "The search query used to filter results.",
+        "fields": "A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation."
+      }
+    },
+    {
+      "name": "list_reports",
+      "method": "GET",
+      "path": "/reports",
+      "description": "Lists the reports of sent campaigns, with opens, clicks, bounces and unsubscribes.",
+      "query": ["fields", "count", "offset", "type", "since_send_time", "before_send_time"],
+      "notes": {
+        "fields": "A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.",
+        "count": "The number of records to return. Default value is 10. Maximum value is 1000",
+        "offset": "Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0.",
+        "type": "The campaign type.",
+        "since_send_time": "Restrict the response to campaigns sent after the set time. Uses ISO 8601 time format: 2015-10-21T15:41:36+00:00.",
+        "before_send_time": "Restrict the response to campaigns sent before the set time. Uses ISO 8601 time format: 2015-10-21T15:41:36+00:00."
+      }
+    },
+    {
+      "name": "get_report",
+      "method": "GET",
+      "path": "/reports/{campaign_id}",
+      "description": "Returns one sent campaign’s report: opens, clicks, bounces, unsubscribes, abuse reports and e-commerce revenue.",
+      "query": ["fields"],
+      "notes": {
+        "campaign_id": "The unique id for the campaign.",
+        "fields": "A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation."
+      }
+    },
+    {
+      "name": "list_email_activity",
+      "method": "GET",
+      "path": "/reports/{campaign_id}/email-activity",
+      "description": "Lists what each recipient of a campaign did with it: opens, clicks and bounces, with times.",
+      "query": ["fields", "count", "offset", "since"],
+      "notes": {
+        "campaign_id": "The unique id for the campaign.",
+        "fields": "A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.",
+        "count": "The number of records to return. Default value is 10. Maximum value is 1000",
+        "offset": "Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0.",
+        "since": "Restrict results to email activity events that occur after a specific time. Uses ISO 8601 time format: 2015-10-21T15:41:36+00:00."
+      }
+    },
+    {
+      "name": "list_automations",
+      "method": "GET",
+      "path": "/automations",
+      "description": "Lists the account’s classic automations and their status.",
+      "query": ["count", "offset", "fields", "status"],
+      "notes": {
+        "count": "The number of records to return. Default value is 10. Maximum value is 1000",
+        "offset": "Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0.",
+        "fields": "A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.",
+        "status": "Restrict the results to automations with the specified status."
+      }
+    }
+  ]
+}

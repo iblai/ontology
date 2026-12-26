@@ -1,0 +1,125 @@
+{
+  "id": "pagerduty",
+  "name": "PagerDuty",
+  "abbr": "PD",
+  "color": "#06AC38",
+  "baseUrl": "https://api.pagerduty.com",
+  "example": "https://api.pagerduty.com",
+  "hint": "A read-only general access REST API key, made by an account admin under Integrations > Developer Tools > API Access Keys with Read-only API Key ticked.",
+  "auth": {
+    "header": "Authorization: Token token="
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /incidents",
+      "name": "list_incidents",
+      "says": "Lists incidents created in a window: the last month by default, since and until for another (six months at most), date_range=all for every incident; incident_key finds one by its de-duplication key; sort_by e.g. created_at:desc.",
+      "query": [
+        "since",
+        "until",
+        "date_range",
+        "incident_key",
+        "sort_by",
+        "time_zone",
+        "limit",
+        "offset",
+        "total"
+      ]
+    },
+    {
+      "op": "GET /incidents/{id}",
+      "name": "get_incident",
+      "says": "Returns one incident: title, status, urgency, priority, service, escalation policy, assignees and when it was triggered, acknowledged or resolved.",
+      "query": []
+    },
+    {
+      "op": "GET /incidents/{id}/alerts",
+      "name": "list_incident_alerts",
+      "says": "Lists the alerts grouped into an incident, each with its status, severity and the event details that raised it.",
+      "query": ["alert_key", "sort_by", "limit", "offset", "total"]
+    },
+    {
+      "op": "GET /incidents/{id}/log_entries",
+      "name": "list_incident_log_entries",
+      "says": "Lists an incident's timeline: triggers, notifications, acknowledgements, escalations, reassignments, notes and resolution, each with who and when.",
+      "query": ["since", "until", "is_overview", "time_zone", "limit", "offset", "total"]
+    },
+    {
+      "op": "GET /incidents/{id}/notes",
+      "name": "list_incident_notes",
+      "says": "Lists the notes responders have added to an incident, with who wrote each and when.",
+      "query": []
+    },
+    {
+      "op": "GET /incidents/{id}/related_incidents",
+      "name": "get_related_incidents",
+      "says": "Returns the 20 most recent incidents related to this one that affect other responders and services (Event Intelligence package or Digital Operations plan only).",
+      "query": []
+    },
+    {
+      "op": "GET /incidents/{id}/past_incidents",
+      "name": "get_past_incidents",
+      "says": "Returns incidents of the past six months on the same service with similar metadata, five by default, each with a similarity score (Event Intelligence package or Digital Operations plan only).",
+      "query": ["limit", "total"]
+    },
+    {
+      "op": "GET /services",
+      "name": "list_services",
+      "says": "Lists services with their status, escalation policy and teams; query matches names.",
+      "query": ["query", "name", "sort_by", "time_zone", "limit", "offset", "total"]
+    },
+    {
+      "op": "GET /services/{id}",
+      "name": "get_service",
+      "says": "Returns one service: status, escalation policy, urgency rules, integrations and the time of its last incident.",
+      "query": []
+    },
+    {
+      "op": "GET /oncalls",
+      "name": "list_oncalls",
+      "says": "Lists the on-call entries overlapping since to until (now by default), each a user on an escalation policy level; earliest=true keeps only the earliest per policy, level and user, i.e. who is on call next.",
+      "query": ["since", "until", "earliest", "time_zone", "limit", "offset", "total"]
+    },
+    {
+      "op": "GET /schedules",
+      "name": "list_schedules",
+      "says": "Lists on-call schedules; query matches names.",
+      "query": ["query", "time_zone", "limit", "offset", "total"]
+    },
+    {
+      "op": "GET /schedules/{id}",
+      "name": "get_schedule",
+      "says": "Returns one schedule with its time zone, layers and users, and each layer's entries between since and until.",
+      "query": ["since", "until", "time_zone"]
+    },
+    {
+      "op": "GET /schedules/{id}/users",
+      "name": "list_schedule_users",
+      "says": "Lists the users on call in a schedule between since and until.",
+      "query": ["since", "until"]
+    },
+    {
+      "op": "GET /escalation_policies",
+      "name": "list_escalation_policies",
+      "says": "Lists escalation policies with their rules, targets and the services they cover; query matches names.",
+      "query": ["query", "sort_by", "limit", "offset", "total"]
+    },
+    {
+      "op": "GET /users",
+      "name": "list_users",
+      "says": "Lists users with their role, email, time zone and teams; query matches names and emails.",
+      "query": ["query", "limit", "offset", "total"]
+    },
+    {
+      "op": "GET /teams",
+      "name": "list_teams",
+      "says": "Lists teams; query matches names.",
+      "query": ["query", "limit", "offset", "total"]
+    }
+  ]
+}

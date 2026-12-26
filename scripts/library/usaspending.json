@@ -1,0 +1,143 @@
+{
+  "id": "usaspending",
+  "name": "USAspending.gov",
+  "abbr": "US",
+  "color": "#0071BC",
+  "baseUrl": "https://api.usaspending.gov",
+  "example": "https://api.usaspending.gov",
+  "hint": "No key: the USAspending.gov API is public and takes none.",
+  "auth": {
+    "header": ""
+  },
+  "sources": [],
+  "pick": [],
+  "ask": [
+    "search_awards",
+    "count_awards",
+    "spending_by_category",
+    "spending_over_time",
+    "list_award_transactions",
+    "search_recipients",
+    "find_recipients",
+    "find_agencies"
+  ],
+  "extra": [
+    {
+      "name": "search_awards",
+      "method": "POST",
+      "path": "/api/v2/search/spending_by_award/",
+      "description": "Searches federal awards (contracts, grants, loans and others) by keyword, time period, agency, recipient, place or award type; returns the fields asked for. award_type_codes must name types of one group only. Body: {\"filters\": {\\\"time_period\\\": [{\\\"start_date\\\": \\\"2024-10-01\\\", \\\"end_date\\\": \\\"2025-09-30\\\"}], \"award_type_codes\": [\"A\",\"B\",\"C\",\"D\"], \"keywords\": [\"cybersecurity\"]}, \"fields\": [\"Award ID\",\"Recipient Name\",\"Award Amount\",\"Awarding Agency\"], \"sort\": \"Award Amount\", \"order\": \"desc\", \"limit\": 10, \"page\": 1}.",
+      "query": []
+    },
+    {
+      "name": "count_awards",
+      "method": "POST",
+      "path": "/api/v2/search/spending_by_award_count/",
+      "description": "Counts the awards matching a search, by type: contracts, IDVs, grants, loans, direct payments and other. Body: {\"filters\": {\\\"time_period\\\": [{\\\"start_date\\\": \\\"2024-10-01\\\", \\\"end_date\\\": \\\"2025-09-30\\\"}], \"keywords\": [\"cybersecurity\"]}}.",
+      "query": []
+    },
+    {
+      "name": "spending_by_category",
+      "method": "POST",
+      "path": "/api/v2/search/spending_by_category/{category}/",
+      "description": "Totals the spending that matches a search by one category, largest first, e.g. the top recipients of an agency's contracts. Body: {\"filters\": {\\\"time_period\\\": [{\\\"start_date\\\": \\\"2024-10-01\\\", \\\"end_date\\\": \\\"2025-09-30\\\"}], \"agencies\": [{\"type\": \"awarding\", \"tier\": \"toptier\", \"name\": \"Department of Education\"}]}, \"limit\": 10, \"page\": 1}.",
+      "query": [],
+      "notes": {
+        "category": "awarding_agency, awarding_subagency, funding_agency, funding_subagency, recipient, cfda, naics, psc, country, county, district, state_territory, federal_account or defc."
+      }
+    },
+    {
+      "name": "spending_over_time",
+      "method": "POST",
+      "path": "/api/v2/search/spending_over_time/",
+      "description": "Totals the obligations that match a search by fiscal year, quarter, month or calendar year, split by contracts, grants, loans and other. Body: {\"group\": \"fiscal_year\", \"filters\": {\"recipient_search_text\": [\"Johns Hopkins\"], \\\"time_period\\\": [{\\\"start_date\\\": \\\"2024-10-01\\\", \\\"end_date\\\": \\\"2025-09-30\\\"}]}}.",
+      "query": []
+    },
+    {
+      "name": "get_award",
+      "method": "GET",
+      "path": "/api/v2/awards/{award_id}/",
+      "description": "Returns one award: recipient, agencies, amounts obligated and outlaid, period of performance, place of performance and, for contracts, NAICS and PSC.",
+      "query": [],
+      "notes": {
+        "award_id": "The award's generated_internal_id, e.g. CONT_AWD_H907_9700_SPE2DX16D1500_9700, as search_awards returns it."
+      }
+    },
+    {
+      "name": "list_award_transactions",
+      "method": "POST",
+      "path": "/api/v2/transactions/",
+      "description": "Lists an award's transactions (its modifications), each with its date, obligation and description. Body: {\"award_id\": \"CONT_AWD_…\", \"sort\": \"action_date\", \"order\": \"desc\", \"limit\": 10, \"page\": 1}.",
+      "query": []
+    },
+    {
+      "name": "search_recipients",
+      "method": "POST",
+      "path": "/api/v2/recipient/",
+      "description": "Lists recipients by name, UEI or DUNS with each one's level and amount; each has the id get_recipient takes. Body: {\"keyword\": \"Lockheed\", \"award_type\": \"all\", \"sort\": \"amount\", \"order\": \"desc\", \"limit\": 10, \"page\": 1}.",
+      "query": []
+    },
+    {
+      "name": "get_recipient",
+      "method": "GET",
+      "path": "/api/v2/recipient/{recipient_id}/",
+      "description": "Returns one recipient's profile: alternate names, UEI, parent, address, business types and its totals for the year asked.",
+      "query": ["year"],
+      "notes": {
+        "recipient_id": "The recipient's id, as search_recipients returns it, e.g. b97d19b0-833c-8d8f-3a2c-157d04ea55ef-P.",
+        "year": "A fiscal year, e.g. 2025; all for all time; latest for the last twelve months."
+      }
+    },
+    {
+      "name": "find_recipients",
+      "method": "POST",
+      "path": "/api/v2/autocomplete/recipient/",
+      "description": "Suggests recipient names matching some text, for a search's recipient_search_text. Body: {\"search_text\": \"Johns Hopkins\", \"limit\": 10}.",
+      "query": []
+    },
+    {
+      "name": "find_agencies",
+      "method": "POST",
+      "path": "/api/v2/autocomplete/awarding_agency/",
+      "description": "Suggests awarding agencies matching some text, with each one's toptier code and name. Body: {\"search_text\": \"Education\", \"limit\": 10}.",
+      "query": []
+    },
+    {
+      "name": "list_agencies",
+      "method": "GET",
+      "path": "/api/v2/references/toptier_agencies/",
+      "description": "Lists every top-tier federal agency with its toptier code, budget authority, obligations and outlays for the current fiscal year.",
+      "query": ["sort", "order"],
+      "notes": {
+        "sort": "A field to sort by, e.g. agency_name or percentage_of_total_budget_authority (the default).",
+        "order": "asc or desc."
+      }
+    },
+    {
+      "name": "get_agency",
+      "method": "GET",
+      "path": "/api/v2/agency/{toptier_code}/",
+      "description": "Returns an agency's overview: name, abbreviation, mission, website and number of sub-agencies.",
+      "query": ["fiscal_year"],
+      "notes": {
+        "toptier_code": "The agency's three- or four-digit toptier code, e.g. 091 for Education, from list_agencies.",
+        "fiscal_year": "The fiscal year, e.g. 2025; the current one when left out."
+      }
+    },
+    {
+      "name": "list_sub_agencies",
+      "method": "GET",
+      "path": "/api/v2/agency/{toptier_code}/sub_agency/",
+      "description": "Lists an agency's sub-agencies with each one's obligations, transaction count and new awards in a fiscal year.",
+      "query": ["fiscal_year", "agency_type", "sort", "order", "page", "limit"],
+      "notes": {
+        "toptier_code": "The agency's toptier code, e.g. 091.",
+        "fiscal_year": "The fiscal year, e.g. 2025.",
+        "agency_type": "awarding (the default) or funding.",
+        "sort": "name, total_obligations (the default), transaction_count or new_award_count.",
+        "order": "asc or desc (the default).",
+        "limit": "Results per page, 10 by default."
+      }
+    }
+  ]
+}

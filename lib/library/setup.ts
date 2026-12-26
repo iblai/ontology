@@ -112,6 +112,17 @@ export const setup: Record<string, Setup> = {
     writes: [],
   },
   planner: { vendor: "microsoft", permissions: ["Tasks.ReadWrite.All"], writes: [] },
+  "microsoft-security": {
+    vendor: "microsoft",
+    permissions: [
+      "SecurityAlert.Read.All",
+      "SecurityIncident.Read.All",
+      "ThreatHunting.Read.All",
+      "SecurityEvents.Read.All",
+      "AttackSimulation.Read.All",
+    ],
+    writes: ["SecurityIncident.ReadWrite.All"],
+  },
   "m365-education": {
     vendor: "microsoft",
     permissions: ["EduRoster.Read.All", "EduAssignments.Read.All"],

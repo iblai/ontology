@@ -1,0 +1,132 @@
+{
+  "id": "xero",
+  "name": "Xero",
+  "abbr": "Xe",
+  "color": "#13B5EA",
+  "baseUrl": "https://api.xero.com/api.xro/2.0",
+  "example": "https://api.xero.com/api.xro/2.0",
+  "hint": "A Single Organisation App’s client ID and secret from Xero’s My Apps (Just my organisation, client credentials), authorised once for your organisation, with only the read scopes below.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "https://identity.xero.com/connect/token",
+      "clientAuth": "basic",
+      "scope": "accounting.settings.read accounting.contacts.read accounting.invoices.read accounting.payments.read accounting.banktransactions.read accounting.reports.profitandloss.read accounting.reports.balancesheet.read accounting.reports.trialbalance.read accounting.reports.aged.read accounting.reports.banksummary.read"
+    }
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero_accounting.yaml"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /Organisation",
+      "name": "get_organisation",
+      "says": "Returns the connected organisation: its name, legal name, base currency, country, financial year end and tax settings."
+    },
+    {
+      "op": "GET /Accounts",
+      "name": "list_accounts",
+      "says": "Lists the chart of accounts; where filters, e.g. Type==\"BANK\" or Status==\"ACTIVE\", and order sorts, e.g. Name ASC.",
+      "query": ["where", "order"]
+    },
+    {
+      "op": "GET /Contacts",
+      "name": "list_contacts",
+      "says": "Lists customers and suppliers, 100 to a page or up to 1000 by pageSize; searchTerm matches name, first and last name, contact number and email; summaryOnly=true leaves out heavy fields.",
+      "query": [
+        "where",
+        "order",
+        "IDs",
+        "searchTerm",
+        "includeArchived",
+        "summaryOnly",
+        "page",
+        "pageSize"
+      ]
+    },
+    {
+      "op": "GET /Contacts/{ContactID}",
+      "name": "get_contact",
+      "says": "Returns one contact with its addresses, phones, balances and payment terms."
+    },
+    {
+      "op": "GET /Invoices",
+      "name": "list_invoices",
+      "says": "Lists sales invoices (Type ACCREC) and purchase bills (ACCPAY), 100 to a page or up to 1000 by pageSize; Statuses takes a comma-separated list such as AUTHORISED,PAID; where filters, e.g. Date>=DateTime(2026,01,01).",
+      "query": [
+        "where",
+        "order",
+        "IDs",
+        "InvoiceNumbers",
+        "ContactIDs",
+        "Statuses",
+        "searchTerm",
+        "includeArchived",
+        "summaryOnly",
+        "page",
+        "pageSize"
+      ]
+    },
+    {
+      "op": "GET /Invoices/{InvoiceID}",
+      "name": "get_invoice",
+      "says": "Returns one invoice or bill with its line items, payments, credit notes and amount due."
+    },
+    {
+      "op": "GET /CreditNotes",
+      "name": "list_credit_notes",
+      "says": "Lists credit notes, 100 to a page or up to 1000 by pageSize.",
+      "query": ["where", "order", "page", "pageSize"]
+    },
+    {
+      "op": "GET /Payments",
+      "name": "list_payments",
+      "says": "Lists payments made against invoices and credit notes, 100 to a page or up to 1000 by pageSize; where filters, e.g. Status==\"AUTHORISED\".",
+      "query": ["where", "order", "page", "pageSize"]
+    },
+    {
+      "op": "GET /BankTransactions",
+      "name": "list_bank_transactions",
+      "says": "Lists spend-money and receive-money transactions on bank accounts, 100 to a page or up to 1000 by pageSize.",
+      "query": ["where", "order", "page", "pageSize"]
+    },
+    {
+      "op": "GET /Reports/ProfitAndLoss",
+      "name": "report_profit_and_loss",
+      "says": "Returns the profit and loss report between fromDate and toDate (YYYY-MM-DD); periods and timeframe (MONTH, QUARTER, YEAR) add comparison columns.",
+      "query": ["fromDate", "toDate", "periods", "timeframe", "standardLayout", "paymentsOnly"]
+    },
+    {
+      "op": "GET /Reports/BalanceSheet",
+      "name": "report_balance_sheet",
+      "says": "Returns the balance sheet as at date (YYYY-MM-DD); periods and timeframe add comparison columns.",
+      "query": ["date", "periods", "timeframe", "standardLayout", "paymentsOnly"]
+    },
+    {
+      "op": "GET /Reports/TrialBalance",
+      "name": "report_trial_balance",
+      "says": "Returns the trial balance as at date (YYYY-MM-DD).",
+      "query": ["date", "paymentsOnly"]
+    },
+    {
+      "op": "GET /Reports/AgedReceivablesByContact",
+      "name": "report_aged_receivables",
+      "says": "Returns what one customer owes, aged into periods, for contactId; date is the as-at date.",
+      "query": ["contactId", "date", "fromDate", "toDate"]
+    },
+    {
+      "op": "GET /Reports/AgedPayablesByContact",
+      "name": "report_aged_payables",
+      "says": "Returns what is owed to one supplier, aged into periods, for contactId; date is the as-at date.",
+      "query": ["contactId", "date", "fromDate", "toDate"]
+    },
+    {
+      "op": "GET /Reports/BankSummary",
+      "name": "report_bank_summary",
+      "says": "Returns each bank account’s opening balance, cash received, cash spent and closing balance between fromDate and toDate.",
+      "query": ["fromDate", "toDate"]
+    }
+  ]
+}

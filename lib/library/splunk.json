@@ -1,0 +1,205 @@
+{
+  "id": "splunk",
+  "name": "Splunk",
+  "abbr": "Sp",
+  "color": "#65A637",
+  "baseUrl": "",
+  "example": "https://splunk.example.com:8089",
+  "hint": "Your Splunk management address (port 8089; on Splunk Cloud Platform, https://<stack>.splunkcloud.com:8089 once REST access is allowed for your IPs) and an authentication token from Settings > Tokens, for a user whose role may search only the indexes the agent should read.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "ask": ["run_search", "create_search_job"],
+  "sources": [],
+  "endpoints": [
+    {
+      "name": "get_current_user",
+      "method": "GET",
+      "path": "/services/authentication/current-context",
+      "description": "Returns the token's user, roles and capabilities; a check that the sign-in works.",
+      "query": [],
+      "notes": {},
+      "fixed": {
+        "output_mode": "json"
+      }
+    },
+    {
+      "name": "get_server_info",
+      "method": "GET",
+      "path": "/services/server/info",
+      "description": "Returns the Splunk instance's version, build, server name, roles and license state.",
+      "query": [],
+      "notes": {},
+      "fixed": {
+        "output_mode": "json"
+      }
+    },
+    {
+      "name": "list_indexes",
+      "method": "GET",
+      "path": "/services/data/indexes",
+      "description": "Lists the indexes the user may see, with each one's event count, size and earliest and latest event time.",
+      "query": ["count", "offset", "search"],
+      "notes": {
+        "count": "Entries to return; 0 for all.",
+        "offset": "The first entry to return, from 0.",
+        "search": "Text an entry's fields must hold, e.g. name=web*."
+      },
+      "fixed": {
+        "output_mode": "json"
+      }
+    },
+    {
+      "name": "run_search",
+      "method": "POST",
+      "path": "/services/search/jobs",
+      "description": "Runs an SPL search and returns its results in the same call (exec_mode=oneshot); search must start with search or a generating command, e.g. search index=main error | stats count by host.",
+      "query": ["search", "earliest_time", "latest_time"],
+      "notes": {
+        "search": "The SPL query, e.g. search index=web status>=500 | stats count by uri.",
+        "earliest_time": "The start, e.g. -24h, -7d@d or 2026-12-01T00:00:00.",
+        "latest_time": "The end, e.g. now."
+      },
+      "fixed": {
+        "exec_mode": "oneshot",
+        "output_mode": "json"
+      }
+    },
+    {
+      "name": "create_search_job",
+      "method": "POST",
+      "path": "/services/search/jobs",
+      "description": "Starts an SPL search as a background job and returns its sid; poll get_search_job until dispatchState is DONE, then read get_job_results. For long or large searches.",
+      "query": ["search", "earliest_time", "latest_time", "max_count"],
+      "notes": {
+        "search": "The SPL query, starting with search or a generating command.",
+        "earliest_time": "The start, e.g. -24h.",
+        "latest_time": "The end, e.g. now.",
+        "max_count": "The most results the job keeps, 10000 by default."
+      },
+      "fixed": {
+        "output_mode": "json"
+      }
+    },
+    {
+      "name": "list_search_jobs",
+      "method": "GET",
+      "path": "/services/search/jobs",
+      "description": "Lists the current search jobs with their sid, search, state (dispatchState), progress and result counts.",
+      "query": ["count", "offset", "search", "sort_key", "sort_dir"],
+      "notes": {
+        "count": "Entries to return; 0 for all.",
+        "offset": "The first entry to return, from 0.",
+        "search": "Text an entry's fields must hold, e.g. name=web*.",
+        "sort_key": "The field to sort by.",
+        "sort_dir": "asc or desc."
+      },
+      "fixed": {
+        "output_mode": "json"
+      }
+    },
+    {
+      "name": "get_search_job",
+      "method": "GET",
+      "path": "/services/search/jobs/{search_id}",
+      "description": "Returns one search job's state (dispatchState: QUEUED, RUNNING, DONE, FAILED and others), progress, event and result counts and any messages.",
+      "query": [],
+      "notes": {
+        "search_id": "The search job's ID (sid), as run_search, create_search_job or list_search_jobs gives it."
+      },
+      "fixed": {
+        "output_mode": "json"
+      }
+    },
+    {
+      "name": "get_job_results",
+      "method": "GET",
+      "path": "/services/search/v2/jobs/{search_id}/results",
+      "description": "Returns a finished job's results, the table after every command in the search has run, a page at a time.",
+      "query": ["count", "offset", "f"],
+      "notes": {
+        "search_id": "The search job's ID (sid), as run_search, create_search_job or list_search_jobs gives it.",
+        "count": "Results to return, 100 by default; 0 for all.",
+        "offset": "The first result, from 0.",
+        "f": "A field to return."
+      },
+      "fixed": {
+        "output_mode": "json"
+      }
+    },
+    {
+      "name": "get_job_events",
+      "method": "GET",
+      "path": "/services/search/v2/jobs/{search_id}/events",
+      "description": "Returns the raw events a job matched, before transforming commands, a page at a time.",
+      "query": ["count", "offset", "earliest_time", "latest_time", "f"],
+      "notes": {
+        "search_id": "The search job's ID (sid), as run_search, create_search_job or list_search_jobs gives it.",
+        "count": "Events to return, 100 by default.",
+        "offset": "The first event, from 0.",
+        "earliest_time": "Only events from this time.",
+        "latest_time": "Only events before this time.",
+        "f": "A field to return."
+      },
+      "fixed": {
+        "output_mode": "json"
+      }
+    },
+    {
+      "name": "list_saved_searches",
+      "method": "GET",
+      "path": "/services/saved/searches",
+      "description": "Lists saved searches, reports and alerts with their SPL, schedule, alert conditions and actions.",
+      "query": ["count", "offset", "search"],
+      "notes": {
+        "count": "Entries to return; 0 for all.",
+        "offset": "The first entry to return, from 0.",
+        "search": "Text an entry's fields must hold, e.g. name=web*."
+      },
+      "fixed": {
+        "output_mode": "json"
+      }
+    },
+    {
+      "name": "get_saved_search",
+      "method": "GET",
+      "path": "/services/saved/searches/{name}",
+      "description": "Returns one saved search, report or alert: its SPL, schedule, time range, alert conditions and actions.",
+      "query": [],
+      "notes": {
+        "name": "The saved search's name, as list_saved_searches gives it."
+      },
+      "fixed": {
+        "output_mode": "json"
+      }
+    },
+    {
+      "name": "get_saved_search_history",
+      "method": "GET",
+      "path": "/services/saved/searches/{name}/history",
+      "description": "Lists the search jobs a saved search has run, each with its sid for get_job_results.",
+      "query": [],
+      "notes": {
+        "name": "The saved search's name."
+      },
+      "fixed": {
+        "output_mode": "json"
+      }
+    },
+    {
+      "name": "list_fired_alerts",
+      "method": "GET",
+      "path": "/services/alerts/fired_alerts",
+      "description": "Lists the alerts that have fired, grouped by alert, with each one's count of triggered instances.",
+      "query": ["count", "offset", "search"],
+      "notes": {
+        "count": "Entries to return; 0 for all.",
+        "offset": "The first entry to return, from 0.",
+        "search": "Text an entry's fields must hold, e.g. name=web*."
+      },
+      "fixed": {
+        "output_mode": "json"
+      }
+    }
+  ]
+}
