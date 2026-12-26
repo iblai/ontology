@@ -1,5 +1,7 @@
 # Handshake
 
+Verified: sources
+
 No pick file was written: Handshake's API reference is not readable without an institutional login, so no path, parameter or sign-in method could be confirmed from a primary source.
 
 ## What the customer provides

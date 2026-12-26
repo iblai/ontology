@@ -1,5 +1,7 @@
 # Xero
 
+Verified: sources
+
 ## What the customer provides
 
 - **A client ID and secret of a Xero app that signs in with client credentials.** From 1 December 2026 Xero no longer lets anyone create a Custom Connection; existing ones keep working until September 2027. The replacement for a single company's own integration is a Single Organisation App ("Just my organisation" when creating the app at https://developer.xero.com/app/manage). Xero says client credentials need a paid plan and that only the organisation's owner can create the connection. Sources: https://developer.xero.com/documentation/guides/oauth2/custom-connections/ and https://developer.xero.com/faq/custom-integration

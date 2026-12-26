@@ -1,5 +1,7 @@
 # Slack
 
+Verified: sources
+
 ## What the customer provides
 
 - **A Slack app installed in the workspace, and its bot token (`xoxb-…`)**, made like this:

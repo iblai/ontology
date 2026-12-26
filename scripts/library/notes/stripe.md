@@ -1,5 +1,7 @@
 # Stripe
 
+Verified: sources
+
 ## What the customer provides
 
 - **A restricted secret key, read-only.** In the Stripe Dashboard, open the API keys page (https://dashboard.stripe.com/apikeys) and choose **Create secret key**.

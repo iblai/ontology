@@ -1,5 +1,7 @@
 # PayPal
 
+Verified: sources
+
 ## What the customer provides
 
 - **A REST app's client ID and secret, live.** The PayPal Business account owner logs in to the PayPal Developer Dashboard (https://developer.paypal.com/dashboard/), opens **Apps & Credentials**, switches to **Live**, and either uses the default application or chooses **Create App**. They copy the client ID and the secret. Source: https://developer.paypal.com/api/rest/ ("Get client ID and secret").

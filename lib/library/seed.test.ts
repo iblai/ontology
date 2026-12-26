@@ -151,6 +151,8 @@ describe("the how-to pages", () => {
       "",
       "Lead line.",
       "",
+      "Verified: live-partly",
+      "",
       "## How sign-in works",
       "",
       "It works.",
@@ -161,16 +163,17 @@ describe("the how-to pages", () => {
     ].join("\n"),
   );
 
-  it("reads a notes file as its title, lead and sections", () => {
+  it("reads a notes file as its title, lead, verified line and sections", () => {
     expect(notes).toEqual({
       title: "Acme SIS",
       lead: "Lead line.",
+      verified: "live-partly",
       sections: {
         "How sign-in works": "It works.",
         "Host support needed": "Uses the host's key in the query.",
       },
     });
-    expect(notesOf(null)).toEqual({ title: "", lead: "", sections: {} });
+    expect(notesOf(null)).toEqual({ title: "", lead: "", verified: "", sections: {} });
   });
 
   it("says the key goes in the query, shows each fixed value, and seeds the key", () => {

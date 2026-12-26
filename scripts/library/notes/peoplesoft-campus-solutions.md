@@ -1,5 +1,7 @@
 # Oracle PeopleSoft Campus Solutions
 
+Verified: sources
+
 **No pick file was written for this system.** Oracle documents that Campus Solutions serves the 1EdTech Edu-API 1.0 through one Integration Broker REST service, and it names the operations it certified. It does not publish the URI templates that service answers on. Without those, every path after `/PSIGW/RESTListeningConnector/<node>/` would be a guess. Until a customer's own system confirms the paths, use the `edu-api` system (see "Host support needed").
 
 ## What the customer provides

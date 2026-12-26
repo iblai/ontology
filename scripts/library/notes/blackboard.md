@@ -1,5 +1,7 @@
 # Blackboard Learn (Anthology)
 
+Verified: sources
+
 ## What the customer provides
 
 - **The Learn site's address**, e.g. `https://learn.school.edu`.

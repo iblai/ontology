@@ -1,5 +1,7 @@
 # GitHub
 
+Verified: live-partly
+
 ## What the customer provides
 
 - **A fine-grained personal access token** for a machine or integration account, made like this:
@@ -47,3 +49,9 @@
 ## Host support needed
 
 - Only for GitHub App installation tokens, which need a JWT signed with the app's private key exchanged at `POST /app/installations/{installation_id}/access_tokens`. A personal access token fits the host as it is.
+
+## Example call
+
+- Tool: `get_repo`
+- Arguments: `{"owner": "cli", "repo": "cli"}`
+- Answered: 200 with the repository's data (unauthenticated, a public repository), in the live read of 2026-12-26 recorded below.

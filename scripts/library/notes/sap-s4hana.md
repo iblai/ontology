@@ -1,5 +1,7 @@
 # SAP S/4HANA Cloud
 
+Verified: sources
+
 ## What the customer provides
 
 - **A communication user, system and arrangement** in S/4HANA Cloud (Public Edition), set up by an administrator in the Fiori launchpad:

@@ -1,5 +1,7 @@
 # Oracle NetSuite (SuiteTalk REST)
 
+Verified: sources
+
 ## What the customer provides
 
 - **REST web services and OAuth 2.0 turned on** in the account (Setup > Company > Enable Features > SuiteCloud: REST Web Services and OAuth 2.0). Named from NetSuite's setup; not confirmed on a page fetched for this note.

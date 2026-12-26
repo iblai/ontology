@@ -1,5 +1,7 @@
 # Plaid
 
+Verified: sources
+
 Plaid is not a ready-made system yet. Its client ID and each bank connection's access token travel in the request body, and the server does not put stored secrets there, so an agent would have to write them. Until the server can, there are no tools here; the rest of this page records what was checked.
 
 ## What the customer provides

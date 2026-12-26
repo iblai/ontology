@@ -1,5 +1,7 @@
 # Blackbaud Raiser's Edge NXT (SKY API)
 
+Verified: sources
+
 ## What the customer provides
 
 Four things: an application ID, its secret, a refresh token, and a SKY API subscription key.

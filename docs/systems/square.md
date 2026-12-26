@@ -4,6 +4,10 @@
 
 ibl.ai/ontology serves Square as 16 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Square with the credentials you gave the server, which stay on it.
 
+**How it was checked:** Vendor sources only: built from the vendor's own documents; no tool has returned data from a live system yet. Details under [What was verified and how](#what-was-verified-and-how).
+
+![The Square tile picked under Systems, beside the HTTP API form it fills: name `square`, base URL `https://connect.squareup.com`, the sign-in fields, the hint and the first endpoints](screenshots/square.png)
+
 ## Which tools does it give an agent?
 
 | Tool | Request | What it does |
@@ -27,11 +31,239 @@ ibl.ai/ontology serves Square as 16 MCP tools from a server you run. An agent on
 
 In a deployment each tool's name starts with the system's, e.g. `square_list_locations`. Leave out any tool the agents should not have when you add the system.
 
+## Tools in detail
+
+### `square_list_locations`
+
+`GET /v2/locations` · reads
+
+Lists the seller’s locations, with their IDs, addresses, currency and status; most other tools filter by a location ID.
+
+It takes no parameters.
+
+### `square_list_payments`
+
+`GET /v2/payments` · reads
+
+Lists payments, newest first by default; begin_time and end_time are RFC 3339 and default to the last year; without location_id only the main location’s; the answer’s cursor fetches the next page.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `begin_time` | query | no | Indicates the start of the time range to retrieve payments for, in RFC 3339 format. The range is determined using the `created_at` field for each Payment. Inclusive. Default: The current time minus one year. |
+| `end_time` | query | no | Indicates the end of the time range to retrieve payments for, in RFC 3339 format. The range is determined using the `created_at` field for each Payment. Default: The current time. |
+| `sort_order` | query | no | The order in which results are listed by `ListPaymentsRequest.sort_field`: - `ASC` - Oldest to newest. - `DESC` - Newest to oldest (default). |
+| `location_id` | query | no | Limit results to the location supplied. By default, results are returned for the default (main) location associated with the seller. |
+| `total` | query | no | The exact amount in the `total_money` for a payment. |
+| `last_4` | query | no | The last four digits of a payment card. |
+| `card_brand` | query | no | The brand of the payment card (for example, VISA). |
+| `limit` | query | no | The maximum number of results to be returned in a single page. It is possible to receive fewer results than the specified limit on a given page. The default value of 100 is also the maximum allowed value. If the provided value is greater than 100, it is ignored and the default value is used instead. |
+| `cursor` | query | no | A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for the original query. For more information, see [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination). |
+
+### `square_get_payment`
+
+`GET /v2/payments/{payment_id}` · reads
+
+Returns one payment: amount, fees, card details, status and the order it paid for.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `payment_id` | path | yes | A unique ID for the desired payment. |
+
+### `square_list_refunds`
+
+`GET /v2/refunds` · reads
+
+Lists refunds of payments; begin_time and end_time are RFC 3339; the answer’s cursor fetches the next page.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `begin_time` | query | no | Indicates the start of the time range to retrieve each `PaymentRefund` for, in RFC 3339 format. The range is determined using the `created_at` field for each `PaymentRefund`. Default: The current time minus one year. |
+| `end_time` | query | no | Indicates the end of the time range to retrieve each `PaymentRefund` for, in RFC 3339 format. The range is determined using the `created_at` field for each `PaymentRefund`. Default: The current time. |
+| `sort_order` | query | no | The order in which results are listed by `PaymentRefund.created_at`: - `ASC` - Oldest to newest. - `DESC` - Newest to oldest (default). |
+| `location_id` | query | no | Limit results to the location supplied. By default, results are returned for all locations associated with the seller. |
+| `status` | query | no | If provided, only refunds with the given status are returned. For a list of refund status values, see [PaymentRefund](entity:PaymentRefund). Default: If omitted, refunds are returned regardless of their status. |
+| `source_type` | query | no | If provided, only returns refunds whose payments have the indicated source type. Current values include `CARD`, `BANK_ACCOUNT`, `WALLET`, `CASH`, and `EXTERNAL`. For information about these payment source types, see [Take Payments](https://developer.squareup.com/docs/payments-api/take-payments). Def |
+| `limit` | query | no | The maximum number of results to be returned in a single page. It is possible to receive fewer results than the specified limit on a given page. If the supplied value is greater than 100, no more than 100 results are returned. Default: 100 |
+| `cursor` | query | no | A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for the original query. For more information, see [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination). |
+
+### `square_search_orders`
+
+`POST /v2/orders/search` · reads (a question sent as a POST, ticked as a read)
+
+Finds orders at up to 10 locations; it changes nothing. Body: {"location_ids": ["<location ID>"], "query": {"filter": {"state_filter": {"states": ["COMPLETED"]}, "date_time_filter": {"closed_at": {"start_at": "2026-01-01T00:00:00Z"}}}, "sort": {"sort_field": "CLOSED_AT", "sort_order": "DESC"}}, "limit": 50, "cursor"}.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `body` | body | yes | The JSON body to send, as one object. |
+
+### `square_get_order`
+
+`GET /v2/orders/{order_id}` · reads
+
+Returns one order with its line items, taxes, discounts, tenders and fulfillments.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `order_id` | path | yes | The ID of the order to retrieve. |
+
+### `square_list_customers`
+
+`GET /v2/customers` · reads
+
+Lists customer profiles in the seller’s directory; the answer’s cursor fetches the next page.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `limit` | query | no | The maximum number of results to return in a single page. This limit is advisory. The response might contain more or fewer results. If the specified limit is less than 1 or greater than 100, Square returns a `400 VALUE_TOO_LOW` or `400 VALUE_TOO_HIGH` error. The default value is 100. For more inform |
+| `sort_field` | query | no | Indicates how customers should be sorted. The default value is `DEFAULT`. |
+| `sort_order` | query | no | Indicates whether customers should be sorted in ascending (`ASC`) or descending (`DESC`) order. The default value is `ASC`. |
+| `cursor` | query | no | A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for your original query. For more information, see [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination). |
+
+### `square_search_customers`
+
+`POST /v2/customers/search` · reads (a question sent as a POST, ticked as a read)
+
+Finds customer profiles; it changes nothing. Body: {"query": {"filter": {"email_address": {"fuzzy": "rivera"}}}, "limit": 50, "cursor"}; phone_number, created_at and group_ids filter too.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `body` | body | yes | The JSON body to send, as one object. |
+
+### `square_get_customer`
+
+`GET /v2/customers/{customer_id}` · reads
+
+Returns one customer profile: name, contact details, groups and notes.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `customer_id` | path | yes | The ID of the customer to retrieve. |
+
+### `square_list_catalog`
+
+`GET /v2/catalog/list` · reads
+
+Lists catalog objects; types narrows to a comma-separated list such as ITEM,CATEGORY,DISCOUNT,TAX; the answer’s cursor fetches the next page.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `types` | query | no | An optional case-insensitive, comma-separated list of object types to retrieve. The valid values are defined in the [CatalogObjectType](entity:CatalogObjectType) enum, for example, `ITEM`, `ITEM_VARIATION`, `CATEGORY`, `DISCOUNT`, `TAX`, `MODIFIER`, `MODIFIER_LIST`, `IMAGE`, etc. If this is unspecif |
+| `cursor` | query | no | The pagination cursor returned in the previous response. Leave unset for an initial request. The page size is currently set to be 100. See [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination) for more information. |
+
+### `square_get_catalog_object`
+
+`GET /v2/catalog/object/{object_id}` · reads
+
+Returns one catalog object, such as an item with its variations; include_related_objects=true brings its categories, taxes and images along.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `object_id` | path | yes | The object ID of any type of catalog objects to be retrieved. |
+| `include_related_objects` | query | no | If `true`, the response will include additional objects that are related to the requested objects. Related objects are defined as any objects referenced by ID by the results in the `objects` field of the response. These objects are put in the `related_objects` field. Setting this to `true` is helpfu |
+
+### `square_get_inventory_counts`
+
+`POST /v2/inventory/counts/batch-retrieve` · reads (a question sent as a POST, ticked as a read)
+
+Returns current stock counts; it changes nothing. Body: {"catalog_object_ids": ["<item variation ID>"], "location_ids": ["<location ID>"], "states": ["IN_STOCK"], "cursor"}.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `body` | body | yes | The JSON body to send, as one object. |
+
+### `square_list_invoices`
+
+`GET /v2/invoices` · reads
+
+Lists the invoices of one location, given by location_id; the answer’s cursor fetches the next page.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `location_id` | query | no | The ID of the location for which to list invoices. |
+| `limit` | query | no | The maximum number of invoices to return (200 is the maximum `limit`). If not provided, the server uses a default limit of 100 invoices. |
+| `cursor` | query | no | A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for your original query. For more information, see [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination). |
+
+### `square_get_invoice`
+
+`GET /v2/invoices/{invoice_id}` · reads
+
+Returns one invoice with its payment requests, recipient and status.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `invoice_id` | path | yes | The ID of the invoice to retrieve. |
+
+### `square_list_payouts`
+
+`GET /v2/payouts` · reads
+
+Lists payouts to the seller’s bank account; begin_time and end_time are RFC 3339; the answer’s cursor fetches the next page.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `location_id` | query | no | The ID of the location for which to list the payouts. By default, payouts are returned for the default (main) location associated with the seller. |
+| `status` | query | no | If provided, only payouts with the given status are returned. |
+| `begin_time` | query | no | The timestamp for the beginning of the payout creation time, in RFC 3339 format. Inclusive. Default: The current time minus one year. |
+| `end_time` | query | no | The timestamp for the end of the payout creation time, in RFC 3339 format. Default: The current time. |
+| `sort_order` | query | no | The order in which payouts are listed. |
+| `limit` | query | no | The maximum number of results to be returned in a single page. It is possible to receive fewer results than the specified limit on a given page. The default value of 100 is also the maximum allowed value. If the provided value is greater than 100, it is ignored and the default value is used instead. |
+| `cursor` | query | no | A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for the original query. For more information, see [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination). If request parameters change betw |
+
+### `square_list_payout_entries`
+
+`GET /v2/payouts/{payout_id}/payout-entries` · reads
+
+Lists the entries a payout is made of: the payments, refunds and fees it settled.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `payout_id` | path | yes | The ID of the payout to retrieve the information for. |
+| `sort_order` | query | no | The order in which payout entries are listed. |
+| `limit` | query | no | The maximum number of results to be returned in a single page. It is possible to receive fewer results than the specified limit on a given page. The default value of 100 is also the maximum allowed value. If the provided value is greater than 100, it is ignored and the default value is used instead. |
+| `cursor` | query | no | A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for the original query. For more information, see [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination). If request parameters change betw |
+
 ## How does the server sign in?
 
 One fixed header on every call: `Authorization: Bearer <key>`.
 
 What to have ready: A production access token from the Square Developer Console, under your app’s Credentials; use connect.squareupsandbox.com and the sandbox token to try it first.
+
+What the form asks for once the tile is picked:
+
+- **Upstream Auth Header**, filled with `Authorization: Bearer `: add the key after it. On save the key goes to the platform's env file on the server (mode 0600) as `SQUARE_API_KEY`; the stored definition keeps only `Authorization: Bearer ${SQUARE_API_KEY}`.
+
+No secret is ever a tool parameter: an agent never sends, sees or receives one.
+
+## Example
+
+An agent calling `square_list_locations` sends the server this, with the platform key in the header:
+
+```bash
+curl -sS -X POST https://ontology.school.edu/<platform>/square/mcp \
+  -H "Authorization: Api-Token $ONTOLOGY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"square_list_locations","arguments":{}}}'
+```
+
+The server makes `GET /v2/locations` on Square with its own credentials and answers:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "<Square's JSON answer, as text>"
+      }
+    ]
+  }
+}
+```
+
+The text is Square's own answer, its fields as the vendor documents them (see the sources at the end); this page names none it has not seen. A value in angle brackets is one you supply.
+
+An answer other than 2xx from the vendor comes back as an error in place of the result.
 
 ## What the customer provides
 
@@ -71,6 +303,191 @@ It then shows under **Systems** beside every other system. More in [seeding syst
 ## Connect an agent on os.ibl.ai
 
 Open the deployed server in the console and press **Attach** under **Connect**, pick the agent and the toolsets it may use, then ask the agent a question only this system can answer. The call shows under the server's **Activity** tab. Steps, and the same from the agent's own settings: [connecting agents](../guides/connect-agents.md).
+
+![A deployed server's page, the demo's `institution` server: its endpoint, its tool count and the Connect tab's snippets](screenshots/_deployed-server.png)
+
+![A tool run in the demo server's Playground, with the same sign-in a client would use](screenshots/_playground.png)
+
+## Connect it to Claude, ChatGPT, Gemini and other clients
+
+Once Square's tools are in a deployed server (here named `square`), any MCP client that can send a header reaches it the way the server's **Connect** tab shows:
+
+- **Endpoint:** `https://<your-ontology-host>/<platform>/square/mcp`, MCP over streamable HTTP: JSON-RPC in a POST, one message or a batch. A GET answers 405, as the spec allows a server with no stream to offer.
+- **Header:** `Authorization: Api-Token <ibl.ai platform token>`. The gateway also takes `Token <token>`, and `Bearer <token>`, which it tries as a token and then as an API key. A key comes from **Issue Token** on the server (or **API** in the console); a key for someone else should be issued for **Only the ticked toolsets**.
+- **HTTPS or this machine only.** The gateway takes a credential only over HTTPS (behind a proxy, one that sends `X-Forwarded-Proto: https`) or from the machine it runs on. A browser-based client's `Origin` must be on the server's **Allowed Origins**.
+- **No OAuth.** The server signs callers in by that header alone; it offers no OAuth sign-in to MCP clients. A client that can only do OAuth, or only call servers with no sign-in, cannot use it.
+- **What the client sees:** the tools named `square_list_locations` and so on, only those in the toolsets the key reaches.
+
+The examples use the host `ontology.school.edu`; put your own host, platform and key in their place. Keep the key in an environment variable where the client allows it.
+
+| Client | Sends the header | Reaches a localhost server | Fits |
+| --- | --- | --- | --- |
+| Claude Code | yes | yes | yes |
+| Claude Desktop, claude.ai (custom connector) | yes, as an API key | no: it connects from Anthropic's cloud | yes, on a public HTTPS address on port 443 |
+| Claude Desktop (local config, through `mcp-remote`) | yes | yes | yes |
+| ChatGPT (developer mode app) | no: OAuth or no sign-in only | no | no |
+| OpenAI Responses API (`mcp` tool) | yes, in `headers` | no: it connects from OpenAI | yes, on a public HTTPS address |
+| Gemini CLI | yes | yes | yes |
+| opencode | yes | yes | yes |
+| Cursor | yes | yes | yes |
+| VS Code (Copilot agent mode) | yes | yes | yes |
+
+### Claude Code
+
+```bash
+claude mcp add --transport http square https://ontology.school.edu/<platform>/square/mcp \
+  --header "Authorization: Api-Token $ONTOLOGY_TOKEN" --scope user
+```
+
+`--scope` is `local` by default (this project, private), `project` (a `.mcp.json` shared through git) or `user` (every project). In `.mcp.json` the same server is `"square": {"type": "http", "url": "https://ontology.school.edu/<platform>/square/mcp", "headers": {"Authorization": "Api-Token ${ONTOLOGY_TOKEN}"}}` under `mcpServers`. Source: https://code.claude.com/docs/en/mcp
+
+### Claude Desktop and claude.ai (custom connector)
+
+Pro and Max: the connectors page, **+ Add**, **Add custom connector**. Team and Enterprise: **Organization settings > Connectors**, **Add**, **Custom**, **Web** (Owners only). Give the name `Square` and the URL `https://ontology.school.edu/<platform>/square/mcp`, choose the **API key** sign-in, and send it as a **Custom header** named `Authorization` with the value `Api-Token <ibl.ai platform token>` (or as `Authorization: Bearer` with the key alone, which the gateway also takes).
+
+Claude makes this connection from Anthropic's cloud, not from your computer, so the server must be reachable from the internet over HTTPS on port 443; a localhost or VPN-only server will not work this way. Source: https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp
+
+For a server only your computer reaches, Claude Desktop runs the `mcp-remote` bridge from `claude_desktop_config.json` instead (the value goes in `env` because some clients do not escape spaces in arguments):
+
+```json
+{
+  "mcpServers": {
+    "square": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://ontology.school.edu/<platform>/square/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://github.com/geelen/mcp-remote
+
+### ChatGPT
+
+ChatGPT's developer-mode apps (custom MCP servers) offer OAuth, no authentication, or either; they cannot send this server's `Api-Token` header, so ChatGPT itself cannot connect to it today. Source: https://developers.openai.com/api/docs/guides/developer-mode
+
+With the OpenAI API, the Responses API's `mcp` tool does send a header. OpenAI calls the server from its own side, so it must be on a public HTTPS address:
+
+```json
+{
+  "model": "<model>",
+  "input": "Which tools do you have from Square?",
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "square",
+      "server_url": "https://ontology.school.edu/<platform>/square/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      },
+      "require_approval": "always"
+    }
+  ]
+}
+```
+
+`require_approval` is `always` by default; `never`, or a list of tool names, relaxes it, and `allowed_tools` keeps the model to some tools. Sources: https://developers.openai.com/api/docs/guides/tools-connectors-mcp and https://developers.openai.com/api/reference/resources/responses/methods/create
+
+### Gemini CLI
+
+`~/.gemini/settings.json` (every project) or `.gemini/settings.json` (this project); `httpUrl` is streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "square": {
+      "httpUrl": "https://ontology.school.edu/<platform>/square/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://geminicli.com/docs/tools/mcp-server/
+
+### opencode
+
+`opencode.json` in the project, or the global config; current opencode puts servers under `mcp.servers` and needs `oauth: false` for a server signed in by a header, since it tries OAuth on remote servers otherwise:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "square": {
+        "type": "remote",
+        "url": "https://ontology.school.edu/<platform>/square/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}"
+        }
+      }
+    }
+  }
+}
+```
+
+Source: https://opencode.ai/docs/mcp-servers/
+
+### Cursor
+
+`~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
+
+```json
+{
+  "mcpServers": {
+    "square": {
+      "url": "https://ontology.school.edu/<platform>/square/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${env:ONTOLOGY_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+Source: https://cursor.com/docs/mcp
+
+### VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json` in the workspace, or the `mcp.json` of your user profile; VS Code asks for the key once and keeps it:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "ontology-token",
+      "description": "ibl.ai platform token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "square": {
+      "type": "http",
+      "url": "https://ontology.school.edu/<platform>/square/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${input:ontology-token}"
+      }
+    }
+  }
+}
+```
+
+Source: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+
+More, with Codex CLI and your own code: [connecting agents and clients](../guides/connect-agents.md).
+A worked run with a real client, with screenshots: [connecting opencode](../guides/connect-opencode.md).
 
 ## Quirks
 

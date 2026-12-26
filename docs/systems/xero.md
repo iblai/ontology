@@ -4,6 +4,10 @@
 
 ibl.ai/ontology serves Xero as 15 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Xero with the credentials you gave the server, which stay on it.
 
+**How it was checked:** Vendor sources only: built from the vendor's own documents; no tool has returned data from a live system yet. Details under [What was verified and how](#what-was-verified-and-how).
+
+![The Xero tile picked under Systems, beside the HTTP API form it fills: name `xero`, base URL `https://api.xero.com/api.xro/2.0`, the sign-in fields, the hint and the first endpoints](screenshots/xero.png)
+
 ## Which tools does it give an agent?
 
 | Tool | Request | What it does |
@@ -26,11 +30,250 @@ ibl.ai/ontology serves Xero as 15 MCP tools from a server you run. An agent on o
 
 In a deployment each tool's name starts with the system's, e.g. `xero_get_organisation`. Leave out any tool the agents should not have when you add the system.
 
+## Tools in detail
+
+### `xero_get_organisation`
+
+`GET /Organisation` · reads
+
+Returns the connected organisation: its name, legal name, base currency, country, financial year end and tax settings.
+
+It takes no parameters.
+
+### `xero_list_accounts`
+
+`GET /Accounts` · reads
+
+Lists the chart of accounts; where filters, e.g. Type=="BANK" or Status=="ACTIVE", and order sorts, e.g. Name ASC.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `where` | query | no | Filter by an any element |
+| `order` | query | no | Order by an any element |
+
+### `xero_list_contacts`
+
+`GET /Contacts` · reads
+
+Lists customers and suppliers, 100 to a page or up to 1000 by pageSize; searchTerm matches name, first and last name, contact number and email; summaryOnly=true leaves out heavy fields.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `where` | query | no | Filter by an any element |
+| `order` | query | no | Order by an any element |
+| `IDs` | query | no | Filter by a comma separated list of ContactIDs. Allows you to retrieve a specific set of contacts in a single call. |
+| `searchTerm` | query | no | Search parameter that performs a case-insensitive text search across the Name, FirstName, LastName, ContactNumber and EmailAddress fields. |
+| `includeArchived` | query | no | e.g. includeArchived=true - Contacts with a status of ARCHIVED will be included in the response |
+| `summaryOnly` | query | no | Use summaryOnly=true in GET Contacts and Invoices endpoint to retrieve a smaller version of the response object. This returns only lightweight fields, excluding computation-heavy fields from the response, making the API calls quick and efficient. |
+| `page` | query | no | e.g. page=1 - Up to 100 contacts will be returned in a single API call. |
+| `pageSize` | query | no | Number of records to retrieve per page |
+
+### `xero_get_contact`
+
+`GET /Contacts/{ContactID}` · reads
+
+Returns one contact with its addresses, phones, balances and payment terms.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `ContactID` | path | yes | Unique identifier for a Contact |
+
+### `xero_list_invoices`
+
+`GET /Invoices` · reads
+
+Lists sales invoices (Type ACCREC) and purchase bills (ACCPAY), 100 to a page or up to 1000 by pageSize; Statuses takes a comma-separated list such as AUTHORISED,PAID; where filters, e.g. Date>=DateTime(2026,01,01).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `where` | query | no | Filter by an any element |
+| `order` | query | no | Order by an any element |
+| `IDs` | query | no | Filter by a comma-separated list of InvoicesIDs. |
+| `InvoiceNumbers` | query | no | Filter by a comma-separated list of InvoiceNumbers. |
+| `ContactIDs` | query | no | Filter by a comma-separated list of ContactIDs. |
+| `Statuses` | query | no | Filter by a comma-separated list Statuses. For faster response times we recommend using these explicit parameters instead of passing OR conditions into the Where filter. |
+| `searchTerm` | query | no | Search parameter that performs a case-insensitive text search across the fields e.g. InvoiceNumber, Reference. |
+| `includeArchived` | query | no | e.g. includeArchived=true - Invoices with a status of ARCHIVED will be included in the response |
+| `summaryOnly` | query | no | Use summaryOnly=true in GET Contacts and Invoices endpoint to retrieve a smaller version of the response object. This returns only lightweight fields, excluding computation-heavy fields from the response, making the API calls quick and efficient. |
+| `page` | query | no | e.g. page=1 – Up to 100 invoices will be returned in a single API call with line items shown for each invoice |
+| `pageSize` | query | no | Number of records to retrieve per page |
+
+### `xero_get_invoice`
+
+`GET /Invoices/{InvoiceID}` · reads
+
+Returns one invoice or bill with its line items, payments, credit notes and amount due.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `InvoiceID` | path | yes | Unique identifier for an Invoice |
+| `unitdp` | query | no | e.g. unitdp=4 – (Unit Decimal Places) You can opt in to use four decimal places for unit amounts |
+
+### `xero_list_credit_notes`
+
+`GET /CreditNotes` · reads
+
+Lists credit notes, 100 to a page or up to 1000 by pageSize.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `where` | query | no | Filter by an any element |
+| `order` | query | no | Order by an any element |
+| `page` | query | no | e.g. page=1 – Up to 100 credit notes will be returned in a single API call with line items shown for each credit note |
+| `pageSize` | query | no | Number of records to retrieve per page |
+
+### `xero_list_payments`
+
+`GET /Payments` · reads
+
+Lists payments made against invoices and credit notes, 100 to a page or up to 1000 by pageSize; where filters, e.g. Status=="AUTHORISED".
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `where` | query | no | Filter by an any element |
+| `order` | query | no | Order by an any element |
+| `page` | query | no | Up to 100 payments will be returned in a single API call |
+| `pageSize` | query | no | Number of records to retrieve per page |
+
+### `xero_list_bank_transactions`
+
+`GET /BankTransactions` · reads
+
+Lists spend-money and receive-money transactions on bank accounts, 100 to a page or up to 1000 by pageSize.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `where` | query | no | Filter by an any element |
+| `order` | query | no | Order by an any element |
+| `page` | query | no | Up to 100 bank transactions will be returned in a single API call with line items details |
+| `pageSize` | query | no | Number of records to retrieve per page |
+
+### `xero_report_profit_and_loss`
+
+`GET /Reports/ProfitAndLoss` · reads
+
+Returns the profit and loss report between fromDate and toDate (YYYY-MM-DD); periods and timeframe (MONTH, QUARTER, YEAR) add comparison columns.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `fromDate` | query | no | filter by the from date of the report e.g. 2021-02-01 |
+| `toDate` | query | no | filter by the to date of the report e.g. 2021-02-28 |
+| `periods` | query | no | The number of periods to compare (integer between 1 and 12) |
+| `timeframe` | query | no | The period size to compare to (MONTH, QUARTER, YEAR) |
+| `standardLayout` | query | no | Return the standard layout for the ProfitAndLoss report |
+| `paymentsOnly` | query | no | Return cash only basis for the ProfitAndLoss report |
+
+### `xero_report_balance_sheet`
+
+`GET /Reports/BalanceSheet` · reads
+
+Returns the balance sheet as at date (YYYY-MM-DD); periods and timeframe add comparison columns.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `date` | query | no | The date of the Balance Sheet report |
+| `periods` | query | no | The number of periods for the Balance Sheet report |
+| `timeframe` | query | no | The period size to compare to (MONTH, QUARTER, YEAR) |
+| `standardLayout` | query | no | The standard layout boolean for the Balance Sheet report |
+| `paymentsOnly` | query | no | return a cash basis for the Balance Sheet report |
+
+### `xero_report_trial_balance`
+
+`GET /Reports/TrialBalance` · reads
+
+Returns the trial balance as at date (YYYY-MM-DD).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `date` | query | no | The date for the Trial Balance report e.g. 2018-03-31 |
+| `paymentsOnly` | query | no | Return cash only basis for the Trial Balance report |
+
+### `xero_report_aged_receivables`
+
+`GET /Reports/AgedReceivablesByContact` · reads
+
+Returns what one customer owes, aged into periods, for contactId; date is the as-at date.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `contactId` | query | no | Unique identifier for a Contact |
+| `date` | query | no | The date of the Aged Receivables By Contact report |
+| `fromDate` | query | no | filter by the from date of the report e.g. 2021-02-01 |
+| `toDate` | query | no | filter by the to date of the report e.g. 2021-02-28 |
+
+### `xero_report_aged_payables`
+
+`GET /Reports/AgedPayablesByContact` · reads
+
+Returns what is owed to one supplier, aged into periods, for contactId; date is the as-at date.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `contactId` | query | no | Unique identifier for a Contact |
+| `date` | query | no | The date of the Aged Payables By Contact report |
+| `fromDate` | query | no | filter by the from date of the report e.g. 2021-02-01 |
+| `toDate` | query | no | filter by the to date of the report e.g. 2021-02-28 |
+
+### `xero_report_bank_summary`
+
+`GET /Reports/BankSummary` · reads
+
+Returns each bank account’s opening balance, cash received, cash spent and closing balance between fromDate and toDate.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `fromDate` | query | no | filter by the from date of the report e.g. 2021-02-01 |
+| `toDate` | query | no | filter by the to date of the report e.g. 2021-02-28 |
+
 ## How does the server sign in?
 
 OAuth 2.0 client credentials; token address `https://identity.xero.com/connect/token`; client details in the Basic header. The server signs in itself and renews the token; an agent never sees it.
 
 What to have ready: A Single Organisation App’s client ID and secret from Xero’s My Apps (Just my organisation, client credentials), authorised once for your organisation, with only the read scopes below.
+
+What the form asks for once the tile is picked:
+
+- **Upstream Auth** set to **OAuth**, **Sign-in** set to **Client credentials**.
+- **Token URL**, filled with `https://identity.xero.com/connect/token`.
+- **Client ID**: kept in the definition; it is not a secret.
+- **Client Secret**: it goes to the platform's env file on the server (mode 0600) as `XERO_OAUTH_CLIENT_SECRET`, which only the gateway reads, never the tool runtime.
+- **Scope (optional)**, filled with `accounting.settings.read accounting.contacts.read accounting.invoices.read accounting.payments.read accounting.banktransactions.read accounting.reports.profitandloss.read accounting.reports.balancesheet.read accounting.reports.trialbalance.read accounting.reports.aged.read accounting.reports.banksummary.read`.
+- **Refresh Token (optional)**: left empty for this sign-in.
+- **Credentials in the body** unticked: the client ID and secret go in a Basic header.
+- **Second Key Header (optional)**: left empty.
+
+No secret is ever a tool parameter: an agent never sends, sees or receives one.
+
+## Example
+
+An agent calling `xero_get_organisation` sends the server this, with the platform key in the header:
+
+```bash
+curl -sS -X POST https://ontology.school.edu/<platform>/xero/mcp \
+  -H "Authorization: Api-Token $ONTOLOGY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"xero_get_organisation","arguments":{}}}'
+```
+
+The server makes `GET /Organisation` on Xero with its own credentials and answers:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "<Xero's JSON answer, as text>"
+      }
+    ]
+  }
+}
+```
+
+The text is Xero's own answer, its fields as the vendor documents them (see the sources at the end); this page names none it has not seen. A value in angle brackets is one you supply.
+
+An answer other than 2xx from the vendor comes back as an error in place of the result.
 
 ## What the customer provides
 
@@ -72,6 +315,191 @@ It then shows under **Systems** beside every other system. More in [seeding syst
 ## Connect an agent on os.ibl.ai
 
 Open the deployed server in the console and press **Attach** under **Connect**, pick the agent and the toolsets it may use, then ask the agent a question only this system can answer. The call shows under the server's **Activity** tab. Steps, and the same from the agent's own settings: [connecting agents](../guides/connect-agents.md).
+
+![A deployed server's page, the demo's `institution` server: its endpoint, its tool count and the Connect tab's snippets](screenshots/_deployed-server.png)
+
+![A tool run in the demo server's Playground, with the same sign-in a client would use](screenshots/_playground.png)
+
+## Connect it to Claude, ChatGPT, Gemini and other clients
+
+Once Xero's tools are in a deployed server (here named `xero`), any MCP client that can send a header reaches it the way the server's **Connect** tab shows:
+
+- **Endpoint:** `https://<your-ontology-host>/<platform>/xero/mcp`, MCP over streamable HTTP: JSON-RPC in a POST, one message or a batch. A GET answers 405, as the spec allows a server with no stream to offer.
+- **Header:** `Authorization: Api-Token <ibl.ai platform token>`. The gateway also takes `Token <token>`, and `Bearer <token>`, which it tries as a token and then as an API key. A key comes from **Issue Token** on the server (or **API** in the console); a key for someone else should be issued for **Only the ticked toolsets**.
+- **HTTPS or this machine only.** The gateway takes a credential only over HTTPS (behind a proxy, one that sends `X-Forwarded-Proto: https`) or from the machine it runs on. A browser-based client's `Origin` must be on the server's **Allowed Origins**.
+- **No OAuth.** The server signs callers in by that header alone; it offers no OAuth sign-in to MCP clients. A client that can only do OAuth, or only call servers with no sign-in, cannot use it.
+- **What the client sees:** the tools named `xero_get_organisation` and so on, only those in the toolsets the key reaches.
+
+The examples use the host `ontology.school.edu`; put your own host, platform and key in their place. Keep the key in an environment variable where the client allows it.
+
+| Client | Sends the header | Reaches a localhost server | Fits |
+| --- | --- | --- | --- |
+| Claude Code | yes | yes | yes |
+| Claude Desktop, claude.ai (custom connector) | yes, as an API key | no: it connects from Anthropic's cloud | yes, on a public HTTPS address on port 443 |
+| Claude Desktop (local config, through `mcp-remote`) | yes | yes | yes |
+| ChatGPT (developer mode app) | no: OAuth or no sign-in only | no | no |
+| OpenAI Responses API (`mcp` tool) | yes, in `headers` | no: it connects from OpenAI | yes, on a public HTTPS address |
+| Gemini CLI | yes | yes | yes |
+| opencode | yes | yes | yes |
+| Cursor | yes | yes | yes |
+| VS Code (Copilot agent mode) | yes | yes | yes |
+
+### Claude Code
+
+```bash
+claude mcp add --transport http xero https://ontology.school.edu/<platform>/xero/mcp \
+  --header "Authorization: Api-Token $ONTOLOGY_TOKEN" --scope user
+```
+
+`--scope` is `local` by default (this project, private), `project` (a `.mcp.json` shared through git) or `user` (every project). In `.mcp.json` the same server is `"xero": {"type": "http", "url": "https://ontology.school.edu/<platform>/xero/mcp", "headers": {"Authorization": "Api-Token ${ONTOLOGY_TOKEN}"}}` under `mcpServers`. Source: https://code.claude.com/docs/en/mcp
+
+### Claude Desktop and claude.ai (custom connector)
+
+Pro and Max: the connectors page, **+ Add**, **Add custom connector**. Team and Enterprise: **Organization settings > Connectors**, **Add**, **Custom**, **Web** (Owners only). Give the name `Xero` and the URL `https://ontology.school.edu/<platform>/xero/mcp`, choose the **API key** sign-in, and send it as a **Custom header** named `Authorization` with the value `Api-Token <ibl.ai platform token>` (or as `Authorization: Bearer` with the key alone, which the gateway also takes).
+
+Claude makes this connection from Anthropic's cloud, not from your computer, so the server must be reachable from the internet over HTTPS on port 443; a localhost or VPN-only server will not work this way. Source: https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp
+
+For a server only your computer reaches, Claude Desktop runs the `mcp-remote` bridge from `claude_desktop_config.json` instead (the value goes in `env` because some clients do not escape spaces in arguments):
+
+```json
+{
+  "mcpServers": {
+    "xero": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://ontology.school.edu/<platform>/xero/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://github.com/geelen/mcp-remote
+
+### ChatGPT
+
+ChatGPT's developer-mode apps (custom MCP servers) offer OAuth, no authentication, or either; they cannot send this server's `Api-Token` header, so ChatGPT itself cannot connect to it today. Source: https://developers.openai.com/api/docs/guides/developer-mode
+
+With the OpenAI API, the Responses API's `mcp` tool does send a header. OpenAI calls the server from its own side, so it must be on a public HTTPS address:
+
+```json
+{
+  "model": "<model>",
+  "input": "Which tools do you have from Xero?",
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "xero",
+      "server_url": "https://ontology.school.edu/<platform>/xero/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      },
+      "require_approval": "always"
+    }
+  ]
+}
+```
+
+`require_approval` is `always` by default; `never`, or a list of tool names, relaxes it, and `allowed_tools` keeps the model to some tools. Sources: https://developers.openai.com/api/docs/guides/tools-connectors-mcp and https://developers.openai.com/api/reference/resources/responses/methods/create
+
+### Gemini CLI
+
+`~/.gemini/settings.json` (every project) or `.gemini/settings.json` (this project); `httpUrl` is streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "xero": {
+      "httpUrl": "https://ontology.school.edu/<platform>/xero/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://geminicli.com/docs/tools/mcp-server/
+
+### opencode
+
+`opencode.json` in the project, or the global config; current opencode puts servers under `mcp.servers` and needs `oauth: false` for a server signed in by a header, since it tries OAuth on remote servers otherwise:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "xero": {
+        "type": "remote",
+        "url": "https://ontology.school.edu/<platform>/xero/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}"
+        }
+      }
+    }
+  }
+}
+```
+
+Source: https://opencode.ai/docs/mcp-servers/
+
+### Cursor
+
+`~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
+
+```json
+{
+  "mcpServers": {
+    "xero": {
+      "url": "https://ontology.school.edu/<platform>/xero/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${env:ONTOLOGY_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+Source: https://cursor.com/docs/mcp
+
+### VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json` in the workspace, or the `mcp.json` of your user profile; VS Code asks for the key once and keeps it:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "ontology-token",
+      "description": "ibl.ai platform token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "xero": {
+      "type": "http",
+      "url": "https://ontology.school.edu/<platform>/xero/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${input:ontology-token}"
+      }
+    }
+  }
+}
+```
+
+Source: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+
+More, with Codex CLI and your own code: [connecting agents and clients](../guides/connect-agents.md).
+A worked run with a real client, with screenshots: [connecting opencode](../guides/connect-opencode.md).
 
 ## Quirks
 

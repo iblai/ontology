@@ -1,5 +1,7 @@
 # Moodle
 
+Verified: live-all
+
 ## What the customer provides
 
 The address of their Moodle site (for example `https://moodle.school.edu`) and a web-service token. A site administrator issues the token. Moodle walks through the steps on Site administration > Server > Web services > Overview ("Allow an external system to control Moodle"):

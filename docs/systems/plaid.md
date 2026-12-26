@@ -4,6 +4,10 @@
 
 **Plaid has no ready-made tools yet.** The reason is below; nothing here was guessed.
 
+**How it was checked:** Vendor sources only: read from the vendor's public pages; there are no tools to call yet. Details under [What was verified and how](#what-was-verified-and-how).
+
+There is no tile to pick yet, so this page has no screenshot.
+
 Plaid is not a ready-made system yet. Its client ID and each bank connection's access token travel in the request body, and the server does not put stored secrets there, so an agent would have to write them. Until the server can, there are no tools here; the rest of this page records what was checked.
 
 ## What the customer provides

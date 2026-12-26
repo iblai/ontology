@@ -1,5 +1,7 @@
 # Shopify
 
+Verified: sources
+
 ## What the customer provides
 
 - **An Admin API access token** (`shpat_…`) for the store, and the store's address with the API version as the base address: `https://<store>.myshopify.com/admin/api/2026-10`.

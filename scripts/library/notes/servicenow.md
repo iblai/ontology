@@ -1,5 +1,7 @@
 # ServiceNow
 
+Verified: sources
+
 ## What the customer provides
 
 - **The instance address**, e.g. `https://acme.service-now.com`.

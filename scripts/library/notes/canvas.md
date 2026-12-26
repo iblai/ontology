@@ -1,5 +1,7 @@
 # Canvas LMS (Instructure)
 
+Verified: sources
+
 ## What the customer provides
 
 - **The school's Canvas address**, e.g. `https://school.instructure.com`.

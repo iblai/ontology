@@ -1,5 +1,7 @@
 # EAB Navigate360
 
+Verified: sources
+
 No pick file was written: EAB publishes no API documentation that can be read without a customer login, so no path, parameter or sign-in method could be confirmed from a primary source.
 
 ## What the customer provides

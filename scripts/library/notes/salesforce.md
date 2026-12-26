@@ -1,5 +1,7 @@
 # Salesforce (core REST API)
 
+Verified: live-all
+
 ## What the customer provides
 
 - **An External Client App with the client credentials flow.** This is the setup proven live on 2026-12-26 (a Connected App was not needed):
@@ -50,3 +52,9 @@
 ## Free test access
 
 - **Developer Edition:** a free org that expires if not logged into, sign-up at https://developer.salesforce.com/signup (the page refused the fetcher).
+
+## Example call
+
+- Tool: `query`
+- Arguments: `{"q": "SELECT Id, Name, Industry FROM Account WHERE Name LIKE 'ibl.ai ontology live test%'"}`
+- Answered: `totalSize` 2 and the two test Accounts, against a Developer Edition org on 2026-12-26, as recorded below.

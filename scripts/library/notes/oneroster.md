@@ -1,5 +1,7 @@
 # OneRoster 1.2 (1EdTech)
 
+Verified: sources
+
 ## What the customer provides
 
 - **What to ask the SIS or rostering hub for** (Infinite Campus, PowerSchool, ClassLink, Skyward and others):

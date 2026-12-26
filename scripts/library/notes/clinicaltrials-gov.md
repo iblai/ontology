@@ -1,5 +1,7 @@
 # ClinicalTrials.gov
 
+Verified: live-all
+
 ## What the customer provides
 
 Nothing. The ClinicalTrials.gov API v2 is public, takes no key and no account. The base URL is fixed: `https://clinicaltrials.gov/api/v2`. Reference: https://clinicaltrials.gov/data-api/api
@@ -40,3 +42,9 @@ There is no sign-in. The definition's auth is an empty header (`{"header": ""}`)
 ## Free test access
 
 Free and open: https://clinicaltrials.gov/api/v2/version answers without any account.
+
+## Example call
+
+- Tool: `get_study`
+- Arguments: `{"nctId": "NCT04280705", "fields": "NCTId,BriefTitle,OverallStatus"}`
+- Answered: the ACTT trial, NCT04280705, with status COMPLETED, in the live read of 2026-12-26 recorded below.

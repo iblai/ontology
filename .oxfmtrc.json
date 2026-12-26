@@ -8,6 +8,7 @@
     "pnpm-lock.yaml",
     ".next*/**",
     "CHANGELOG.md",
-    "docs/systems/**"
+    "docs/systems/**",
+    "docs/sectors/**"
   ]
 }

@@ -1,5 +1,7 @@
 # Confluence Cloud (Atlassian)
 
+Verified: sources
+
 ## What the customer provides
 
 - **The site address**, e.g. `https://acme.atlassian.net`. Paths add `/wiki/...` themselves.

@@ -1,5 +1,7 @@
 # HL7 FHIR R4
 
+Verified: live-all
+
 ## What the customer provides
 
 - **The FHIR base URL** of the server, the address that `/metadata` and `/Patient` hang off, e.g. `https://fhir.example-hospital.org/r4`. Each EHR publishes its own per-organization base; the customer's EHR team or the vendor's endpoint directory gives it.
@@ -62,3 +64,9 @@
 3. **`$` in a path segment**, for operations such as `Patient/{id}/$everything` and `Observation/$lastn`.
 4. **Following a Bundle's `next` link** (a full URL on the same host), or a tool that takes one.
 5. Optionally, **a fixed `Accept: application/fhir+json` header** for servers that default to XML.
+
+## Example call
+
+- Tool: `search_patients`
+- Arguments: `{"family": "smith", "gender": "female", "birthdate": "ge1950"}`
+- Answered: a FHIR Bundle of 20 Patient entries from the public HAPI FHIR R4 test server, in the live read of 2026-12-26 recorded below.

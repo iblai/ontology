@@ -1,5 +1,7 @@
 # Workday
 
+Verified: sources
+
 ## What the customer provides
 
 - **Register an API client.** A Workday security administrator runs the **Register API Client for Integrations** task:

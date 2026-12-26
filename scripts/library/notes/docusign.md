@@ -1,5 +1,7 @@
 # DocuSign eSignature
 
+Verified: sources
+
 ## What the customer provides
 
 - **An integration key (app) with a secret.** A DocuSign account administrator opens eSignature Settings, **Apps and Keys**, chooses **Add App and Integration Key**, adds a **secret key** and a **redirect URI**, and saves. Source: https://developers.docusign.com/platform/configure-app/

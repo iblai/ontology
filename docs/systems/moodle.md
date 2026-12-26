@@ -4,6 +4,10 @@
 
 ibl.ai/ontology serves Moodle as 13 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Moodle with the credentials you gave the server, which stay on it.
 
+**How it was checked:** Live, every tool: every tool was called against a live system and answered. Details under [What was verified and how](#what-was-verified-and-how).
+
+![The Moodle tile picked under Systems, beside the HTTP API form it fills: name `moodle`, a base URL of the shape `https://moodle.school.edu`, the sign-in fields, the hint and the first endpoints](screenshots/moodle.png)
+
 ## Which tools does it give an agent?
 
 | Tool | Request | What it does |
@@ -24,11 +28,188 @@ ibl.ai/ontology serves Moodle as 13 MCP tools from a server you run. An agent on
 
 In a deployment each tool's name starts with the system's, e.g. `moodle_get_site_info`. Leave out any tool the agents should not have when you add the system.
 
+## Tools in detail
+
+### `moodle_get_site_info`
+
+`GET /webservice/rest/server.php?wsfunction=core_webservice_get_site_info&moodlewsrestformat=json` · reads
+
+Returns the site's name and version, the token's user and the functions the token may call (core function core_webservice_get_site_info).
+
+It takes no parameters.
+
+### `moodle_search_users`
+
+`GET /webservice/rest/server.php?wsfunction=core_user_search_identity&moodlewsrestformat=json` · reads
+
+Finds users by name or another identity field such as email; needs moodle/user:viewalldetails (core function core_user_search_identity).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `query` | query | no | Text to find in a user's name or identity fields. |
+
+### `moodle_get_courses`
+
+`GET /webservice/rest/server.php?wsfunction=core_course_get_courses_by_field&moodlewsrestformat=json` · reads
+
+Returns courses by one field; with no field, every course (core function core_course_get_courses_by_field).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `field` | query | no | id, ids (comma-separated), shortname, idnumber, category or sectionid; leave out for all courses. |
+| `value` | query | no | The value to match, e.g. 42 or 12,15 for ids. |
+
+### `moodle_search_courses`
+
+`GET /webservice/rest/server.php?wsfunction=core_course_search_courses&moodlewsrestformat=json` · reads
+
+Searches courses by text or tag, a page at a time (core function core_course_search_courses).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `criterianame` | query | no | search for text, or tagid for a tag. |
+| `criteriavalue` | query | no | The text or tag ID. |
+| `page` | query | no | The page, from 0. |
+| `perpage` | query | no | Courses per page; 0 for all. |
+| `limittoenrolled` | query | no | 1 for only courses the token's user is enrolled in. |
+
+### `moodle_get_course_contents`
+
+`GET /webservice/rest/server.php?wsfunction=core_course_get_contents&moodlewsrestformat=json` · reads
+
+Returns a course's sections and the activities in each, assignments and quizzes among them (core function core_course_get_contents).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `courseid` | query | no | The course's ID. |
+
+### `moodle_get_course_module`
+
+`GET /webservice/rest/server.php?wsfunction=core_course_get_course_module&moodlewsrestformat=json` · reads
+
+Returns one activity (course module): its type, instance ID, course and section (core function core_course_get_course_module).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `cmid` | query | no | The course module ID, as get_course_contents gives it in modules[].id. |
+
+### `moodle_list_user_courses`
+
+`GET /webservice/rest/server.php?wsfunction=core_enrol_get_users_courses&moodlewsrestformat=json` · reads
+
+Lists the courses a user is enrolled in, with progress and dates (core function core_enrol_get_users_courses).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `userid` | query | no | The user's ID. |
+| `returnusercount` | query | no | 1 to include each course's enrolled-user count. |
+
+### `moodle_list_enrolled_users`
+
+`GET /webservice/rest/server.php?wsfunction=core_enrol_get_enrolled_users&moodlewsrestformat=json` · reads
+
+Lists the users enrolled in a course, with their roles and groups (core function core_enrol_get_enrolled_users).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `courseid` | query | no | The course's ID. |
+
+### `moodle_list_course_groups`
+
+`GET /webservice/rest/server.php?wsfunction=core_group_get_course_groups&moodlewsrestformat=json` · reads
+
+Lists a course's groups (core function core_group_get_course_groups).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `courseid` | query | no | The course's ID. |
+
+### `moodle_list_grade_items`
+
+`GET /webservice/rest/server.php?wsfunction=gradereport_user_get_grade_items&moodlewsrestformat=json` · reads
+
+Returns every grade item in a course with each user's grade and feedback, from the user grade report (core function gradereport_user_get_grade_items).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `courseid` | query | no | The course's ID. |
+| `userid` | query | no | Only this user; 0 or left out for every user. |
+| `groupid` | query | no | Only users of this group; 0 for all. |
+
+### `moodle_get_course_grades`
+
+`GET /webservice/rest/server.php?wsfunction=gradereport_overview_get_course_grades&moodlewsrestformat=json` · reads
+
+Returns a user's final grade in each of their courses (core function gradereport_overview_get_course_grades).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `userid` | query | no | The user's ID; 0 for the token's own user. |
+
+### `moodle_get_submission_status`
+
+`GET /webservice/rest/server.php?wsfunction=mod_assign_get_submission_status&moodlewsrestformat=json` · reads
+
+Returns a user's submission and grading status for one assignment (core function mod_assign_get_submission_status).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `assignid` | query | no | The assignment's instance ID, as get_course_contents gives it in modules[].instance (not the module ID). |
+| `userid` | query | no | The user's ID; 0 for the token's own user. |
+
+### `moodle_get_completion_status`
+
+`GET /webservice/rest/server.php?wsfunction=core_completion_get_activities_completion_status&moodlewsrestformat=json` · reads
+
+Returns which activities in a course a user has completed (core function core_completion_get_activities_completion_status).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `courseid` | query | no | The course's ID. |
+| `userid` | query | no | The user's ID. |
+
 ## How does the server sign in?
 
 The key as a query parameter on every call: `wstoken=<key>`. The server adds it from its own secrets; it is never a tool parameter, so an agent never sees it.
 
 What to have ready: A web-service token for a dedicated web-services user, from Site administration > Server > Web services > Manage tokens, on an external service that holds these functions; the host sends it as the wstoken query parameter on every call, never to the agent.
+
+What the form asks for once the tile is picked:
+
+- **Upstream Auth**, set to **Query** and filled with `wstoken=`: add the key after the `=`. On save the key goes to the platform's env file on the server (mode 0600) as `MOODLE_API_KEY`; the stored definition keeps only `wstoken=${MOODLE_API_KEY}`.
+
+No secret is ever a tool parameter: an agent never sends, sees or receives one.
+
+## Example
+
+An agent calling `moodle_get_site_info` sends the server this, with the platform key in the header:
+
+```bash
+curl -sS -X POST https://ontology.school.edu/<platform>/moodle/mcp \
+  -H "Authorization: Api-Token $ONTOLOGY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"moodle_get_site_info","arguments":{}}}'
+```
+
+The server makes `GET /webservice/rest/server.php` on Moodle with its own credentials and answers:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "<Moodle's JSON answer, as text>"
+      }
+    ]
+  }
+}
+```
+
+The text is Moodle's own answer, its fields as the vendor documents them (see the sources at the end); this page names none it has not seen. A value in angle brackets is one you supply.
+
+An answer other than 2xx from the vendor comes back as an error in place of the result.
 
 ## What the customer provides
 
@@ -86,6 +267,191 @@ It then shows under **Systems** beside every other system. More in [seeding syst
 ## Connect an agent on os.ibl.ai
 
 Open the deployed server in the console and press **Attach** under **Connect**, pick the agent and the toolsets it may use, then ask the agent a question only this system can answer. The call shows under the server's **Activity** tab. Steps, and the same from the agent's own settings: [connecting agents](../guides/connect-agents.md).
+
+![A deployed server's page, the demo's `institution` server: its endpoint, its tool count and the Connect tab's snippets](screenshots/_deployed-server.png)
+
+![A tool run in the demo server's Playground, with the same sign-in a client would use](screenshots/_playground.png)
+
+## Connect it to Claude, ChatGPT, Gemini and other clients
+
+Once Moodle's tools are in a deployed server (here named `moodle`), any MCP client that can send a header reaches it the way the server's **Connect** tab shows:
+
+- **Endpoint:** `https://<your-ontology-host>/<platform>/moodle/mcp`, MCP over streamable HTTP: JSON-RPC in a POST, one message or a batch. A GET answers 405, as the spec allows a server with no stream to offer.
+- **Header:** `Authorization: Api-Token <ibl.ai platform token>`. The gateway also takes `Token <token>`, and `Bearer <token>`, which it tries as a token and then as an API key. A key comes from **Issue Token** on the server (or **API** in the console); a key for someone else should be issued for **Only the ticked toolsets**.
+- **HTTPS or this machine only.** The gateway takes a credential only over HTTPS (behind a proxy, one that sends `X-Forwarded-Proto: https`) or from the machine it runs on. A browser-based client's `Origin` must be on the server's **Allowed Origins**.
+- **No OAuth.** The server signs callers in by that header alone; it offers no OAuth sign-in to MCP clients. A client that can only do OAuth, or only call servers with no sign-in, cannot use it.
+- **What the client sees:** the tools named `moodle_get_site_info` and so on, only those in the toolsets the key reaches.
+
+The examples use the host `ontology.school.edu`; put your own host, platform and key in their place. Keep the key in an environment variable where the client allows it.
+
+| Client | Sends the header | Reaches a localhost server | Fits |
+| --- | --- | --- | --- |
+| Claude Code | yes | yes | yes |
+| Claude Desktop, claude.ai (custom connector) | yes, as an API key | no: it connects from Anthropic's cloud | yes, on a public HTTPS address on port 443 |
+| Claude Desktop (local config, through `mcp-remote`) | yes | yes | yes |
+| ChatGPT (developer mode app) | no: OAuth or no sign-in only | no | no |
+| OpenAI Responses API (`mcp` tool) | yes, in `headers` | no: it connects from OpenAI | yes, on a public HTTPS address |
+| Gemini CLI | yes | yes | yes |
+| opencode | yes | yes | yes |
+| Cursor | yes | yes | yes |
+| VS Code (Copilot agent mode) | yes | yes | yes |
+
+### Claude Code
+
+```bash
+claude mcp add --transport http moodle https://ontology.school.edu/<platform>/moodle/mcp \
+  --header "Authorization: Api-Token $ONTOLOGY_TOKEN" --scope user
+```
+
+`--scope` is `local` by default (this project, private), `project` (a `.mcp.json` shared through git) or `user` (every project). In `.mcp.json` the same server is `"moodle": {"type": "http", "url": "https://ontology.school.edu/<platform>/moodle/mcp", "headers": {"Authorization": "Api-Token ${ONTOLOGY_TOKEN}"}}` under `mcpServers`. Source: https://code.claude.com/docs/en/mcp
+
+### Claude Desktop and claude.ai (custom connector)
+
+Pro and Max: the connectors page, **+ Add**, **Add custom connector**. Team and Enterprise: **Organization settings > Connectors**, **Add**, **Custom**, **Web** (Owners only). Give the name `Moodle` and the URL `https://ontology.school.edu/<platform>/moodle/mcp`, choose the **API key** sign-in, and send it as a **Custom header** named `Authorization` with the value `Api-Token <ibl.ai platform token>` (or as `Authorization: Bearer` with the key alone, which the gateway also takes).
+
+Claude makes this connection from Anthropic's cloud, not from your computer, so the server must be reachable from the internet over HTTPS on port 443; a localhost or VPN-only server will not work this way. Source: https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp
+
+For a server only your computer reaches, Claude Desktop runs the `mcp-remote` bridge from `claude_desktop_config.json` instead (the value goes in `env` because some clients do not escape spaces in arguments):
+
+```json
+{
+  "mcpServers": {
+    "moodle": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://ontology.school.edu/<platform>/moodle/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://github.com/geelen/mcp-remote
+
+### ChatGPT
+
+ChatGPT's developer-mode apps (custom MCP servers) offer OAuth, no authentication, or either; they cannot send this server's `Api-Token` header, so ChatGPT itself cannot connect to it today. Source: https://developers.openai.com/api/docs/guides/developer-mode
+
+With the OpenAI API, the Responses API's `mcp` tool does send a header. OpenAI calls the server from its own side, so it must be on a public HTTPS address:
+
+```json
+{
+  "model": "<model>",
+  "input": "Which tools do you have from Moodle?",
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "moodle",
+      "server_url": "https://ontology.school.edu/<platform>/moodle/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      },
+      "require_approval": "always"
+    }
+  ]
+}
+```
+
+`require_approval` is `always` by default; `never`, or a list of tool names, relaxes it, and `allowed_tools` keeps the model to some tools. Sources: https://developers.openai.com/api/docs/guides/tools-connectors-mcp and https://developers.openai.com/api/reference/resources/responses/methods/create
+
+### Gemini CLI
+
+`~/.gemini/settings.json` (every project) or `.gemini/settings.json` (this project); `httpUrl` is streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "moodle": {
+      "httpUrl": "https://ontology.school.edu/<platform>/moodle/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://geminicli.com/docs/tools/mcp-server/
+
+### opencode
+
+`opencode.json` in the project, or the global config; current opencode puts servers under `mcp.servers` and needs `oauth: false` for a server signed in by a header, since it tries OAuth on remote servers otherwise:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "moodle": {
+        "type": "remote",
+        "url": "https://ontology.school.edu/<platform>/moodle/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}"
+        }
+      }
+    }
+  }
+}
+```
+
+Source: https://opencode.ai/docs/mcp-servers/
+
+### Cursor
+
+`~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
+
+```json
+{
+  "mcpServers": {
+    "moodle": {
+      "url": "https://ontology.school.edu/<platform>/moodle/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${env:ONTOLOGY_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+Source: https://cursor.com/docs/mcp
+
+### VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json` in the workspace, or the `mcp.json` of your user profile; VS Code asks for the key once and keeps it:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "ontology-token",
+      "description": "ibl.ai platform token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "moodle": {
+      "type": "http",
+      "url": "https://ontology.school.edu/<platform>/moodle/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${input:ontology-token}"
+      }
+    }
+  }
+}
+```
+
+Source: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+
+More, with Codex CLI and your own code: [connecting agents and clients](../guides/connect-agents.md).
+A worked run with a real client, with screenshots: [connecting opencode](../guides/connect-opencode.md).
 
 ## Quirks
 

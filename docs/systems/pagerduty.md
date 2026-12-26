@@ -4,6 +4,10 @@
 
 ibl.ai/ontology serves PagerDuty as 16 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read PagerDuty with the credentials you gave the server, which stay on it.
 
+**How it was checked:** Vendor sources only: built from the vendor's own documents; no tool has returned data from a live system yet. Details under [What was verified and how](#what-was-verified-and-how).
+
+![The PagerDuty tile picked under Systems, beside the HTTP API form it fills: name `pagerduty`, base URL `https://api.pagerduty.com`, the sign-in fields, the hint and the first endpoints](screenshots/pagerduty.png)
+
 ## Which tools does it give an agent?
 
 | Tool | Request | What it does |
@@ -27,11 +31,263 @@ ibl.ai/ontology serves PagerDuty as 16 MCP tools from a server you run. An agent
 
 In a deployment each tool's name starts with the system's, e.g. `pagerduty_list_incidents`. Leave out any tool the agents should not have when you add the system.
 
+## Tools in detail
+
+### `pagerduty_list_incidents`
+
+`GET /incidents` · reads
+
+Lists incidents created in a window: the last month by default, since and until for another (six months at most), date_range=all for every incident; incident_key finds one by its de-duplication key; sort_by e.g. created_at:desc.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `since` | query | no | The start of the date range over which you want to search. Maximum range is 6 months and default is 1 month. |
+| `until` | query | no | The end of the date range over which you want to search. Maximum range is 6 months and default is 1 month. |
+| `date_range` | query | no | When set to all, the since and until parameters and defaults are ignored. |
+| `incident_key` | query | no | Incident de-duplication key. Incidents with child alerts do not have an incident key; querying by incident key will return incidents whose alerts have alert_key matching the given incident key. |
+| `sort_by` | query | no | Used to specify both the field you wish to sort the results on (incident_number/created_at/resolved_at/urgency), as well as the direction (asc/desc) of the results. The sort_by field and direction should be separated by a colon. A maximum of two fields can be included, separated by a comma. Sort dir |
+| `time_zone` | query | no | Time zone used to render timestamps and to interpret `since/until` values before filtering. Rendering defaults to UTC if omitted. `since/until` default to the account's time zone if omitted. |
+| `limit` | query | no | The number of results per page. Maximum of 100. |
+| `offset` | query | no | Offset to start pagination search results. |
+| `total` | query | no | By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information. |
+
+### `pagerduty_get_incident`
+
+`GET /incidents/{id}` · reads
+
+Returns one incident: title, status, urgency, priority, service, escalation policy, assignees and when it was triggered, acknowledged or resolved.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The ID of the resource. |
+
+### `pagerduty_list_incident_alerts`
+
+`GET /incidents/{id}/alerts` · reads
+
+Lists the alerts grouped into an incident, each with its status, severity and the event details that raised it.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The ID of the resource. |
+| `alert_key` | query | no | Alert de-duplication key. |
+| `sort_by` | query | no | Used to specify both the field you wish to sort the results on (created_at/resolved_at), as well as the direction (asc/desc) of the results. The sort_by field and direction should be separated by a colon. A maximum of two fields can be included, separated by a comma. Sort direction defaults to ascen |
+| `limit` | query | no | The number of results per page. |
+| `offset` | query | no | Offset to start pagination search results. |
+| `total` | query | no | By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information. |
+
+### `pagerduty_list_incident_log_entries`
+
+`GET /incidents/{id}/log_entries` · reads
+
+Lists an incident's timeline: triggers, notifications, acknowledgements, escalations, reassignments, notes and resolution, each with who and when.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The ID of the resource. |
+| `since` | query | no | The start of the date range over which you want to search. |
+| `until` | query | no | The end of the date range over which you want to search. |
+| `is_overview` | query | no | If `true`, will return a subset of log entries that show only the most important changes to the incident. |
+| `time_zone` | query | no | Time zone in which results will be rendered. This will default to the account time zone. |
+| `limit` | query | no | The number of results per page. |
+| `offset` | query | no | Offset to start pagination search results. |
+| `total` | query | no | By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information. |
+
+### `pagerduty_list_incident_notes`
+
+`GET /incidents/{id}/notes` · reads
+
+Lists the notes responders have added to an incident, with who wrote each and when.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The ID of the resource. |
+
+### `pagerduty_get_related_incidents`
+
+`GET /incidents/{id}/related_incidents` · reads
+
+Returns the 20 most recent incidents related to this one that affect other responders and services (Event Intelligence package or Digital Operations plan only).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The ID of the resource. |
+
+### `pagerduty_get_past_incidents`
+
+`GET /incidents/{id}/past_incidents` · reads
+
+Returns incidents of the past six months on the same service with similar metadata, five by default, each with a similarity score (Event Intelligence package or Digital Operations plan only).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The ID of the resource. |
+| `limit` | query | no | The number of results to be returned in the response. |
+| `total` | query | no | By default the `total` field in the response body is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated with the total number of Past Incidents. |
+
+### `pagerduty_list_services`
+
+`GET /services` · reads
+
+Lists services with their status, escalation policy and teams; query matches names.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `query` | query | no | Filters the result, showing only the records whose name matches the query. |
+| `name` | query | no | Filters the results, showing only services with the specified name. |
+| `sort_by` | query | no | Used to specify the field you wish to sort the results on. |
+| `time_zone` | query | no | Time zone in which results will be rendered. This will default to the account time zone. |
+| `limit` | query | no | The number of results per page. |
+| `offset` | query | no | Offset to start pagination search results. |
+| `total` | query | no | By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information. |
+
+### `pagerduty_get_service`
+
+`GET /services/{id}` · reads
+
+Returns one service: status, escalation policy, urgency rules, integrations and the time of its last incident.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The ID of the resource. |
+
+### `pagerduty_list_oncalls`
+
+`GET /oncalls` · reads
+
+Lists the on-call entries overlapping since to until (now by default), each a user on an escalation policy level; earliest=true keeps only the earliest per policy, level and user, i.e. who is on call next.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `since` | query | no | The start of the time range over which you want to search. If an on-call period overlaps with the range, it will be included in the result. Defaults to current time. On-call shifts are limited to 90 days in the future. |
+| `until` | query | no | The end of the time range over which you want to search. If an on-call period overlaps with the range, it will be included in the result. Defaults to current time. On-call shifts are limited to 90 days in the future, and the `until` time cannot be before the `since` time. |
+| `earliest` | query | no | This will filter on-calls such that only the earliest on-call for each combination of escalation policy, escalation level, and user is returned. This is useful for determining when the "next" on-calls are for a given set of filters. |
+| `time_zone` | query | no | Time zone in which results will be rendered. This will default to the account time zone. |
+| `limit` | query | no | The number of results per page. |
+| `offset` | query | no | Offset to start pagination search results. |
+| `total` | query | no | By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information. |
+
+### `pagerduty_list_schedules`
+
+`GET /schedules` · reads
+
+Lists on-call schedules; query matches names.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `query` | query | no | Filters the result, showing only the records whose name matches the query. |
+| `time_zone` | query | no | Time zone in which results will be rendered. This will default to the current user's time zone and then the account's time zone. |
+| `limit` | query | no | The number of results per page. |
+| `offset` | query | no | Offset to start pagination search results. |
+| `total` | query | no | By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information. |
+
+### `pagerduty_get_schedule`
+
+`GET /schedules/{id}` · reads
+
+Returns one schedule with its time zone, layers and users, and each layer's entries between since and until.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The ID of the schedule. |
+| `since` | query | no | The start of the date range over which you want to show schedule entries. Defaults to 2 weeks before until if an until is given. Optional parameter. When provided with include[] for schedule types, populates the rendered_schedule_entries fields in the response. |
+| `until` | query | no | The end of the date range over which you want to show schedule entries. Defaults to 2 weeks after since if a since is given. Optional parameter. When provided with include[] for schedule types, populates the rendered_schedule_entries fields in the response. |
+| `time_zone` | query | no | Time zone in which results will be rendered. This will default to the schedule's time zone. |
+
+### `pagerduty_list_schedule_users`
+
+`GET /schedules/{id}/users` · reads
+
+Lists the users on call in a schedule between since and until.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The ID of the schedule. |
+| `since` | query | no | The start of the date range over which you want to search. |
+| `until` | query | no | The end of the date range over which you want to search. |
+
+### `pagerduty_list_escalation_policies`
+
+`GET /escalation_policies` · reads
+
+Lists escalation policies with their rules, targets and the services they cover; query matches names.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `query` | query | no | Filters the result, showing only the records whose name matches the query. |
+| `sort_by` | query | no | Used to specify the field you wish to sort the results on. |
+| `limit` | query | no | The number of results per page. |
+| `offset` | query | no | Offset to start pagination search results. |
+| `total` | query | no | By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information. |
+
+### `pagerduty_list_users`
+
+`GET /users` · reads
+
+Lists users with their role, email, time zone and teams; query matches names and emails.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `query` | query | no | Filters the result, showing only the records whose name matches the query. |
+| `limit` | query | no | The number of results per page. |
+| `offset` | query | no | Offset to start pagination search results. |
+| `total` | query | no | By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information. |
+
+### `pagerduty_list_teams`
+
+`GET /teams` · reads
+
+Lists teams; query matches names.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `query` | query | no | Filters the result, showing only the records whose name matches the query. |
+| `limit` | query | no | The number of results per page. |
+| `offset` | query | no | Offset to start pagination search results. |
+| `total` | query | no | By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information. |
+
 ## How does the server sign in?
 
 One fixed header on every call: `Authorization: Token token=<key>`.
 
 What to have ready: A read-only general access REST API key, made by an account admin under Integrations > Developer Tools > API Access Keys with Read-only API Key ticked.
+
+What the form asks for once the tile is picked:
+
+- **Upstream Auth Header**, filled with `Authorization: Token token=`: add the key after it. On save the key goes to the platform's env file on the server (mode 0600) as `PAGERDUTY_API_KEY`; the stored definition keeps only `Authorization: Token token=${PAGERDUTY_API_KEY}`.
+
+No secret is ever a tool parameter: an agent never sends, sees or receives one.
+
+## Example
+
+An agent calling `pagerduty_list_incidents` sends the server this, with the platform key in the header:
+
+```bash
+curl -sS -X POST https://ontology.school.edu/<platform>/pagerduty/mcp \
+  -H "Authorization: Api-Token $ONTOLOGY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"pagerduty_list_incidents","arguments":{}}}'
+```
+
+The server makes `GET /incidents` on PagerDuty with its own credentials and answers:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "<PagerDuty's JSON answer, as text>"
+      }
+    ]
+  }
+}
+```
+
+The text is PagerDuty's own answer, its fields as the vendor documents them (see the sources at the end); this page names none it has not seen. A value in angle brackets is one you supply.
+
+An answer other than 2xx from the vendor comes back as an error in place of the result.
 
 ## What the customer provides
 
@@ -73,6 +329,191 @@ It then shows under **Systems** beside every other system. More in [seeding syst
 ## Connect an agent on os.ibl.ai
 
 Open the deployed server in the console and press **Attach** under **Connect**, pick the agent and the toolsets it may use, then ask the agent a question only this system can answer. The call shows under the server's **Activity** tab. Steps, and the same from the agent's own settings: [connecting agents](../guides/connect-agents.md).
+
+![A deployed server's page, the demo's `institution` server: its endpoint, its tool count and the Connect tab's snippets](screenshots/_deployed-server.png)
+
+![A tool run in the demo server's Playground, with the same sign-in a client would use](screenshots/_playground.png)
+
+## Connect it to Claude, ChatGPT, Gemini and other clients
+
+Once PagerDuty's tools are in a deployed server (here named `pagerduty`), any MCP client that can send a header reaches it the way the server's **Connect** tab shows:
+
+- **Endpoint:** `https://<your-ontology-host>/<platform>/pagerduty/mcp`, MCP over streamable HTTP: JSON-RPC in a POST, one message or a batch. A GET answers 405, as the spec allows a server with no stream to offer.
+- **Header:** `Authorization: Api-Token <ibl.ai platform token>`. The gateway also takes `Token <token>`, and `Bearer <token>`, which it tries as a token and then as an API key. A key comes from **Issue Token** on the server (or **API** in the console); a key for someone else should be issued for **Only the ticked toolsets**.
+- **HTTPS or this machine only.** The gateway takes a credential only over HTTPS (behind a proxy, one that sends `X-Forwarded-Proto: https`) or from the machine it runs on. A browser-based client's `Origin` must be on the server's **Allowed Origins**.
+- **No OAuth.** The server signs callers in by that header alone; it offers no OAuth sign-in to MCP clients. A client that can only do OAuth, or only call servers with no sign-in, cannot use it.
+- **What the client sees:** the tools named `pagerduty_list_incidents` and so on, only those in the toolsets the key reaches.
+
+The examples use the host `ontology.school.edu`; put your own host, platform and key in their place. Keep the key in an environment variable where the client allows it.
+
+| Client | Sends the header | Reaches a localhost server | Fits |
+| --- | --- | --- | --- |
+| Claude Code | yes | yes | yes |
+| Claude Desktop, claude.ai (custom connector) | yes, as an API key | no: it connects from Anthropic's cloud | yes, on a public HTTPS address on port 443 |
+| Claude Desktop (local config, through `mcp-remote`) | yes | yes | yes |
+| ChatGPT (developer mode app) | no: OAuth or no sign-in only | no | no |
+| OpenAI Responses API (`mcp` tool) | yes, in `headers` | no: it connects from OpenAI | yes, on a public HTTPS address |
+| Gemini CLI | yes | yes | yes |
+| opencode | yes | yes | yes |
+| Cursor | yes | yes | yes |
+| VS Code (Copilot agent mode) | yes | yes | yes |
+
+### Claude Code
+
+```bash
+claude mcp add --transport http pagerduty https://ontology.school.edu/<platform>/pagerduty/mcp \
+  --header "Authorization: Api-Token $ONTOLOGY_TOKEN" --scope user
+```
+
+`--scope` is `local` by default (this project, private), `project` (a `.mcp.json` shared through git) or `user` (every project). In `.mcp.json` the same server is `"pagerduty": {"type": "http", "url": "https://ontology.school.edu/<platform>/pagerduty/mcp", "headers": {"Authorization": "Api-Token ${ONTOLOGY_TOKEN}"}}` under `mcpServers`. Source: https://code.claude.com/docs/en/mcp
+
+### Claude Desktop and claude.ai (custom connector)
+
+Pro and Max: the connectors page, **+ Add**, **Add custom connector**. Team and Enterprise: **Organization settings > Connectors**, **Add**, **Custom**, **Web** (Owners only). Give the name `PagerDuty` and the URL `https://ontology.school.edu/<platform>/pagerduty/mcp`, choose the **API key** sign-in, and send it as a **Custom header** named `Authorization` with the value `Api-Token <ibl.ai platform token>` (or as `Authorization: Bearer` with the key alone, which the gateway also takes).
+
+Claude makes this connection from Anthropic's cloud, not from your computer, so the server must be reachable from the internet over HTTPS on port 443; a localhost or VPN-only server will not work this way. Source: https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp
+
+For a server only your computer reaches, Claude Desktop runs the `mcp-remote` bridge from `claude_desktop_config.json` instead (the value goes in `env` because some clients do not escape spaces in arguments):
+
+```json
+{
+  "mcpServers": {
+    "pagerduty": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://ontology.school.edu/<platform>/pagerduty/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://github.com/geelen/mcp-remote
+
+### ChatGPT
+
+ChatGPT's developer-mode apps (custom MCP servers) offer OAuth, no authentication, or either; they cannot send this server's `Api-Token` header, so ChatGPT itself cannot connect to it today. Source: https://developers.openai.com/api/docs/guides/developer-mode
+
+With the OpenAI API, the Responses API's `mcp` tool does send a header. OpenAI calls the server from its own side, so it must be on a public HTTPS address:
+
+```json
+{
+  "model": "<model>",
+  "input": "Which tools do you have from PagerDuty?",
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "pagerduty",
+      "server_url": "https://ontology.school.edu/<platform>/pagerduty/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      },
+      "require_approval": "always"
+    }
+  ]
+}
+```
+
+`require_approval` is `always` by default; `never`, or a list of tool names, relaxes it, and `allowed_tools` keeps the model to some tools. Sources: https://developers.openai.com/api/docs/guides/tools-connectors-mcp and https://developers.openai.com/api/reference/resources/responses/methods/create
+
+### Gemini CLI
+
+`~/.gemini/settings.json` (every project) or `.gemini/settings.json` (this project); `httpUrl` is streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "pagerduty": {
+      "httpUrl": "https://ontology.school.edu/<platform>/pagerduty/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://geminicli.com/docs/tools/mcp-server/
+
+### opencode
+
+`opencode.json` in the project, or the global config; current opencode puts servers under `mcp.servers` and needs `oauth: false` for a server signed in by a header, since it tries OAuth on remote servers otherwise:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "pagerduty": {
+        "type": "remote",
+        "url": "https://ontology.school.edu/<platform>/pagerduty/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}"
+        }
+      }
+    }
+  }
+}
+```
+
+Source: https://opencode.ai/docs/mcp-servers/
+
+### Cursor
+
+`~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
+
+```json
+{
+  "mcpServers": {
+    "pagerduty": {
+      "url": "https://ontology.school.edu/<platform>/pagerduty/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${env:ONTOLOGY_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+Source: https://cursor.com/docs/mcp
+
+### VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json` in the workspace, or the `mcp.json` of your user profile; VS Code asks for the key once and keeps it:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "ontology-token",
+      "description": "ibl.ai platform token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "pagerduty": {
+      "type": "http",
+      "url": "https://ontology.school.edu/<platform>/pagerduty/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${input:ontology-token}"
+      }
+    }
+  }
+}
+```
+
+Source: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+
+More, with Codex CLI and your own code: [connecting agents and clients](../guides/connect-agents.md).
+A worked run with a real client, with screenshots: [connecting opencode](../guides/connect-opencode.md).
 
 ## Quirks
 

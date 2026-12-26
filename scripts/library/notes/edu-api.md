@@ -1,5 +1,7 @@
 # 1EdTech Edu-API 1.0
 
+Verified: sources
+
 ## What the customer provides
 
 - **What to ask the student system for:**

@@ -89,6 +89,27 @@ Keep the token out of the file if you can: put it in an environment variable and
 way your Codex version supports (`bearer_token_env_var` on recent releases, which sends
 `Authorization: Bearer`; the gateway accepts it).
 
+## opencode
+
+`opencode.json` takes a `remote` server with the header, the key read from the environment, and a
+permission rule so the server's tools run without a prompt:
+
+```json
+{
+  "permission": { "institution_*": "allow" },
+  "mcp": {
+    "institution": {
+      "type": "remote",
+      "url": "https://ontology.university.edu/acme/institution/mcp",
+      "headers": { "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}" }
+    }
+  }
+}
+```
+
+[connect-opencode.md](connect-opencode.md) is a full walk-through, with five systems checked from
+opencode against the servers' own answers.
+
 ## Cursor, Windsurf, other editors
 
 Same shape as Claude Desktop: a `url` plus an `Authorization` header. Editors that only support

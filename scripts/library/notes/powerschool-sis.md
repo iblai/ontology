@@ -1,5 +1,7 @@
 # PowerSchool SIS
 
+Verified: sources
+
 **No pick file has been written for `powerschool-sis`.** PowerSchool does not publish its SIS REST API reference publicly. It sits on PowerSource, PowerSchool's customer portal (https://support.powerschool.com/developer/ redirects to a sign-in page), and only a district's PowerSchool technical contact can open it. PowerSchool has no public GitHub repositories (https://github.com/PowerSchool lists none) and publishes no OpenAPI document. The pages that turn up in search for `/ws/v1/...` paths and `/oauth/access_token` are third-party reconstructions (apis.io, Jentic, community posts, client libraries). Under this library's rule (only the vendor's own docs, its own GitHub or an official spec), none of them can confirm a path, a parameter or the token request. A pick file built from them would be a guess.
 
 ## What the customer provides

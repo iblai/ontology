@@ -1,5 +1,7 @@
 # Seesaw
 
+Verified: sources
+
 No pick file was written: Seesaw publishes no read API that a customer can issue credentials for.
 
 ## What the customer provides

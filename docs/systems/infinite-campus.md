@@ -4,6 +4,10 @@
 
 ibl.ai/ontology serves Infinite Campus as 15 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Infinite Campus with the credentials you gave the server, which stay on it.
 
+**How it was checked:** Vendor sources only: built from the vendor's own documents; no tool has returned data from a live system yet. Details under [What was verified and how](#what-was-verified-and-how).
+
+![The Infinite Campus tile picked under Systems, beside the HTTP API form it fills: name `infinite-campus`, a base URL of the shape `https://district.infinitecampus.org/campus/api/oneroster/v1p2/district/ims/oneroster`, the sign-in fields, the hint and the first endpoints](screenshots/infinite-campus.png)
+
 The pick file reads Infinite Campus through its **OneRoster 1.2 rostering API (OAuth 2)**. This is the route Infinite Campus documents for third-party systems; it has no other public REST API. The paths and parameters come from the official 1EdTech OneRoster 1.2 rostering OpenAPI document, and Infinite Campus's documentation confirms them (below). The pick file covers rostering only, not gradebook (see Quirks).
 
 ## Which tools does it give an agent?
@@ -28,11 +32,270 @@ The pick file reads Infinite Campus through its **OneRoster 1.2 rostering API (O
 
 In a deployment each tool's name starts with the system's, e.g. `infinite_campus_list_schools`. Leave out any tool the agents should not have when you add the system.
 
+## Tools in detail
+
+### `infinite_campus_list_schools`
+
+`GET /rostering/v1p2/schools` · reads
+
+Lists the district's schools; filter finds one by name, e.g. name~'Plainview'.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `limit` | query | no | To define the download segmentation value i.e. the maximum number of records to be contained in the response. |
+| `offset` | query | no | The number of the first record to be supplied in the segmented response message. |
+| `filter` | query | no | The filtering rules to be applied when identifying the records to be supplied in the response message. The sort order should follow the [UNICODE, 16] standard. |
+| `sort` | query | no | Identifies the sort criteria to be used for the records in the response message. Use with the orderBy parameter. The sort order should follow the [UNICODE, 16] standard. |
+| `orderBy` | query | no | The form of ordering for response to the sorted request i.e. ascending (asc) or descending (desc). The sort order should follow the [UNICODE, 16] standard. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
+### `infinite_campus_get_school`
+
+`GET /rostering/v1p2/schools/{sourcedId}` · reads
+
+Returns one school; its sourcedId is the Campus School GUID.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `sourcedId` | path | yes | The unique identifier, GUID, for this school. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
+### `infinite_campus_list_school_classes`
+
+`GET /rostering/v1p2/schools/{schoolSourcedId}/classes` · reads
+
+Lists a school's classes (Campus sections).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `schoolSourcedId` | path | yes | The unique identifier, GUID, for the specific school. |
+| `limit` | query | no | To define the download segmentation value i.e. the maximum number of records to be contained in the response. |
+| `offset` | query | no | The number of the first record to be supplied in the segmented response message. |
+| `filter` | query | no | The filtering rules to be applied when identifying the records to be supplied in the response message. The sort order should follow the [UNICODE, 16] standard. |
+| `sort` | query | no | Identifies the sort criteria to be used for the records in the response message. Use with the orderBy parameter. The sort order should follow the [UNICODE, 16] standard. |
+| `orderBy` | query | no | The form of ordering for response to the sorted request i.e. ascending (asc) or descending (desc). The sort order should follow the [UNICODE, 16] standard. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
+### `infinite_campus_list_school_students`
+
+`GET /rostering/v1p2/schools/{schoolSourcedId}/students` · reads
+
+Lists a school's students.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `schoolSourcedId` | path | yes | The unique identifier, GUID, for the specific school. |
+| `limit` | query | no | To define the download segmentation value i.e. the maximum number of records to be contained in the response. |
+| `offset` | query | no | The number of the first record to be supplied in the segmented response message. |
+| `filter` | query | no | The filtering rules to be applied when identifying the records to be supplied in the response message. The sort order should follow the [UNICODE, 16] standard. |
+| `sort` | query | no | Identifies the sort criteria to be used for the records in the response message. Use with the orderBy parameter. The sort order should follow the [UNICODE, 16] standard. |
+| `orderBy` | query | no | The form of ordering for response to the sorted request i.e. ascending (asc) or descending (desc). The sort order should follow the [UNICODE, 16] standard. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
+### `infinite_campus_list_students`
+
+`GET /rostering/v1p2/students` · reads
+
+Lists students; filter finds one, e.g. familyName~'Smi' or email='a@school.org'.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `limit` | query | no | To define the download segmentation value i.e. the maximum number of records to be contained in the response. |
+| `offset` | query | no | The number of the first record to be supplied in the segmented response message. |
+| `filter` | query | no | The filtering rules to be applied when identifying the records to be supplied in the response message. The sort order should follow the [UNICODE, 16] standard. |
+| `sort` | query | no | Identifies the sort criteria to be used for the records in the response message. Use with the orderBy parameter. The sort order should follow the [UNICODE, 16] standard. |
+| `orderBy` | query | no | The form of ordering for response to the sorted request i.e. ascending (asc) or descending (desc). The sort order should follow the [UNICODE, 16] standard. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
+### `infinite_campus_get_student`
+
+`GET /rostering/v1p2/students/{sourcedId}` · reads
+
+Returns one student; in 1.2 the sourcedId is the Campus Person GUID.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `sourcedId` | path | yes | The unique identifier, GUID, for this student. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
+### `infinite_campus_list_teachers`
+
+`GET /rostering/v1p2/teachers` · reads
+
+Lists teachers; filter finds one by name, email or username.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `limit` | query | no | To define the download segmentation value i.e. the maximum number of records to be contained in the response. |
+| `offset` | query | no | The number of the first record to be supplied in the segmented response message. |
+| `filter` | query | no | The filtering rules to be applied when identifying the records to be supplied in the response message. The sort order should follow the [UNICODE, 16] standard. |
+| `sort` | query | no | Identifies the sort criteria to be used for the records in the response message. Use with the orderBy parameter. The sort order should follow the [UNICODE, 16] standard. |
+| `orderBy` | query | no | The form of ordering for response to the sorted request i.e. ascending (asc) or descending (desc). The sort order should follow the [UNICODE, 16] standard. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
+### `infinite_campus_get_teacher`
+
+`GET /rostering/v1p2/teachers/{sourcedId}` · reads
+
+Returns one teacher by Person GUID.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `sourcedId` | path | yes | The unique identifier, GUID, for this teacher. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
+### `infinite_campus_list_users`
+
+`GET /rostering/v1p2/users` · reads
+
+Lists users of every role (students, teachers, staff, guardians, relatives); filter narrows them.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `limit` | query | no | To define the download segmentation value i.e. the maximum number of records to be contained in the response. |
+| `offset` | query | no | The number of the first record to be supplied in the segmented response message. |
+| `filter` | query | no | The filtering rules to be applied when identifying the records to be supplied in the response message. The sort order should follow the [UNICODE, 16] standard. |
+| `sort` | query | no | Identifies the sort criteria to be used for the records in the response message. Use with the orderBy parameter. The sort order should follow the [UNICODE, 16] standard. |
+| `orderBy` | query | no | The form of ordering for response to the sorted request i.e. ascending (asc) or descending (desc). The sort order should follow the [UNICODE, 16] standard. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
+### `infinite_campus_list_classes`
+
+`GET /rostering/v1p2/classes` · reads
+
+Lists classes; filter finds one by course and section number, e.g. title~'1001 3a'.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `limit` | query | no | To define the download segmentation value i.e. the maximum number of records to be contained in the response. |
+| `offset` | query | no | The number of the first record to be supplied in the segmented response message. |
+| `filter` | query | no | The filtering rules to be applied when identifying the records to be supplied in the response message. The sort order should follow the [UNICODE, 16] standard. |
+| `sort` | query | no | Identifies the sort criteria to be used for the records in the response message. Use with the orderBy parameter. The sort order should follow the [UNICODE, 16] standard. |
+| `orderBy` | query | no | The form of ordering for response to the sorted request i.e. ascending (asc) or descending (desc). The sort order should follow the [UNICODE, 16] standard. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
+### `infinite_campus_get_class`
+
+`GET /rostering/v1p2/classes/{sourcedId}` · reads
+
+Returns one class; its sourcedId is the Campus Section ID.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `sourcedId` | path | yes | The unique identifier, GUID, for this class. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
+### `infinite_campus_list_class_students`
+
+`GET /rostering/v1p2/classes/{classSourcedId}/students` · reads
+
+Lists the students in a class.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `classSourcedId` | path | yes | The unique identifier, GUID, for the class. |
+| `limit` | query | no | To define the download segmentation value i.e. the maximum number of records to be contained in the response. |
+| `offset` | query | no | The number of the first record to be supplied in the segmented response message. |
+| `filter` | query | no | The filtering rules to be applied when identifying the records to be supplied in the response message. The sort order should follow the [UNICODE, 16] standard. |
+| `sort` | query | no | Identifies the sort criteria to be used for the records in the response message. Use with the orderBy parameter. The sort order should follow the [UNICODE, 16] standard. |
+| `orderBy` | query | no | The form of ordering for response to the sorted request i.e. ascending (asc) or descending (desc). The sort order should follow the [UNICODE, 16] standard. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
+### `infinite_campus_list_class_teachers`
+
+`GET /rostering/v1p2/classes/{classSourcedId}/teachers` · reads
+
+Lists the teachers of a class.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `classSourcedId` | path | yes | The unique identifier, GUID, for the class. |
+| `limit` | query | no | To define the download segmentation value i.e. the maximum number of records to be contained in the response. |
+| `offset` | query | no | The number of the first record to be supplied in the segmented response message. |
+| `filter` | query | no | The filtering rules to be applied when identifying the records to be supplied in the response message. The sort order should follow the [UNICODE, 16] standard. |
+| `sort` | query | no | Identifies the sort criteria to be used for the records in the response message. Use with the orderBy parameter. The sort order should follow the [UNICODE, 16] standard. |
+| `orderBy` | query | no | The form of ordering for response to the sorted request i.e. ascending (asc) or descending (desc). The sort order should follow the [UNICODE, 16] standard. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
+### `infinite_campus_list_enrollments`
+
+`GET /rostering/v1p2/enrollments` · reads
+
+Lists who is in which class and in which role; filter e.g. userSourcedId='<Person GUID>' AND role='student' gives a student's schedule.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `limit` | query | no | To define the download segmentation value i.e. the maximum number of records to be contained in the response. |
+| `offset` | query | no | The number of the first record to be supplied in the segmented response message. |
+| `filter` | query | no | The filtering rules to be applied when identifying the records to be supplied in the response message. The sort order should follow the [UNICODE, 16] standard. |
+| `sort` | query | no | Identifies the sort criteria to be used for the records in the response message. Use with the orderBy parameter. The sort order should follow the [UNICODE, 16] standard. |
+| `orderBy` | query | no | The form of ordering for response to the sorted request i.e. ascending (asc) or descending (desc). The sort order should follow the [UNICODE, 16] standard. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
+### `infinite_campus_list_terms`
+
+`GET /rostering/v1p2/terms` · reads
+
+Lists terms with their dates; filter finds one by name, e.g. title~'Q1'.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `limit` | query | no | To define the download segmentation value i.e. the maximum number of records to be contained in the response. |
+| `offset` | query | no | The number of the first record to be supplied in the segmented response message. |
+| `filter` | query | no | The filtering rules to be applied when identifying the records to be supplied in the response message. The sort order should follow the [UNICODE, 16] standard. |
+| `sort` | query | no | Identifies the sort criteria to be used for the records in the response message. Use with the orderBy parameter. The sort order should follow the [UNICODE, 16] standard. |
+| `orderBy` | query | no | The form of ordering for response to the sorted request i.e. ascending (asc) or descending (desc). The sort order should follow the [UNICODE, 16] standard. |
+| `fields` | query | no | To identify the range of fields that should be supplied in the response message. |
+
 ## How does the server sign in?
 
 OAuth 2.0 client credentials; token address `the customer's own`; client details in the Basic header. The server signs in itself and renews the token; an agent never sees it.
 
 What to have ready: The Client ID, Client Secret, Token URL and Base URL from a OneRoster 1.2 (OAuth 2) connection's Information to Share, in Campus's Digital Learning Applications Configuration tool.
+
+What the form asks for once the tile is picked:
+
+- **Upstream Auth** set to **OAuth**, **Sign-in** set to **Client credentials**.
+- **Token URL**: the customer's own, of the shape `https://district.infinitecampus.org/campus/oauth2/token`.
+- **Client ID**: kept in the definition; it is not a secret.
+- **Client Secret**: it goes to the platform's env file on the server (mode 0600) as `INFINITE_CAMPUS_OAUTH_CLIENT_SECRET`, which only the gateway reads, never the tool runtime.
+- **Scope (optional)**, filled with `https://purl.imsglobal.org/spec/or/v1p2/scope/roster.readonly`.
+- **Refresh Token (optional)**: left empty for this sign-in.
+- **Credentials in the body** unticked: the client ID and secret go in a Basic header.
+- **Second Key Header (optional)**: left empty.
+
+No secret is ever a tool parameter: an agent never sends, sees or receives one.
+
+## Example
+
+An agent calling `infinite_campus_list_schools` sends the server this, with the platform key in the header:
+
+```bash
+curl -sS -X POST https://ontology.school.edu/<platform>/infinite-campus/mcp \
+  -H "Authorization: Api-Token $ONTOLOGY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"infinite_campus_list_schools","arguments":{}}}'
+```
+
+The server makes `GET /rostering/v1p2/schools` on Infinite Campus with its own credentials and answers:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "<Infinite Campus's JSON answer, as text>"
+      }
+    ]
+  }
+}
+```
+
+The text is Infinite Campus's own answer, its fields as the vendor documents them (see the sources at the end); this page names none it has not seen. A value in angle brackets is one you supply.
+
+An answer other than 2xx from the vendor comes back as an error in place of the result.
 
 ## What the customer provides
 
@@ -95,6 +358,191 @@ It then shows under **Systems** beside every other system. More in [seeding syst
 ## Connect an agent on os.ibl.ai
 
 Open the deployed server in the console and press **Attach** under **Connect**, pick the agent and the toolsets it may use, then ask the agent a question only this system can answer. The call shows under the server's **Activity** tab. Steps, and the same from the agent's own settings: [connecting agents](../guides/connect-agents.md).
+
+![A deployed server's page, the demo's `institution` server: its endpoint, its tool count and the Connect tab's snippets](screenshots/_deployed-server.png)
+
+![A tool run in the demo server's Playground, with the same sign-in a client would use](screenshots/_playground.png)
+
+## Connect it to Claude, ChatGPT, Gemini and other clients
+
+Once Infinite Campus's tools are in a deployed server (here named `infinite-campus`), any MCP client that can send a header reaches it the way the server's **Connect** tab shows:
+
+- **Endpoint:** `https://<your-ontology-host>/<platform>/infinite-campus/mcp`, MCP over streamable HTTP: JSON-RPC in a POST, one message or a batch. A GET answers 405, as the spec allows a server with no stream to offer.
+- **Header:** `Authorization: Api-Token <ibl.ai platform token>`. The gateway also takes `Token <token>`, and `Bearer <token>`, which it tries as a token and then as an API key. A key comes from **Issue Token** on the server (or **API** in the console); a key for someone else should be issued for **Only the ticked toolsets**.
+- **HTTPS or this machine only.** The gateway takes a credential only over HTTPS (behind a proxy, one that sends `X-Forwarded-Proto: https`) or from the machine it runs on. A browser-based client's `Origin` must be on the server's **Allowed Origins**.
+- **No OAuth.** The server signs callers in by that header alone; it offers no OAuth sign-in to MCP clients. A client that can only do OAuth, or only call servers with no sign-in, cannot use it.
+- **What the client sees:** the tools named `infinite_campus_list_schools` and so on, only those in the toolsets the key reaches.
+
+The examples use the host `ontology.school.edu`; put your own host, platform and key in their place. Keep the key in an environment variable where the client allows it.
+
+| Client | Sends the header | Reaches a localhost server | Fits |
+| --- | --- | --- | --- |
+| Claude Code | yes | yes | yes |
+| Claude Desktop, claude.ai (custom connector) | yes, as an API key | no: it connects from Anthropic's cloud | yes, on a public HTTPS address on port 443 |
+| Claude Desktop (local config, through `mcp-remote`) | yes | yes | yes |
+| ChatGPT (developer mode app) | no: OAuth or no sign-in only | no | no |
+| OpenAI Responses API (`mcp` tool) | yes, in `headers` | no: it connects from OpenAI | yes, on a public HTTPS address |
+| Gemini CLI | yes | yes | yes |
+| opencode | yes | yes | yes |
+| Cursor | yes | yes | yes |
+| VS Code (Copilot agent mode) | yes | yes | yes |
+
+### Claude Code
+
+```bash
+claude mcp add --transport http infinite-campus https://ontology.school.edu/<platform>/infinite-campus/mcp \
+  --header "Authorization: Api-Token $ONTOLOGY_TOKEN" --scope user
+```
+
+`--scope` is `local` by default (this project, private), `project` (a `.mcp.json` shared through git) or `user` (every project). In `.mcp.json` the same server is `"infinite-campus": {"type": "http", "url": "https://ontology.school.edu/<platform>/infinite-campus/mcp", "headers": {"Authorization": "Api-Token ${ONTOLOGY_TOKEN}"}}` under `mcpServers`. Source: https://code.claude.com/docs/en/mcp
+
+### Claude Desktop and claude.ai (custom connector)
+
+Pro and Max: the connectors page, **+ Add**, **Add custom connector**. Team and Enterprise: **Organization settings > Connectors**, **Add**, **Custom**, **Web** (Owners only). Give the name `Infinite Campus` and the URL `https://ontology.school.edu/<platform>/infinite-campus/mcp`, choose the **API key** sign-in, and send it as a **Custom header** named `Authorization` with the value `Api-Token <ibl.ai platform token>` (or as `Authorization: Bearer` with the key alone, which the gateway also takes).
+
+Claude makes this connection from Anthropic's cloud, not from your computer, so the server must be reachable from the internet over HTTPS on port 443; a localhost or VPN-only server will not work this way. Source: https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp
+
+For a server only your computer reaches, Claude Desktop runs the `mcp-remote` bridge from `claude_desktop_config.json` instead (the value goes in `env` because some clients do not escape spaces in arguments):
+
+```json
+{
+  "mcpServers": {
+    "infinite-campus": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://ontology.school.edu/<platform>/infinite-campus/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://github.com/geelen/mcp-remote
+
+### ChatGPT
+
+ChatGPT's developer-mode apps (custom MCP servers) offer OAuth, no authentication, or either; they cannot send this server's `Api-Token` header, so ChatGPT itself cannot connect to it today. Source: https://developers.openai.com/api/docs/guides/developer-mode
+
+With the OpenAI API, the Responses API's `mcp` tool does send a header. OpenAI calls the server from its own side, so it must be on a public HTTPS address:
+
+```json
+{
+  "model": "<model>",
+  "input": "Which tools do you have from Infinite Campus?",
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "infinite_campus",
+      "server_url": "https://ontology.school.edu/<platform>/infinite-campus/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      },
+      "require_approval": "always"
+    }
+  ]
+}
+```
+
+`require_approval` is `always` by default; `never`, or a list of tool names, relaxes it, and `allowed_tools` keeps the model to some tools. Sources: https://developers.openai.com/api/docs/guides/tools-connectors-mcp and https://developers.openai.com/api/reference/resources/responses/methods/create
+
+### Gemini CLI
+
+`~/.gemini/settings.json` (every project) or `.gemini/settings.json` (this project); `httpUrl` is streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "infinite-campus": {
+      "httpUrl": "https://ontology.school.edu/<platform>/infinite-campus/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://geminicli.com/docs/tools/mcp-server/
+
+### opencode
+
+`opencode.json` in the project, or the global config; current opencode puts servers under `mcp.servers` and needs `oauth: false` for a server signed in by a header, since it tries OAuth on remote servers otherwise:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "infinite-campus": {
+        "type": "remote",
+        "url": "https://ontology.school.edu/<platform>/infinite-campus/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}"
+        }
+      }
+    }
+  }
+}
+```
+
+Source: https://opencode.ai/docs/mcp-servers/
+
+### Cursor
+
+`~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
+
+```json
+{
+  "mcpServers": {
+    "infinite-campus": {
+      "url": "https://ontology.school.edu/<platform>/infinite-campus/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${env:ONTOLOGY_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+Source: https://cursor.com/docs/mcp
+
+### VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json` in the workspace, or the `mcp.json` of your user profile; VS Code asks for the key once and keeps it:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "ontology-token",
+      "description": "ibl.ai platform token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "infinite-campus": {
+      "type": "http",
+      "url": "https://ontology.school.edu/<platform>/infinite-campus/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${input:ontology-token}"
+      }
+    }
+  }
+}
+```
+
+Source: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+
+More, with Codex CLI and your own code: [connecting agents and clients](../guides/connect-agents.md).
+A worked run with a real client, with screenshots: [connecting opencode](../guides/connect-opencode.md).
 
 ## Quirks
 

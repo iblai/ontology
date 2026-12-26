@@ -1,5 +1,7 @@
 # Infinite Campus
 
+Verified: sources
+
 The pick file reads Infinite Campus through its **OneRoster 1.2 rostering API (OAuth 2)**. This is the route Infinite Campus documents for third-party systems; it has no other public REST API. The paths and parameters come from the official 1EdTech OneRoster 1.2 rostering OpenAPI document, and Infinite Campus's documentation confirms them (below). The pick file covers rostering only, not gradebook (see Quirks).
 
 ## What the customer provides

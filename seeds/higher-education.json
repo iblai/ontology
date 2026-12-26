@@ -1,0 +1,80 @@
+{
+  "sector": "higher-education",
+  "name": "Higher education",
+  "summary": "Colleges and universities: the learning management systems, the student information systems, HR and finance, CRM, advancement and the 1EdTech rostering standards.",
+  "systems": [
+    {
+      "system": "canvas",
+      "baseUrl": "${CANVAS_BASE_URL}",
+      "key": "${CANVAS_KEY}"
+    },
+    {
+      "system": "blackboard",
+      "baseUrl": "${BLACKBOARD_BASE_URL}",
+      "clientId": "${BLACKBOARD_CLIENT_ID}",
+      "clientSecret": "${BLACKBOARD_SECRET}"
+    },
+    {
+      "system": "brightspace",
+      "baseUrl": "${BRIGHTSPACE_BASE_URL}",
+      "clientId": "${BRIGHTSPACE_CLIENT_ID}",
+      "clientSecret": "${BRIGHTSPACE_SECRET}",
+      "refreshToken": "${BRIGHTSPACE_REFRESH_TOKEN}"
+    },
+    {
+      "system": "moodle",
+      "baseUrl": "${MOODLE_BASE_URL}",
+      "key": "${MOODLE_KEY}"
+    },
+    {
+      "system": "ellucian-colleague",
+      "clientSecret": "${ELLUCIAN_COLLEAGUE_SECRET}"
+    },
+    {
+      "system": "ellucian-banner",
+      "clientSecret": "${ELLUCIAN_BANNER_SECRET}"
+    },
+    {
+      "system": "workday",
+      "baseUrl": "${WORKDAY_BASE_URL}",
+      "tokenUrl": "${WORKDAY_TOKEN_URL}",
+      "clientId": "${WORKDAY_CLIENT_ID}",
+      "clientSecret": "${WORKDAY_SECRET}",
+      "refreshToken": "${WORKDAY_REFRESH_TOKEN}"
+    },
+    {
+      "system": "salesforce-education",
+      "baseUrl": "${SALESFORCE_EDUCATION_BASE_URL}",
+      "clientId": "${SALESFORCE_EDUCATION_CLIENT_ID}",
+      "clientSecret": "${SALESFORCE_EDUCATION_SECRET}"
+    },
+    {
+      "system": "raisers-edge-nxt",
+      "clientId": "${RAISERS_EDGE_NXT_CLIENT_ID}",
+      "clientSecret": "${RAISERS_EDGE_NXT_SECRET}",
+      "refreshToken": "${RAISERS_EDGE_NXT_REFRESH_TOKEN}",
+      "key": "${RAISERS_EDGE_NXT_KEY}"
+    },
+    {
+      "system": "anthology-reach",
+      "baseUrl": "${ANTHOLOGY_REACH_BASE_URL}",
+      "tokenUrl": "${ANTHOLOGY_REACH_TOKEN_URL}",
+      "clientId": "${ANTHOLOGY_REACH_CLIENT_ID}",
+      "clientSecret": "${ANTHOLOGY_REACH_SECRET}"
+    },
+    {
+      "system": "edu-api",
+      "baseUrl": "${EDU_API_BASE_URL}",
+      "tokenUrl": "${EDU_API_TOKEN_URL}",
+      "clientId": "${EDU_API_CLIENT_ID}",
+      "clientSecret": "${EDU_API_SECRET}"
+    },
+    {
+      "system": "oneroster",
+      "baseUrl": "${ONEROSTER_BASE_URL}",
+      "tokenUrl": "${ONEROSTER_TOKEN_URL}",
+      "clientId": "${ONEROSTER_CLIENT_ID}",
+      "clientSecret": "${ONEROSTER_SECRET}"
+    }
+  ]
+}

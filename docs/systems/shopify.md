@@ -4,6 +4,10 @@
 
 ibl.ai/ontology serves Shopify as 13 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Shopify with the credentials you gave the server, which stay on it.
 
+**How it was checked:** Vendor sources only: built from the vendor's own documents; no tool has returned data from a live system yet. Details under [What was verified and how](#what-was-verified-and-how).
+
+![The Shopify tile picked under Systems, beside the HTTP API form it fills: name `shopify`, a base URL of the shape `https://your-store.myshopify.com/admin/api/2026-10`, the sign-in fields, the hint and the first endpoints](screenshots/shopify.png)
+
 ## Which tools does it give an agent?
 
 | Tool | Request | What it does |
@@ -24,11 +28,224 @@ ibl.ai/ontology serves Shopify as 13 MCP tools from a server you run. An agent o
 
 In a deployment each tool's name starts with the system's, e.g. `shopify_get_shop`. Leave out any tool the agents should not have when you add the system.
 
+## Tools in detail
+
+### `shopify_get_shop`
+
+`GET /shop.json` · reads
+
+Returns the store’s configuration: name, domain, currency, time zone, plan and address.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `fields` | query | no | The fields to return, comma-separated. |
+
+### `shopify_list_orders`
+
+`GET /orders.json` · reads
+
+Lists orders, 50 to a page or up to 250 by limit; status defaults to open, so pass any for every order; only the last 60 days unless the app has read_all_orders. Page with since_id set to the last order’s id.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `status` | query | no | open (the default), closed, cancelled or any. |
+| `financial_status` | query | no | — |
+| `fulfillment_status` | query | no | — |
+| `created_at_min` | query | no | ISO 8601, e.g. 2026-01-01T00:00:00-05:00. |
+| `created_at_max` | query | no | — |
+| `updated_at_min` | query | no | — |
+| `updated_at_max` | query | no | — |
+| `processed_at_min` | query | no | — |
+| `processed_at_max` | query | no | — |
+| `name` | query | no | — |
+| `ids` | query | no | — |
+| `since_id` | query | no | Only orders after this ID; set to the last id of the page before. |
+| `limit` | query | no | — |
+| `fields` | query | no | — |
+
+### `shopify_get_order`
+
+`GET /orders/{order_id}.json` · reads
+
+Returns one order with its line items, customer, addresses, discounts, taxes, shipping lines and fulfillments.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `order_id` | path | yes | — |
+| `fields` | query | no | — |
+
+### `shopify_count_orders`
+
+`GET /orders/count.json` · reads
+
+Counts the orders that match; status defaults to open, so pass any to count every order.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `status` | query | no | — |
+| `financial_status` | query | no | — |
+| `fulfillment_status` | query | no | — |
+| `created_at_min` | query | no | — |
+| `created_at_max` | query | no | — |
+| `updated_at_min` | query | no | — |
+| `updated_at_max` | query | no | — |
+
+### `shopify_list_order_transactions`
+
+`GET /orders/{order_id}/transactions.json` · reads
+
+Lists the payment transactions on one order: authorizations, captures, sales, voids and refunds, with gateway and amounts.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `order_id` | path | yes | — |
+| `fields` | query | no | — |
+| `in_shop_currency` | query | no | — |
+| `since_id` | query | no | — |
+
+### `shopify_list_order_refunds`
+
+`GET /orders/{order_id}/refunds.json` · reads
+
+Lists the refunds on one order, with the line items and amounts refunded.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `order_id` | path | yes | — |
+| `fields` | query | no | — |
+| `in_shop_currency` | query | no | — |
+| `limit` | query | no | — |
+
+### `shopify_list_customers`
+
+`GET /customers.json` · reads
+
+Lists customers, 50 to a page or up to 250 by limit; page with since_id set to the last customer’s id.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `ids` | query | no | — |
+| `created_at_min` | query | no | — |
+| `created_at_max` | query | no | — |
+| `updated_at_min` | query | no | — |
+| `updated_at_max` | query | no | — |
+| `since_id` | query | no | — |
+| `limit` | query | no | — |
+| `fields` | query | no | — |
+
+### `shopify_search_customers`
+
+`GET /customers/search.json` · reads
+
+Searches customers by field:value, e.g. email:ana@example.com, last_name:Rivera or tag:wholesale; a field Shopify does not support returns every customer.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `query` | query | no | — |
+| `order` | query | no | The field and direction to sort by; last_order_date DESC if left out. |
+| `limit` | query | no | — |
+| `fields` | query | no | — |
+
+### `shopify_get_customer`
+
+`GET /customers/{customer_id}.json` · reads
+
+Returns one customer: names, email, phone, addresses, order count, amount spent and tags.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `customer_id` | path | yes | — |
+| `fields` | query | no | — |
+
+### `shopify_list_customer_orders`
+
+`GET /customers/{customer_id}/orders.json` · reads
+
+Lists one customer’s orders; status defaults to open, so pass any for every order.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `customer_id` | path | yes | — |
+| `status` | query | no | — |
+
+### `shopify_count_customers`
+
+`GET /customers/count.json` · reads
+
+Counts customers, optionally created or updated within a range.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `created_at_min` | query | no | — |
+| `created_at_max` | query | no | — |
+| `updated_at_min` | query | no | — |
+| `updated_at_max` | query | no | — |
+
+### `shopify_list_locations`
+
+`GET /locations.json` · reads
+
+Lists the store’s locations: shops, warehouses and pop-ups, with their IDs and addresses.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `limit` | query | no | — |
+
+### `shopify_list_inventory_levels`
+
+`GET /inventory_levels.json` · reads
+
+Lists available stock by inventory item and location; give inventory_item_ids, location_ids or both (up to 50 IDs each, comma-separated).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `inventory_item_ids` | query | no | — |
+| `location_ids` | query | no | — |
+| `updated_at_min` | query | no | — |
+| `limit` | query | no | — |
+
 ## How does the server sign in?
 
 One fixed header on every call: `X-Shopify-Access-Token: <key>`.
 
 What to have ready: An Admin API access token (shpat_…) of a custom app on your store with only read_orders, read_customers, read_locations and read_inventory, and your store’s address with the API version in the base address.
+
+What the form asks for once the tile is picked:
+
+- **Upstream Auth Header**, filled with `X-Shopify-Access-Token: `: add the key after it. On save the key goes to the platform's env file on the server (mode 0600) as `SHOPIFY_API_KEY`; the stored definition keeps only `X-Shopify-Access-Token: ${SHOPIFY_API_KEY}`.
+
+No secret is ever a tool parameter: an agent never sends, sees or receives one.
+
+## Example
+
+An agent calling `shopify_get_shop` sends the server this, with the platform key in the header:
+
+```bash
+curl -sS -X POST https://ontology.school.edu/<platform>/shopify/mcp \
+  -H "Authorization: Api-Token $ONTOLOGY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"shopify_get_shop","arguments":{}}}'
+```
+
+The server makes `GET /shop.json` on Shopify with its own credentials and answers:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "<Shopify's JSON answer, as text>"
+      }
+    ]
+  }
+}
+```
+
+The text is Shopify's own answer, its fields as the vendor documents them (see the sources at the end); this page names none it has not seen. A value in angle brackets is one you supply.
+
+An answer other than 2xx from the vendor comes back as an error in place of the result.
 
 ## What the customer provides
 
@@ -72,6 +289,191 @@ It then shows under **Systems** beside every other system. More in [seeding syst
 ## Connect an agent on os.ibl.ai
 
 Open the deployed server in the console and press **Attach** under **Connect**, pick the agent and the toolsets it may use, then ask the agent a question only this system can answer. The call shows under the server's **Activity** tab. Steps, and the same from the agent's own settings: [connecting agents](../guides/connect-agents.md).
+
+![A deployed server's page, the demo's `institution` server: its endpoint, its tool count and the Connect tab's snippets](screenshots/_deployed-server.png)
+
+![A tool run in the demo server's Playground, with the same sign-in a client would use](screenshots/_playground.png)
+
+## Connect it to Claude, ChatGPT, Gemini and other clients
+
+Once Shopify's tools are in a deployed server (here named `shopify`), any MCP client that can send a header reaches it the way the server's **Connect** tab shows:
+
+- **Endpoint:** `https://<your-ontology-host>/<platform>/shopify/mcp`, MCP over streamable HTTP: JSON-RPC in a POST, one message or a batch. A GET answers 405, as the spec allows a server with no stream to offer.
+- **Header:** `Authorization: Api-Token <ibl.ai platform token>`. The gateway also takes `Token <token>`, and `Bearer <token>`, which it tries as a token and then as an API key. A key comes from **Issue Token** on the server (or **API** in the console); a key for someone else should be issued for **Only the ticked toolsets**.
+- **HTTPS or this machine only.** The gateway takes a credential only over HTTPS (behind a proxy, one that sends `X-Forwarded-Proto: https`) or from the machine it runs on. A browser-based client's `Origin` must be on the server's **Allowed Origins**.
+- **No OAuth.** The server signs callers in by that header alone; it offers no OAuth sign-in to MCP clients. A client that can only do OAuth, or only call servers with no sign-in, cannot use it.
+- **What the client sees:** the tools named `shopify_get_shop` and so on, only those in the toolsets the key reaches.
+
+The examples use the host `ontology.school.edu`; put your own host, platform and key in their place. Keep the key in an environment variable where the client allows it.
+
+| Client | Sends the header | Reaches a localhost server | Fits |
+| --- | --- | --- | --- |
+| Claude Code | yes | yes | yes |
+| Claude Desktop, claude.ai (custom connector) | yes, as an API key | no: it connects from Anthropic's cloud | yes, on a public HTTPS address on port 443 |
+| Claude Desktop (local config, through `mcp-remote`) | yes | yes | yes |
+| ChatGPT (developer mode app) | no: OAuth or no sign-in only | no | no |
+| OpenAI Responses API (`mcp` tool) | yes, in `headers` | no: it connects from OpenAI | yes, on a public HTTPS address |
+| Gemini CLI | yes | yes | yes |
+| opencode | yes | yes | yes |
+| Cursor | yes | yes | yes |
+| VS Code (Copilot agent mode) | yes | yes | yes |
+
+### Claude Code
+
+```bash
+claude mcp add --transport http shopify https://ontology.school.edu/<platform>/shopify/mcp \
+  --header "Authorization: Api-Token $ONTOLOGY_TOKEN" --scope user
+```
+
+`--scope` is `local` by default (this project, private), `project` (a `.mcp.json` shared through git) or `user` (every project). In `.mcp.json` the same server is `"shopify": {"type": "http", "url": "https://ontology.school.edu/<platform>/shopify/mcp", "headers": {"Authorization": "Api-Token ${ONTOLOGY_TOKEN}"}}` under `mcpServers`. Source: https://code.claude.com/docs/en/mcp
+
+### Claude Desktop and claude.ai (custom connector)
+
+Pro and Max: the connectors page, **+ Add**, **Add custom connector**. Team and Enterprise: **Organization settings > Connectors**, **Add**, **Custom**, **Web** (Owners only). Give the name `Shopify` and the URL `https://ontology.school.edu/<platform>/shopify/mcp`, choose the **API key** sign-in, and send it as a **Custom header** named `Authorization` with the value `Api-Token <ibl.ai platform token>` (or as `Authorization: Bearer` with the key alone, which the gateway also takes).
+
+Claude makes this connection from Anthropic's cloud, not from your computer, so the server must be reachable from the internet over HTTPS on port 443; a localhost or VPN-only server will not work this way. Source: https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp
+
+For a server only your computer reaches, Claude Desktop runs the `mcp-remote` bridge from `claude_desktop_config.json` instead (the value goes in `env` because some clients do not escape spaces in arguments):
+
+```json
+{
+  "mcpServers": {
+    "shopify": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://ontology.school.edu/<platform>/shopify/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://github.com/geelen/mcp-remote
+
+### ChatGPT
+
+ChatGPT's developer-mode apps (custom MCP servers) offer OAuth, no authentication, or either; they cannot send this server's `Api-Token` header, so ChatGPT itself cannot connect to it today. Source: https://developers.openai.com/api/docs/guides/developer-mode
+
+With the OpenAI API, the Responses API's `mcp` tool does send a header. OpenAI calls the server from its own side, so it must be on a public HTTPS address:
+
+```json
+{
+  "model": "<model>",
+  "input": "Which tools do you have from Shopify?",
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "shopify",
+      "server_url": "https://ontology.school.edu/<platform>/shopify/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      },
+      "require_approval": "always"
+    }
+  ]
+}
+```
+
+`require_approval` is `always` by default; `never`, or a list of tool names, relaxes it, and `allowed_tools` keeps the model to some tools. Sources: https://developers.openai.com/api/docs/guides/tools-connectors-mcp and https://developers.openai.com/api/reference/resources/responses/methods/create
+
+### Gemini CLI
+
+`~/.gemini/settings.json` (every project) or `.gemini/settings.json` (this project); `httpUrl` is streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "shopify": {
+      "httpUrl": "https://ontology.school.edu/<platform>/shopify/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://geminicli.com/docs/tools/mcp-server/
+
+### opencode
+
+`opencode.json` in the project, or the global config; current opencode puts servers under `mcp.servers` and needs `oauth: false` for a server signed in by a header, since it tries OAuth on remote servers otherwise:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "shopify": {
+        "type": "remote",
+        "url": "https://ontology.school.edu/<platform>/shopify/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}"
+        }
+      }
+    }
+  }
+}
+```
+
+Source: https://opencode.ai/docs/mcp-servers/
+
+### Cursor
+
+`~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
+
+```json
+{
+  "mcpServers": {
+    "shopify": {
+      "url": "https://ontology.school.edu/<platform>/shopify/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${env:ONTOLOGY_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+Source: https://cursor.com/docs/mcp
+
+### VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json` in the workspace, or the `mcp.json` of your user profile; VS Code asks for the key once and keeps it:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "ontology-token",
+      "description": "ibl.ai platform token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "shopify": {
+      "type": "http",
+      "url": "https://ontology.school.edu/<platform>/shopify/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${input:ontology-token}"
+      }
+    }
+  }
+}
+```
+
+Source: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+
+More, with Codex CLI and your own code: [connecting agents and clients](../guides/connect-agents.md).
+A worked run with a real client, with screenshots: [connecting opencode](../guides/connect-opencode.md).
 
 ## Quirks
 

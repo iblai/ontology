@@ -1,5 +1,7 @@
 # Square
 
+Verified: sources
+
 ## What the customer provides
 
 - **A Square access token**, sent as `Authorization: Bearer`. For one seller's own account, the production access token of an application in the Developer Console (https://developer.squareup.com/apps) works; it carries the full permissions of that account. Square's OAuth flow issues tokens limited to chosen permissions, and the read-only set this definition needs is `MERCHANT_PROFILE_READ`, `PAYMENTS_READ`, `ORDERS_READ`, `CUSTOMERS_READ`, `ITEMS_READ`, `INVENTORY_READ`, and `INVOICES_READ`, the permissions the spec names on these operations; the spec names none on the two payout operations, and Square's payouts guide was not opened to confirm `PAYOUTS_READ`. Recommend a token limited to those where the seller can get one.

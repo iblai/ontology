@@ -1,5 +1,7 @@
 # PagerDuty
 
+Verified: sources
+
 ## What the customer provides
 
 A **read-only general access REST API key**. An account admin or the account owner goes to **Integrations > Developer Tools > API Access Keys**, clicks **Create New API Key**, enters a description, ticks **Read-only API Key** (which limits the key to GET calls), clicks **Create Key** and copies it at once: it is shown in full only once. Source: https://docs.pagerduty.com/account-admin/api-access-keys

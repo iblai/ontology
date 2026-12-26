@@ -1,5 +1,7 @@
 # Snowflake
 
+Verified: sources
+
 ## What the customer provides
 
 - **A service user with a read-only role.** An administrator creates a role that has `USAGE` on one warehouse and on the databases and schemas the agent may see, and `SELECT` on their tables and views, and nothing else; then a user of `TYPE = SERVICE` granted that role as its default.

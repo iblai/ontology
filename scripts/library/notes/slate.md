@@ -1,5 +1,7 @@
 # Technolutions Slate
 
+Verified: sources
+
 Slate has no tile because it has no fixed endpoints to put on one: each school builds its own from queries. Add it from **Systems**, **HTTP API** by hand, with one tool per endpoint the school built: `GET /manage/service/api/{api_key}/{endpoint_key}` on the school's Slate address, signed with the header `Authorization: Bearer <grantee token>`.
 
 ## What the customer provides

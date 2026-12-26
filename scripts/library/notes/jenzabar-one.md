@@ -1,5 +1,7 @@
 # Jenzabar One
 
+Verified: sources
+
 **No pick file was written for this system.** Jenzabar publishes no public reference for the Jenzabar One (J1) Web API: no endpoint list, no OpenAPI document, no developer portal. Writing paths would mean guessing them.
 
 ## What the customer provides

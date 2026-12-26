@@ -1,5 +1,7 @@
 # Clever (API v3.0)
 
+Verified: live-all
+
 ## What the customer provides
 
 - **A district-app token,** created when a district authorizes the app. Two ways to get it:

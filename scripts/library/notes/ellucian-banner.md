@@ -1,5 +1,7 @@
 # Ellucian Banner (through Ethos Integration)
 
+Verified: sources
+
 Banner reaches these tools through the same Ethos Integration gateway as Colleague, with the same sign-in and the same resource names. Only the system of record behind Ethos differs.
 
 ## What the customer provides

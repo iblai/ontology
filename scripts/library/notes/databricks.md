@@ -1,5 +1,7 @@
 # Databricks
 
+Verified: sources
+
 ## What the customer provides
 
 - **A service principal with an OAuth secret** (OAuth machine-to-machine), which Databricks recommends over personal access tokens for unattended use:

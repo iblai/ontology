@@ -4,6 +4,10 @@
 
 ibl.ai/ontology serves Oracle NetSuite as 15 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Oracle NetSuite with the credentials you gave the server, which stay on it.
 
+**How it was checked:** Vendor sources only: built from the vendor's own documents; no tool has returned data from a live system yet. Details under [What was verified and how](#what-was-verified-and-how).
+
+![The Oracle NetSuite tile picked under Systems, beside the HTTP API form it fills: name `oracle-netsuite`, a base URL of the shape `https://1234567.suitetalk.api.netsuite.com/services/rest`, the sign-in fields, the hint and the first endpoints](screenshots/oracle-netsuite.png)
+
 ## Which tools does it give an agent?
 
 | Tool | Request | What it does |
@@ -26,11 +30,237 @@ ibl.ai/ontology serves Oracle NetSuite as 15 MCP tools from a server you run. An
 
 In a deployment each tool's name starts with the system's, e.g. `oracle_netsuite_list_customers`. Leave out any tool the agents should not have when you add the system.
 
+## Tools in detail
+
+### `oracle_netsuite_list_customers`
+
+`GET /record/v1/customer` · reads
+
+Lists customers: each item is only an id and a link, so read one with its get tool; q filters.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `q` | query | no | A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER "1/1/2026" or email START_WITH ana; only filterable body fields. |
+| `limit` | query | no | Results per page, at most 1000; 1000 if left out. |
+| `offset` | query | no | The first result’s index; a multiple of limit. |
+
+### `oracle_netsuite_get_customer`
+
+`GET /record/v1/customer/{id}` · reads
+
+Returns one customer: name, contact details, terms, balance and credit limit.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The record’s internal ID. |
+| `expandSubResources` | query | no | true to include sublists, such as an invoice’s lines, in full. |
+| `fields` | query | no | The fields and sublists to return, comma-separated. |
+
+### `oracle_netsuite_list_vendors`
+
+`GET /record/v1/vendor` · reads
+
+Lists vendors: each item is only an id and a link, so read one with its get tool; q filters.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `q` | query | no | A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER "1/1/2026" or email START_WITH ana; only filterable body fields. |
+| `limit` | query | no | Results per page, at most 1000; 1000 if left out. |
+| `offset` | query | no | The first result’s index; a multiple of limit. |
+
+### `oracle_netsuite_get_vendor`
+
+`GET /record/v1/vendor/{id}` · reads
+
+Returns one vendor: name, contact details, terms and balance.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The record’s internal ID. |
+| `expandSubResources` | query | no | true to include sublists, such as an invoice’s lines, in full. |
+| `fields` | query | no | The fields and sublists to return, comma-separated. |
+
+### `oracle_netsuite_list_invoices`
+
+`GET /record/v1/invoice` · reads
+
+Lists customer invoices: each item is only an id and a link, so read one with its get tool; q filters.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `q` | query | no | A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER "1/1/2026" or email START_WITH ana; only filterable body fields. |
+| `limit` | query | no | Results per page, at most 1000; 1000 if left out. |
+| `offset` | query | no | The first result’s index; a multiple of limit. |
+
+### `oracle_netsuite_get_invoice`
+
+`GET /record/v1/invoice/{id}` · reads
+
+Returns one customer invoice: customer, dates, status, totals and, with expandSubResources, its lines.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The record’s internal ID. |
+| `expandSubResources` | query | no | true to include sublists, such as an invoice’s lines, in full. |
+| `fields` | query | no | The fields and sublists to return, comma-separated. |
+
+### `oracle_netsuite_list_vendor_bills`
+
+`GET /record/v1/vendorBill` · reads
+
+Lists vendor bills: each item is only an id and a link, so read one with its get tool; q filters.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `q` | query | no | A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER "1/1/2026" or email START_WITH ana; only filterable body fields. |
+| `limit` | query | no | Results per page, at most 1000; 1000 if left out. |
+| `offset` | query | no | The first result’s index; a multiple of limit. |
+
+### `oracle_netsuite_get_vendor_bill`
+
+`GET /record/v1/vendorBill/{id}` · reads
+
+Returns one vendor bill: vendor, dates, status, totals and, with expandSubResources, its lines.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The record’s internal ID. |
+| `expandSubResources` | query | no | true to include sublists, such as an invoice’s lines, in full. |
+| `fields` | query | no | The fields and sublists to return, comma-separated. |
+
+### `oracle_netsuite_list_sales_orders`
+
+`GET /record/v1/salesOrder` · reads
+
+Lists sales orders: each item is only an id and a link, so read one with its get tool; q filters.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `q` | query | no | A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER "1/1/2026" or email START_WITH ana; only filterable body fields. |
+| `limit` | query | no | Results per page, at most 1000; 1000 if left out. |
+| `offset` | query | no | The first result’s index; a multiple of limit. |
+
+### `oracle_netsuite_list_purchase_orders`
+
+`GET /record/v1/purchaseOrder` · reads
+
+Lists purchase orders: each item is only an id and a link, so read one with its get tool; q filters.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `q` | query | no | A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER "1/1/2026" or email START_WITH ana; only filterable body fields. |
+| `limit` | query | no | Results per page, at most 1000; 1000 if left out. |
+| `offset` | query | no | The first result’s index; a multiple of limit. |
+
+### `oracle_netsuite_list_accounts`
+
+`GET /record/v1/account` · reads
+
+Lists the chart of accounts: each item is only an id and a link, so read one with its get tool; q filters.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `q` | query | no | A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER "1/1/2026" or email START_WITH ana; only filterable body fields. |
+| `limit` | query | no | Results per page, at most 1000; 1000 if left out. |
+| `offset` | query | no | The first result’s index; a multiple of limit. |
+
+### `oracle_netsuite_list_journal_entries`
+
+`GET /record/v1/journalEntry` · reads
+
+Lists journal entries: each item is only an id and a link, so read one with its get tool; q filters.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `q` | query | no | A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER "1/1/2026" or email START_WITH ana; only filterable body fields. |
+| `limit` | query | no | Results per page, at most 1000; 1000 if left out. |
+| `offset` | query | no | The first result’s index; a multiple of limit. |
+
+### `oracle_netsuite_list_records`
+
+`GET /record/v1/{recordType}` · reads
+
+Lists the records of any type, e.g. customerPayment, vendorPayment, creditMemo, employee or item: each item is only an id and a link; q filters.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `recordType` | path | yes | The record type’s REST name, as list_record_types gives it, e.g. creditMemo. |
+| `q` | query | no | A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER "1/1/2026" or email START_WITH ana; only filterable body fields. |
+| `limit` | query | no | Results per page, at most 1000; 1000 if left out. |
+| `offset` | query | no | The first result’s index; a multiple of limit. |
+
+### `oracle_netsuite_get_record`
+
+`GET /record/v1/{recordType}/{id}` · reads
+
+Returns one record of any type, e.g. a sales order, purchase order, journal entry or account.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `recordType` | path | yes | The record type’s REST name, e.g. salesOrder or journalEntry. |
+| `id` | path | yes | The record’s internal ID. |
+| `expandSubResources` | query | no | true to include sublists, such as an invoice’s lines, in full. |
+| `fields` | query | no | The fields and sublists to return, comma-separated. |
+
+### `oracle_netsuite_list_record_types`
+
+`GET /record/v1/metadata-catalog` · reads
+
+Lists the record types REST web services exposes in this account, custom records included.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `select` | query | no | Record types to list, comma-separated, e.g. customer,journalEntry. |
+
 ## How does the server sign in?
 
 OAuth 2.0 with a refresh token the server keeps and renews; token address `/services/rest/auth/oauth2/v1/token`; client details in the Basic header. The server signs in itself and renews the token; an agent never sees it.
 
 What to have ready: An OAuth 2.0 integration record’s client ID and secret, a refresh token from its authorization code grant issued to a read-only role, and your account ID in the base address.
+
+What the form asks for once the tile is picked:
+
+- **Upstream Auth** set to **OAuth**, **Sign-in** set to **Refresh token**.
+- **Token URL**, filled with `/services/rest/auth/oauth2/v1/token`.
+- **Client ID**: kept in the definition; it is not a secret.
+- **Client Secret**: it goes to the platform's env file on the server (mode 0600) as `ORACLE_NETSUITE_OAUTH_CLIENT_SECRET`, which only the gateway reads, never the tool runtime.
+- **Scope (optional)**.
+- **Refresh Token**: required; it goes to the platform's env file on the server (mode 0600) as `ORACLE_NETSUITE_OAUTH_REFRESH_TOKEN`, read by the gateway alone, which renews it.
+- **Credentials in the body** unticked: the client ID and secret go in a Basic header.
+- **Second Key Header (optional)**: left empty.
+
+No secret is ever a tool parameter: an agent never sends, sees or receives one.
+
+## Example
+
+An agent calling `oracle_netsuite_list_customers` sends the server this, with the platform key in the header:
+
+```bash
+curl -sS -X POST https://ontology.school.edu/<platform>/oracle-netsuite/mcp \
+  -H "Authorization: Api-Token $ONTOLOGY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"oracle_netsuite_list_customers","arguments":{}}}'
+```
+
+The server makes `GET /record/v1/customer` on Oracle NetSuite with its own credentials and answers:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "<Oracle NetSuite's JSON answer, as text>"
+      }
+    ]
+  }
+}
+```
+
+The text is Oracle NetSuite's own answer, its fields as the vendor documents them (see the sources at the end); this page names none it has not seen. A value in angle brackets is one you supply.
+
+An answer other than 2xx from the vendor comes back as an error in place of the result.
 
 ## What the customer provides
 
@@ -89,6 +319,191 @@ It then shows under **Systems** beside every other system. More in [seeding syst
 ## Connect an agent on os.ibl.ai
 
 Open the deployed server in the console and press **Attach** under **Connect**, pick the agent and the toolsets it may use, then ask the agent a question only this system can answer. The call shows under the server's **Activity** tab. Steps, and the same from the agent's own settings: [connecting agents](../guides/connect-agents.md).
+
+![A deployed server's page, the demo's `institution` server: its endpoint, its tool count and the Connect tab's snippets](screenshots/_deployed-server.png)
+
+![A tool run in the demo server's Playground, with the same sign-in a client would use](screenshots/_playground.png)
+
+## Connect it to Claude, ChatGPT, Gemini and other clients
+
+Once Oracle NetSuite's tools are in a deployed server (here named `oracle-netsuite`), any MCP client that can send a header reaches it the way the server's **Connect** tab shows:
+
+- **Endpoint:** `https://<your-ontology-host>/<platform>/oracle-netsuite/mcp`, MCP over streamable HTTP: JSON-RPC in a POST, one message or a batch. A GET answers 405, as the spec allows a server with no stream to offer.
+- **Header:** `Authorization: Api-Token <ibl.ai platform token>`. The gateway also takes `Token <token>`, and `Bearer <token>`, which it tries as a token and then as an API key. A key comes from **Issue Token** on the server (or **API** in the console); a key for someone else should be issued for **Only the ticked toolsets**.
+- **HTTPS or this machine only.** The gateway takes a credential only over HTTPS (behind a proxy, one that sends `X-Forwarded-Proto: https`) or from the machine it runs on. A browser-based client's `Origin` must be on the server's **Allowed Origins**.
+- **No OAuth.** The server signs callers in by that header alone; it offers no OAuth sign-in to MCP clients. A client that can only do OAuth, or only call servers with no sign-in, cannot use it.
+- **What the client sees:** the tools named `oracle_netsuite_list_customers` and so on, only those in the toolsets the key reaches.
+
+The examples use the host `ontology.school.edu`; put your own host, platform and key in their place. Keep the key in an environment variable where the client allows it.
+
+| Client | Sends the header | Reaches a localhost server | Fits |
+| --- | --- | --- | --- |
+| Claude Code | yes | yes | yes |
+| Claude Desktop, claude.ai (custom connector) | yes, as an API key | no: it connects from Anthropic's cloud | yes, on a public HTTPS address on port 443 |
+| Claude Desktop (local config, through `mcp-remote`) | yes | yes | yes |
+| ChatGPT (developer mode app) | no: OAuth or no sign-in only | no | no |
+| OpenAI Responses API (`mcp` tool) | yes, in `headers` | no: it connects from OpenAI | yes, on a public HTTPS address |
+| Gemini CLI | yes | yes | yes |
+| opencode | yes | yes | yes |
+| Cursor | yes | yes | yes |
+| VS Code (Copilot agent mode) | yes | yes | yes |
+
+### Claude Code
+
+```bash
+claude mcp add --transport http oracle-netsuite https://ontology.school.edu/<platform>/oracle-netsuite/mcp \
+  --header "Authorization: Api-Token $ONTOLOGY_TOKEN" --scope user
+```
+
+`--scope` is `local` by default (this project, private), `project` (a `.mcp.json` shared through git) or `user` (every project). In `.mcp.json` the same server is `"oracle-netsuite": {"type": "http", "url": "https://ontology.school.edu/<platform>/oracle-netsuite/mcp", "headers": {"Authorization": "Api-Token ${ONTOLOGY_TOKEN}"}}` under `mcpServers`. Source: https://code.claude.com/docs/en/mcp
+
+### Claude Desktop and claude.ai (custom connector)
+
+Pro and Max: the connectors page, **+ Add**, **Add custom connector**. Team and Enterprise: **Organization settings > Connectors**, **Add**, **Custom**, **Web** (Owners only). Give the name `Oracle NetSuite` and the URL `https://ontology.school.edu/<platform>/oracle-netsuite/mcp`, choose the **API key** sign-in, and send it as a **Custom header** named `Authorization` with the value `Api-Token <ibl.ai platform token>` (or as `Authorization: Bearer` with the key alone, which the gateway also takes).
+
+Claude makes this connection from Anthropic's cloud, not from your computer, so the server must be reachable from the internet over HTTPS on port 443; a localhost or VPN-only server will not work this way. Source: https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp
+
+For a server only your computer reaches, Claude Desktop runs the `mcp-remote` bridge from `claude_desktop_config.json` instead (the value goes in `env` because some clients do not escape spaces in arguments):
+
+```json
+{
+  "mcpServers": {
+    "oracle-netsuite": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://ontology.school.edu/<platform>/oracle-netsuite/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://github.com/geelen/mcp-remote
+
+### ChatGPT
+
+ChatGPT's developer-mode apps (custom MCP servers) offer OAuth, no authentication, or either; they cannot send this server's `Api-Token` header, so ChatGPT itself cannot connect to it today. Source: https://developers.openai.com/api/docs/guides/developer-mode
+
+With the OpenAI API, the Responses API's `mcp` tool does send a header. OpenAI calls the server from its own side, so it must be on a public HTTPS address:
+
+```json
+{
+  "model": "<model>",
+  "input": "Which tools do you have from Oracle NetSuite?",
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "oracle_netsuite",
+      "server_url": "https://ontology.school.edu/<platform>/oracle-netsuite/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      },
+      "require_approval": "always"
+    }
+  ]
+}
+```
+
+`require_approval` is `always` by default; `never`, or a list of tool names, relaxes it, and `allowed_tools` keeps the model to some tools. Sources: https://developers.openai.com/api/docs/guides/tools-connectors-mcp and https://developers.openai.com/api/reference/resources/responses/methods/create
+
+### Gemini CLI
+
+`~/.gemini/settings.json` (every project) or `.gemini/settings.json` (this project); `httpUrl` is streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "oracle-netsuite": {
+      "httpUrl": "https://ontology.school.edu/<platform>/oracle-netsuite/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://geminicli.com/docs/tools/mcp-server/
+
+### opencode
+
+`opencode.json` in the project, or the global config; current opencode puts servers under `mcp.servers` and needs `oauth: false` for a server signed in by a header, since it tries OAuth on remote servers otherwise:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "oracle-netsuite": {
+        "type": "remote",
+        "url": "https://ontology.school.edu/<platform>/oracle-netsuite/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}"
+        }
+      }
+    }
+  }
+}
+```
+
+Source: https://opencode.ai/docs/mcp-servers/
+
+### Cursor
+
+`~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
+
+```json
+{
+  "mcpServers": {
+    "oracle-netsuite": {
+      "url": "https://ontology.school.edu/<platform>/oracle-netsuite/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${env:ONTOLOGY_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+Source: https://cursor.com/docs/mcp
+
+### VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json` in the workspace, or the `mcp.json` of your user profile; VS Code asks for the key once and keeps it:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "ontology-token",
+      "description": "ibl.ai platform token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "oracle-netsuite": {
+      "type": "http",
+      "url": "https://ontology.school.edu/<platform>/oracle-netsuite/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${input:ontology-token}"
+      }
+    }
+  }
+}
+```
+
+Source: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+
+More, with Codex CLI and your own code: [connecting agents and clients](../guides/connect-agents.md).
+A worked run with a real client, with screenshots: [connecting opencode](../guides/connect-opencode.md).
 
 ## Quirks
 

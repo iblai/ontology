@@ -1,5 +1,7 @@
 # Ellucian Colleague (through Ethos Integration)
 
+Verified: sources
+
 ## What the customer provides
 
 - **An API key** from an Ethos Integration application. That application must be allowed to read these resources from Colleague:

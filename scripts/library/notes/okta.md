@@ -1,5 +1,7 @@
 # Okta
 
+Verified: sources
+
 ## What the customer provides
 
 - **The Okta org address**, e.g. `https://acme.okta.com` (or a custom domain on the Okta org).

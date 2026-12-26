@@ -1,5 +1,7 @@
 # Esri ArcGIS
 
+Verified: live-partly
+
 ## What the customer provides
 
 - **The services address.** The tools call the ArcGIS REST services directory, so the base URL is the part before `/rest/services`:
@@ -54,3 +56,9 @@
 - **ArcGIS Location Platform** offers a free account with a monthly free tier, including hosted feature layers and API key credentials: https://location.arcgis.com/sign-up/
 - **ArcGIS Online** has a 21-day free trial: https://www.esri.com/en-us/arcgis/products/arcgis-online/trial
 - Many public layers need no account at all, as the live reads above show. The sign-up pages' current terms were not checked.
+
+## Example call
+
+- Tool: `query_layer`
+- Arguments: `{"serviceName": "2020_Census_State_Apportionment", "layerId": "0", "where": "1=1", "returnCountOnly": "true"}`
+- Answered: `{"count": 52, …}` from Esri's public sample organization, in the live read of 2026-12-26 recorded below.

@@ -1,5 +1,7 @@
 # Google Classroom
 
+Verified: sources
+
 ## What the customer provides
 
 - **A Google Cloud project** with the Google Classroom API enabled, and an OAuth client of type "Web application".

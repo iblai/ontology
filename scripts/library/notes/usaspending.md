@@ -1,5 +1,7 @@
 # USAspending.gov
 
+Verified: live-all
+
 ## What the customer provides
 
 Nothing. The USAspending.gov API is public, takes no key and no account. The base URL is fixed: `https://api.usaspending.gov`. Reference: https://api.usaspending.gov/docs/endpoints

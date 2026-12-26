@@ -1,5 +1,7 @@
 # CrowdStrike Falcon
 
+Verified: sources
+
 ## What the customer provides
 
 - **The API address of the customer's Falcon cloud**: `https://api.crowdstrike.com` (US-1), `https://api.us-2.crowdstrike.com`, `https://api.us-3.crowdstrike.com`, `https://api.eu-1.crowdstrike.com` or `https://api.laggar.gcw.crowdstrike.com` (US-GOV-1). Source: CrowdStrike's FalconPy SDK, https://github.com/CrowdStrike/falconpy/blob/main/src/falconpy/_enum/_base_url.py

@@ -1,5 +1,7 @@
 # Splunk
 
+Verified: sources
+
 ## What the customer provides
 
 - **The management address**, port 8089: `https://splunk.example.com:8089` for Splunk Enterprise; on Splunk Cloud Platform `https://<stack>.splunkcloud.com:8089`, which answers only once REST API access has been enabled for the calling IP addresses (a Splunk Cloud administrative step; its exact current procedure was not read).

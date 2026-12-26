@@ -46,3 +46,6 @@ next-env.d.ts
 
 # what docs/dev_local.md makes: secrets, settings, NVIDIA's source
 /.dev/
+
+# Credentials for sectors seeded at start (docs/sectors); never committed.
+deploy/seed/

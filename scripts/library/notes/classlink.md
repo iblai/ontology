@@ -1,5 +1,7 @@
 # ClassLink Roster Server
 
+Verified: sources
+
 ## What the customer provides
 
 The definition reads a district's OneRoster 1.1 data through the ClassLink OneRoster proxy, which takes a plain bearer token. Two things are needed, both from the ClassLink Developer Console:

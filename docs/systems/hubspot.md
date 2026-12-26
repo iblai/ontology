@@ -4,6 +4,10 @@
 
 ibl.ai/ontology serves HubSpot CRM as 14 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read HubSpot CRM with the credentials you gave the server, which stay on it.
 
+**How it was checked:** Vendor sources only: built from the vendor's own documents; no tool has returned data from a live system yet. Details under [What was verified and how](#what-was-verified-and-how).
+
+![The HubSpot CRM tile picked under Systems, beside the HTTP API form it fills: name `hubspot`, base URL `https://api.hubapi.com`, the sign-in fields, the hint and the first endpoints](screenshots/hubspot.png)
+
 ## Which tools does it give an agent?
 
 | Tool | Request | What it does |
@@ -25,11 +29,214 @@ ibl.ai/ontology serves HubSpot CRM as 14 MCP tools from a server you run. An age
 
 In a deployment each tool's name starts with the system's, e.g. `hubspot_search_records`. Leave out any tool the agents should not have when you add the system.
 
+## Tools in detail
+
+### `hubspot_search_records`
+
+`POST /crm/objects/2026-09/{objectType}/search` · reads (a question sent as a POST, ticked as a read)
+
+Searches CRM records of one type (contacts, companies, deals, tickets, notes) by text or filters. Body: {"query": "acme", "filterGroups": [{"filters": [{"propertyName": "dealstage", "operator": "EQ", "value"}]}], "properties": ["dealname", "amount"], "sorts": [{"propertyName": "hs_lastmodifieddate", "direction": "DESCENDING"}], "limit": 100, "after"}.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `objectType` | path | yes | The type of CRM object to search, such as contacts, companies, or deals. |
+| `body` | body | yes | The JSON body to send, as one object. |
+
+### `hubspot_get_contact`
+
+`GET /crm/objects/2026-09/contacts/{contactId}` · reads
+
+Returns one contact; only a few default properties come back unless properties names more, e.g. firstname,lastname,email,phone,jobtitle,hubspot_owner_id. associations names types to list alongside, e.g. companies,deals.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `contactId` | path | yes | — |
+| `properties` | query | no | A comma separated list of the properties to be returned in the response. If any of the specified properties are not present on the requested object(s), they will be ignored. |
+| `associations` | query | no | A comma separated list of object types to retrieve associated IDs for. If any of the specified associations do not exist, they will be ignored. |
+| `idProperty` | query | no | The name of a property whose values are unique for this object type |
+
+### `hubspot_get_company`
+
+`GET /crm/objects/2026-09/companies/{companyId}` · reads
+
+Returns one company; properties names the fields, e.g. name,domain,industry,numberofemployees,annualrevenue.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `companyId` | path | yes | — |
+| `properties` | query | no | A comma separated list of the properties to be returned in the response. If any of the specified properties are not present on the requested object(s), they will be ignored. |
+| `associations` | query | no | A comma separated list of object types to retrieve associated IDs for. If any of the specified associations do not exist, they will be ignored. |
+
+### `hubspot_get_deal`
+
+`GET /crm/objects/2026-09/0-3/{dealId}` · reads
+
+Returns one deal; properties names the fields, e.g. dealname,amount,dealstage,pipeline,closedate,hubspot_owner_id.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `dealId` | path | yes | — |
+| `properties` | query | no | A comma separated list of the properties to be returned in the response. If any of the specified properties are not present on the requested object(s), they will be ignored. |
+| `associations` | query | no | A comma separated list of object types to retrieve associated IDs for. If any of the specified associations do not exist, they will be ignored. |
+
+### `hubspot_get_ticket`
+
+`GET /crm/objects/2026-09/tickets/{ticketId}` · reads
+
+Returns one ticket; properties names the fields, e.g. subject,content,hs_pipeline_stage,hs_ticket_priority.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `ticketId` | path | yes | — |
+| `properties` | query | no | A comma separated list of the properties to be returned in the response. If any of the specified properties are not present on the requested object(s), they will be ignored. |
+| `associations` | query | no | A comma separated list of object types to retrieve associated IDs for. If any of the specified associations do not exist, they will be ignored. |
+
+### `hubspot_list_records`
+
+`GET /crm/objects/2026-09/{objectType}` · reads
+
+Lists the records of one type (contacts, companies, deals, tickets), a page at a time; page with the after value of the response’s paging.next.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `objectType` | path | yes | The type of CRM object to list. This parameter specifies which object type's records will be retrieved. |
+| `properties` | query | no | A comma separated list of the properties to be returned in the response. If any of the specified properties are not present on the requested object(s), they will be ignored. |
+| `associations` | query | no | A comma separated list of object types to retrieve associated IDs for. If any of the specified associations do not exist, they will be ignored. |
+| `limit` | query | no | The maximum number of results to display per page. |
+| `after` | query | no | The paging cursor token of the last successfully read resource will be returned as the `paging.next.after` JSON property of a paged response containing more results. |
+| `archived` | query | no | Whether to return only results that have been archived. |
+
+### `hubspot_list_associations`
+
+`GET /crm/objects/2026-09/{objectType}/{objectId}/associations/{toObjectType}` · reads
+
+Lists the records of another type linked to one record, e.g. a company’s contacts or a contact’s deals.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `objectType` | path | yes | The type of the object for which associations are being listed. |
+| `objectId` | path | yes | The unique identifier of the object for which associations are being listed. |
+| `toObjectType` | path | yes | The type of the associated object to retrieve. |
+| `limit` | query | no | The maximum number of results to display per page. |
+| `after` | query | no | The paging cursor token of the last successfully read resource will be returned as the `paging.next.after` JSON property of a paged response containing more results. |
+
+### `hubspot_list_owners`
+
+`GET /crm/owners/2026-09` · reads
+
+Lists the users who can own records, with the IDs that hubspot_owner_id holds.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `email` | query | no | Filter by email address (optional) |
+| `limit` | query | no | The maximum number of results to display per page. |
+| `after` | query | no | The paging cursor token of the last successfully read resource will be returned as the `paging.next.after` JSON property of a paged response containing more results. |
+
+### `hubspot_list_pipelines`
+
+`GET /crm/pipelines/2026-09/{objectType}` · reads
+
+Lists the pipelines of deals or tickets, with each stage’s ID and label: what dealstage and hs_pipeline_stage hold.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `objectType` | path | yes | The type of object for which pipelines are being retrieved. This is a required parameter and must be specified in the path. |
+
+### `hubspot_list_properties`
+
+`GET /crm/properties/2026-09/{objectType}` · reads
+
+Lists the properties a record type has, built-in and custom, with their internal names and options.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `objectType` | path | yes | The type of CRM object for which properties are being retrieved, such as 'contacts', 'companies', etc. |
+| `archived` | query | no | Whether to return only results that have been archived. |
+
+### `hubspot_create_contact`
+
+`POST /crm/objects/2026-09/contacts` · writes: left unticked when the tile fills the form
+
+Creates a contact. Body: {"properties": {"email", "firstname", "lastname", "company", "phone"}}.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `body` | body | yes | The JSON body to send, as one object. |
+
+### `hubspot_update_record`
+
+`PATCH /crm/objects/2026-09/{objectType}/{objectId}` · writes: left unticked when the tile fills the form
+
+Changes a record’s properties, e.g. a deal’s stage. Body: {"properties": {"dealstage": "closedwon"}}.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `objectType` | path | yes | The type of the object to update. |
+| `objectId` | path | yes | The unique identifier of the object to update. |
+| `body` | body | yes | The JSON body to send, as one object. |
+
+### `hubspot_create_ticket`
+
+`POST /crm/objects/2026-09/tickets` · writes: left unticked when the tile fills the form
+
+Creates a ticket. Body: {"properties": {"subject", "content", "hs_pipeline": "0", "hs_pipeline_stage": "1", "hs_ticket_priority"}}.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `body` | body | yes | The JSON body to send, as one object. |
+
+### `hubspot_create_note`
+
+`POST /crm/objects/2026-09/notes` · writes: left unticked when the tile fills the form
+
+Logs a note on records. Body: {"properties": {"hs_note_body", "hs_timestamp"}, "associations": [{"to": {"id"}, "types": [{"associationCategory": "HUBSPOT_DEFINED", "associationTypeId": 202}]}]} (202 is note to contact).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `body` | body | yes | The JSON body to send, as one object. |
+
 ## How does the server sign in?
 
 One fixed header on every call: `Authorization: Bearer <key>`.
 
 What to have ready: A service key from Development, Keys, Service keys in your HubSpot account, with the CRM read scopes (and write scopes for contacts, tickets and notes) the tools need; an existing legacy private app’s token works too.
+
+What the form asks for once the tile is picked:
+
+- **Upstream Auth Header**, filled with `Authorization: Bearer `: add the key after it. On save the key goes to the platform's env file on the server (mode 0600) as `HUBSPOT_API_KEY`; the stored definition keeps only `Authorization: Bearer ${HUBSPOT_API_KEY}`.
+
+No secret is ever a tool parameter: an agent never sends, sees or receives one.
+
+## Example
+
+An agent calling `hubspot_list_owners` sends the server this, with the platform key in the header:
+
+```bash
+curl -sS -X POST https://ontology.school.edu/<platform>/hubspot/mcp \
+  -H "Authorization: Api-Token $ONTOLOGY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"hubspot_list_owners","arguments":{}}}'
+```
+
+The server makes `GET /crm/owners/2026-09` on HubSpot CRM with its own credentials and answers:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "<HubSpot CRM's JSON answer, as text>"
+      }
+    ]
+  }
+}
+```
+
+The text is HubSpot CRM's own answer, its fields as the vendor documents them (see the sources at the end); this page names none it has not seen. A value in angle brackets is one you supply.
+
+An answer other than 2xx from the vendor comes back as an error in place of the result.
 
 ## What the customer provides
 
@@ -78,6 +285,191 @@ It then shows under **Systems** beside every other system. More in [seeding syst
 ## Connect an agent on os.ibl.ai
 
 Open the deployed server in the console and press **Attach** under **Connect**, pick the agent and the toolsets it may use, then ask the agent a question only this system can answer. The call shows under the server's **Activity** tab. Steps, and the same from the agent's own settings: [connecting agents](../guides/connect-agents.md).
+
+![A deployed server's page, the demo's `institution` server: its endpoint, its tool count and the Connect tab's snippets](screenshots/_deployed-server.png)
+
+![A tool run in the demo server's Playground, with the same sign-in a client would use](screenshots/_playground.png)
+
+## Connect it to Claude, ChatGPT, Gemini and other clients
+
+Once HubSpot CRM's tools are in a deployed server (here named `hubspot`), any MCP client that can send a header reaches it the way the server's **Connect** tab shows:
+
+- **Endpoint:** `https://<your-ontology-host>/<platform>/hubspot/mcp`, MCP over streamable HTTP: JSON-RPC in a POST, one message or a batch. A GET answers 405, as the spec allows a server with no stream to offer.
+- **Header:** `Authorization: Api-Token <ibl.ai platform token>`. The gateway also takes `Token <token>`, and `Bearer <token>`, which it tries as a token and then as an API key. A key comes from **Issue Token** on the server (or **API** in the console); a key for someone else should be issued for **Only the ticked toolsets**.
+- **HTTPS or this machine only.** The gateway takes a credential only over HTTPS (behind a proxy, one that sends `X-Forwarded-Proto: https`) or from the machine it runs on. A browser-based client's `Origin` must be on the server's **Allowed Origins**.
+- **No OAuth.** The server signs callers in by that header alone; it offers no OAuth sign-in to MCP clients. A client that can only do OAuth, or only call servers with no sign-in, cannot use it.
+- **What the client sees:** the tools named `hubspot_search_records` and so on, only those in the toolsets the key reaches.
+
+The examples use the host `ontology.school.edu`; put your own host, platform and key in their place. Keep the key in an environment variable where the client allows it.
+
+| Client | Sends the header | Reaches a localhost server | Fits |
+| --- | --- | --- | --- |
+| Claude Code | yes | yes | yes |
+| Claude Desktop, claude.ai (custom connector) | yes, as an API key | no: it connects from Anthropic's cloud | yes, on a public HTTPS address on port 443 |
+| Claude Desktop (local config, through `mcp-remote`) | yes | yes | yes |
+| ChatGPT (developer mode app) | no: OAuth or no sign-in only | no | no |
+| OpenAI Responses API (`mcp` tool) | yes, in `headers` | no: it connects from OpenAI | yes, on a public HTTPS address |
+| Gemini CLI | yes | yes | yes |
+| opencode | yes | yes | yes |
+| Cursor | yes | yes | yes |
+| VS Code (Copilot agent mode) | yes | yes | yes |
+
+### Claude Code
+
+```bash
+claude mcp add --transport http hubspot https://ontology.school.edu/<platform>/hubspot/mcp \
+  --header "Authorization: Api-Token $ONTOLOGY_TOKEN" --scope user
+```
+
+`--scope` is `local` by default (this project, private), `project` (a `.mcp.json` shared through git) or `user` (every project). In `.mcp.json` the same server is `"hubspot": {"type": "http", "url": "https://ontology.school.edu/<platform>/hubspot/mcp", "headers": {"Authorization": "Api-Token ${ONTOLOGY_TOKEN}"}}` under `mcpServers`. Source: https://code.claude.com/docs/en/mcp
+
+### Claude Desktop and claude.ai (custom connector)
+
+Pro and Max: the connectors page, **+ Add**, **Add custom connector**. Team and Enterprise: **Organization settings > Connectors**, **Add**, **Custom**, **Web** (Owners only). Give the name `HubSpot CRM` and the URL `https://ontology.school.edu/<platform>/hubspot/mcp`, choose the **API key** sign-in, and send it as a **Custom header** named `Authorization` with the value `Api-Token <ibl.ai platform token>` (or as `Authorization: Bearer` with the key alone, which the gateway also takes).
+
+Claude makes this connection from Anthropic's cloud, not from your computer, so the server must be reachable from the internet over HTTPS on port 443; a localhost or VPN-only server will not work this way. Source: https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp
+
+For a server only your computer reaches, Claude Desktop runs the `mcp-remote` bridge from `claude_desktop_config.json` instead (the value goes in `env` because some clients do not escape spaces in arguments):
+
+```json
+{
+  "mcpServers": {
+    "hubspot": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://ontology.school.edu/<platform>/hubspot/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://github.com/geelen/mcp-remote
+
+### ChatGPT
+
+ChatGPT's developer-mode apps (custom MCP servers) offer OAuth, no authentication, or either; they cannot send this server's `Api-Token` header, so ChatGPT itself cannot connect to it today. Source: https://developers.openai.com/api/docs/guides/developer-mode
+
+With the OpenAI API, the Responses API's `mcp` tool does send a header. OpenAI calls the server from its own side, so it must be on a public HTTPS address:
+
+```json
+{
+  "model": "<model>",
+  "input": "Which tools do you have from HubSpot CRM?",
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "hubspot",
+      "server_url": "https://ontology.school.edu/<platform>/hubspot/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      },
+      "require_approval": "always"
+    }
+  ]
+}
+```
+
+`require_approval` is `always` by default; `never`, or a list of tool names, relaxes it, and `allowed_tools` keeps the model to some tools. Sources: https://developers.openai.com/api/docs/guides/tools-connectors-mcp and https://developers.openai.com/api/reference/resources/responses/methods/create
+
+### Gemini CLI
+
+`~/.gemini/settings.json` (every project) or `.gemini/settings.json` (this project); `httpUrl` is streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "hubspot": {
+      "httpUrl": "https://ontology.school.edu/<platform>/hubspot/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://geminicli.com/docs/tools/mcp-server/
+
+### opencode
+
+`opencode.json` in the project, or the global config; current opencode puts servers under `mcp.servers` and needs `oauth: false` for a server signed in by a header, since it tries OAuth on remote servers otherwise:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "hubspot": {
+        "type": "remote",
+        "url": "https://ontology.school.edu/<platform>/hubspot/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}"
+        }
+      }
+    }
+  }
+}
+```
+
+Source: https://opencode.ai/docs/mcp-servers/
+
+### Cursor
+
+`~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
+
+```json
+{
+  "mcpServers": {
+    "hubspot": {
+      "url": "https://ontology.school.edu/<platform>/hubspot/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${env:ONTOLOGY_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+Source: https://cursor.com/docs/mcp
+
+### VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json` in the workspace, or the `mcp.json` of your user profile; VS Code asks for the key once and keeps it:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "ontology-token",
+      "description": "ibl.ai platform token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "hubspot": {
+      "type": "http",
+      "url": "https://ontology.school.edu/<platform>/hubspot/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${input:ontology-token}"
+      }
+    }
+  }
+}
+```
+
+Source: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+
+More, with Codex CLI and your own code: [connecting agents and clients](../guides/connect-agents.md).
+A worked run with a real client, with screenshots: [connecting opencode](../guides/connect-opencode.md).
 
 ## Quirks
 

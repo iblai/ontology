@@ -1,5 +1,7 @@
 # Gusto
 
+Verified: sources
+
 ## What the customer provides
 
 - **A Gusto app's client ID and secret.** Apps are created in the Developer Portal at https://dev.gusto.com. Gusto reviews and approves every integration before it can reach production data, and assigns its scopes during that review. Ask for read scopes only: `companies:read`, `employees:read`, `jobs:read`, `contractors:read`, `payrolls:read`, `pay_schedules:read`, `departments:read`, `time_off_requests:read`, `company_benefits:read`, and `compensations:read` only if pay rates are wanted. Source for each scope: the operation pages under https://docs.gusto.com/app-integrations/reference/

@@ -1,5 +1,7 @@
 # Schoology
 
+Verified: sources
+
 ## What the customer provides
 
 A consumer key and consumer secret for two-legged OAuth. Schoology's authentication page says: "Consumer keys for two-legged OAuth can be obtained by clicking on the Integration menu item on the left after logging in as an administrator", and only users whose role has the "Access Schoology API" permission can get one (https://developers.schoology.com/api-documentation/authentication/). The Design & Architecture page also points to https://www.schoology.com/api for generating credentials while signed in (https://developers.schoology.com/api-documentation/design-architecture/).

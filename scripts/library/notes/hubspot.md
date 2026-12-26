@@ -1,5 +1,7 @@
 # HubSpot CRM
 
+Verified: sources
+
 ## What the customer provides
 
 - **A service key**, HubSpot's credential for single-account integrations, made like this by a super admin or a user with Developer tools access:

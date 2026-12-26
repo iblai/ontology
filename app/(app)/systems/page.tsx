@@ -316,7 +316,8 @@ export default function SystemsPage() {
   };
 
   const pickKind = (c: CatalogKind) => {
-    const scheme = schemeOf[c.name];
+    // An API tile named like a warehouse (Snowflake, Databricks) is the API, never the database.
+    const scheme = c.group === "api" ? undefined : schemeOf[c.name];
     if (scheme) {
       setUrl((u) => withScheme(u, scheme));
       setFiles(scheme === "local://");
@@ -504,7 +505,8 @@ export default function SystemsPage() {
           <div className="grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-2.5">
             {shown.map((c) => (
               <button
-                key={c.name}
+                // Snowflake and Databricks are both a warehouse tile and an API tile.
+                key={c.ready ?? c.name}
                 type="button"
                 onClick={() => pickKind(c)}
                 className="rounded-lg border border-[var(--border-color)] bg-white p-3 text-left transition hover:border-[#0058cc]"

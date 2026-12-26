@@ -1,5 +1,7 @@
 # Mailchimp
 
+Verified: sources
+
 ## What the customer provides
 
 - **A Mailchimp Marketing API key**, created in the Mailchimp account's profile under Extras, API keys. Mailchimp's guide: https://mailchimp.com/developer/marketing/guides/quick-start/

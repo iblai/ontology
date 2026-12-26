@@ -4,6 +4,10 @@
 
 **Technolutions Slate has no ready-made tools yet.** The reason is below; nothing here was guessed.
 
+**How it was checked:** Vendor sources only: read from the vendor's public pages; there are no tools to call yet. Details under [What was verified and how](#what-was-verified-and-how).
+
+There is no tile to pick yet, so this page has no screenshot.
+
 Slate has no tile because it has no fixed endpoints to put on one: each school builds its own from queries. Add it from **Systems**, **HTTP API** by hand, with one tool per endpoint the school built: `GET /manage/service/api/{api_key}/{endpoint_key}` on the school's Slate address, signed with the header `Authorization: Bearer <grantee token>`.
 
 ## What the customer provides

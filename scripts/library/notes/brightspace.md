@@ -1,5 +1,7 @@
 # D2L Brightspace
 
+Verified: sources
+
 ## What the customer provides
 
 - **The Brightspace site's address**, e.g. `https://school.brightspace.com`.

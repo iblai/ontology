@@ -1,5 +1,7 @@
 # QuickBooks Online
 
+Verified: sources
+
 ## What the customer provides
 
 - **An Intuit Developer app.** Sign in at https://developer.intuit.com, create an app for the QuickBooks Online Accounting API and select the `com.intuit.quickbooks.accounting` scope. Copy the production client ID and client secret from the app's Keys & credentials page. Source: https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0

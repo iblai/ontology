@@ -14,6 +14,12 @@ To run ibl.ai/ontology in Docker too, as an image built on the server, follow
 [install_docker_local.md](install_docker_local.md) instead. On a machine of your own, with no host
 name, follow [dev_local.md](dev_local.md).
 
+To come up with a sector's systems and its MCP server already in place (higher education, K-12,
+enterprise and others), add `ONTOLOGY_SEED_SECTORS` and the systems' credentials to
+`/opt/iblai-ontology/.env`: [docs/sectors](sectors/README.md#seeding-at-install). It needs no token.
+`scripts/seed.mjs` seeds a running deployment instead, with a signed-in admin's session token; a
+platform API key is refused by the console's management calls.
+
 A Filesystem source reads only inside `ONTOLOGY_LOCAL_ROOT`: add `ONTOLOGY_LOCAL_ROOT=/srv/data` to
 `/opt/iblai-ontology/.env` to choose the folder. Unset, it is `/home/ontology`. The files must be
 readable by the `ontology` user.

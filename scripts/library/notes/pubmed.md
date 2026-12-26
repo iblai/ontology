@@ -1,5 +1,7 @@
 # PubMed (NCBI E-utilities)
 
+Verified: live-all
+
 ## What the customer provides
 
 Nothing for normal use. The E-utilities at `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/` are public and answer without a key.
@@ -48,3 +50,9 @@ There is none in this definition: auth is an empty header. NCBI takes its key on
 ## Free test access
 
 No account needed: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/einfo.fcgi?db=pubmed&retmode=json answers openly. A free NCBI account (https://account.ncbi.nlm.nih.gov/) gives an API key.
+
+## Example call
+
+- Tool: `search_articles`
+- Arguments: `{"term": "crispr sickle cell", "retmax": "3", "sort": "relevance", "datetype": "pdat", "mindate": "2023", "maxdate": "2025"}`
+- Answered: an ESearch result with `count` 255 and three PMIDs, in the live read of 2026-12-26 recorded below.

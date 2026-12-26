@@ -1,5 +1,7 @@
 # Microsoft Defender & Sentinel (Microsoft Graph security API)
 
+Verified: sources
+
 ## What the customer provides
 
 - **An app registration in Microsoft Entra** (https://entra.microsoft.com, App registrations, New registration) with a client secret, and these **application** permissions on Microsoft Graph, granted admin consent:

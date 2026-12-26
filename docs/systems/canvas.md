@@ -4,6 +4,10 @@
 
 ibl.ai/ontology serves Canvas LMS as 16 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Canvas LMS with the credentials you gave the server, which stay on it.
 
+**How it was checked:** Vendor sources only: built from the vendor's own documents; no tool has returned data from a live system yet. Details under [What was verified and how](#what-was-verified-and-how).
+
+![The Canvas LMS tile picked under Systems, beside the HTTP API form it fills: name `canvas`, a base URL of the shape `https://school.instructure.com`, the sign-in fields, the hint and the first endpoints](screenshots/canvas.png)
+
 ## Which tools does it give an agent?
 
 | Tool | Request | What it does |
@@ -27,11 +31,259 @@ ibl.ai/ontology serves Canvas LMS as 16 MCP tools from a server you run. An agen
 
 In a deployment each tool's name starts with the system's, e.g. `canvas_list_courses`. Leave out any tool the agents should not have when you add the system.
 
+## Tools in detail
+
+### `canvas_list_courses`
+
+`GET /api/v1/courses` · reads
+
+Lists the courses the token’s user is enrolled in.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `enrollment_type` | query | no | When set, only return courses where the user is enrolled as this type. For example, set to "teacher" to return only courses where the user is enrolled as a Teacher. This argument is ignored if enrollment_role is given. |
+| `enrollment_state` | query | no | When set, only return courses where the user has an enrollment with the given state. This will respect section/course/term date overrides. |
+| `state` | query | no | If set, only return courses that are in the given state(s). By default, "available" is returned for students and observers, and anything except "deleted", for all other enrollment types |
+| `include` | query | no | - "needs_grading_count": Optional information to include with each Course. When needs_grading_count is given, and the current user has grading rights, the total number of submissions needing grading for all assignments is returned. - "syllabus_body": Optional information to include with each Course. |
+| `per_page` | query | no | The number of items to return per page. Defaults to 10. Maximum is 100. |
+| `page` | query | no | The page number to return. Defaults to 1. |
+
+### `canvas_get_course`
+
+`GET /api/v1/courses/{id}` · reads
+
+Returns one course.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | Scope response to id |
+| `include` | query | no | - "all_courses": Also search recently deleted courses. - "permissions": Include permissions the current user has for the course. - "observed_users": Include observed users in the enrollments - "course_image": Include course image url if a course image has been set - "banner_image": Include course ba |
+
+### `canvas_list_course_users`
+
+`GET /api/v1/courses/{course_id}/users` · reads
+
+Lists the people in a course: students, teachers, TAs and observers.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `course_id` | path | yes | Scope response to course_id |
+| `search_term` | query | no | The partial name or full ID of the users to match and return in the results list. |
+| `enrollment_type` | query | no | When set, only return users where the user is enrolled as this type. "student_view" implies include[]=test_student. This argument is ignored if enrollment_role is given. |
+| `include` | query | no | - "enrollments": Optionally include with each Course the user's current and invited enrollments. If the user is enrolled as a student, and the account has permission to manage or view all grades, each enrollment will include a 'grades' key with 'current_score', 'final_score', 'current_grade' and 'fi |
+| `per_page` | query | no | The number of items to return per page. Defaults to 10. Maximum is 100. |
+| `page` | query | no | The page number to return. Defaults to 1. |
+
+### `canvas_list_enrollments`
+
+`GET /api/v1/courses/{course_id}/enrollments` · reads
+
+Lists a course’s enrollments, with each one’s grades.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `course_id` | path | yes | Scope response to course_id |
+| `type` | query | no | A list of enrollment types to return. Accepted values are 'StudentEnrollment', 'TeacherEnrollment', 'TaEnrollment', 'DesignerEnrollment', and 'ObserverEnrollment.' If omitted, all enrollment types are returned. This argument is ignored if `role` is given. |
+| `state` | query | no | Filter by enrollment state. If omitted, 'active' and 'invited' enrollments are returned. The following synthetic states are supported only when querying a user's enrollments (either via user_id argument or via user enrollments endpoint): +current_and_invited+, +current_and_future+, +current_future_a |
+| `user_id` | query | no | Filter by user_id (only valid for course or section enrollment queries). If set to the current user's id, this is a way to determine if the user has any enrollments in the course or section, independent of whether the user has permission to view other people on the roster. |
+| `per_page` | query | no | The number of items to return per page. Defaults to 10. Maximum is 100. |
+| `page` | query | no | The page number to return. Defaults to 1. |
+
+### `canvas_list_assignments`
+
+`GET /api/v1/courses/{course_id}/assignments` · reads
+
+Lists a course’s assignments with due dates and points.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `course_id` | path | yes | Scope response to course_id |
+| `search_term` | query | no | The partial title of the assignments to match and return. |
+| `bucket` | query | no | If included, only return certain assignments depending on due date and submission status. |
+| `order_by` | query | no | Determines the order of the assignments. Defaults to "position". |
+| `include` | query | no | Optional information to include with each assignment: submission:: The current user's current +Submission+ assignment_visibility:: An array of ids of students who can see the assignment all_dates:: An array of +AssignmentDate+ structures, one for each override, and also a +base+ if the assignment ha |
+| `per_page` | query | no | The number of items to return per page. Defaults to 10. Maximum is 100. |
+| `page` | query | no | The page number to return. Defaults to 1. |
+
+### `canvas_get_assignment`
+
+`GET /api/v1/courses/{course_id}/assignments/{id}` · reads
+
+Returns one assignment.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `course_id` | path | yes | Scope response to course_id |
+| `id` | path | yes | Scope response to id |
+| `include` | query | no | Associations to include with the assignment. The "assignment_visibility" option requires that the Differentiated Assignments course feature be turned on. If "observed_users" is passed, submissions for observed users will also be included. For "score_statistics" to be included, the "submission" optio |
+
+### `canvas_list_submissions`
+
+`GET /api/v1/courses/{course_id}/assignments/{assignment_id}/submissions` · reads
+
+Lists the submissions to one assignment, with scores and grades.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `course_id` | path | yes | Scope response to course_id |
+| `assignment_id` | path | yes | Scope response to assignment_id |
+| `include` | query | no | Associations to include with the group. "group" will add group_id and group_name. |
+| `per_page` | query | no | The number of items to return per page. Defaults to 10. Maximum is 100. |
+| `page` | query | no | The page number to return. Defaults to 1. |
+
+### `canvas_list_student_submissions`
+
+`GET /api/v1/courses/{course_id}/students/submissions` · reads
+
+Lists submissions across assignments, for chosen students or all of them.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `course_id` | path | yes | Scope response to course_id |
+| `student_ids` | query | no | List of student ids to return submissions for. If this argument is omitted, return submissions for the calling user. Students may only list their own submissions. Observers may only list those of associated students. The special id "all" will return submissions for all students in the course/section |
+| `assignment_ids` | query | no | List of assignments to return submissions for. If none are given, submissions for all assignments are returned. |
+| `workflow_state` | query | no | The current status of the submission |
+| `graded_since` | query | no | If this argument is set, the response will only include submissions that were graded after the specified date_time. This will exclude submissions that have not been graded. The value must be formatted as ISO 8601 YYYY-MM-DDTHH:MM:SSZ. |
+| `include` | query | no | Associations to include with the group. `total_scores` requires the `grouped` argument. |
+| `per_page` | query | no | The number of items to return per page. Defaults to 10. Maximum is 100. |
+| `page` | query | no | The page number to return. Defaults to 1. |
+
+### `canvas_list_missing_submissions`
+
+`GET /api/v1/users/{user_id}/missing_submissions` · reads
+
+Lists the past-due assignments a student has not submitted.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `user_id` | path | yes | the student's ID |
+| `course_ids` | query | no | Optionally restricts the list of past-due assignments to only those associated with the specified course IDs. Required if observed_user_id is passed. |
+| `include` | query | no | "planner_overrides":: Optionally include the assignment's associated planner override, if it exists, for the current user. These will be returned under a +planner_override+ key "course":: Optionally include the assignments' courses |
+| `per_page` | query | no | The number of items to return per page. Defaults to 10. Maximum is 100. |
+| `page` | query | no | The page number to return. Defaults to 1. |
+
+### `canvas_list_conversations`
+
+`GET /api/v1/conversations` · reads
+
+Lists the inbox conversations of the token’s user, newest first.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `scope` | query | no | When set, only return conversations of the specified type. For example, set to "unread" to return only conversations that haven't been read. The default behavior is to return all non-archived conversations (i.e. read and unread). |
+| `filter` | query | no | When set, only return conversations for the specified courses, groups or users. The id should be prefixed with its type, e.g. "user_123", |
+| `per_page` | query | no | The number of items to return per page. Defaults to 10. Maximum is 100. |
+| `page` | query | no | The page number to return. Defaults to 1. |
+
+### `canvas_get_user_profile`
+
+`GET /api/v1/users/{user_id}/profile` · reads
+
+Returns a user’s profile.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `user_id` | path | yes | Scope response to user_id |
+
+### `canvas_create_assignment`
+
+`POST /api/v1/courses/{course_id}/assignments` · writes: left unticked when the tile fills the form
+
+Creates an assignment. Body: {"assignment": {"name", "points_possible", "due_at", "submission_types", "published"}}.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `course_id` | path | yes | Scope response to course_id |
+| `body` | body | yes | The JSON body to send, as one object. |
+
+### `canvas_update_assignment`
+
+`PUT /api/v1/courses/{course_id}/assignments/{id}` · writes: left unticked when the tile fills the form
+
+Edits an assignment. Body: {"assignment": {the fields to change}}.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `course_id` | path | yes | Scope response to course_id |
+| `id` | path | yes | Scope response to id |
+| `body` | body | yes | The JSON body to send, as one object. |
+
+### `canvas_grade_submission`
+
+`PUT /api/v1/courses/{course_id}/assignments/{assignment_id}/submissions/{user_id}` · writes: left unticked when the tile fills the form
+
+Grades or comments on a student’s submission; the student sees both. Body: {"submission": {"posted_grade"}, "comment": {"text_comment"}}.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `course_id` | path | yes | Scope response to course_id |
+| `assignment_id` | path | yes | Scope response to assignment_id |
+| `user_id` | path | yes | Scope response to user_id |
+| `body` | body | yes | The JSON body to send, as one object. |
+
+### `canvas_enroll_user`
+
+`POST /api/v1/courses/{course_id}/enrollments` · writes: left unticked when the tile fills the form
+
+Enrolls a user in a course. Body: {"enrollment": {"user_id", "type": "StudentEnrollment", "enrollment_state": "active"}}.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `course_id` | path | yes | Scope response to course_id |
+| `body` | body | yes | The JSON body to send, as one object. |
+
+### `canvas_send_message`
+
+`POST /api/v1/conversations` · writes: left unticked when the tile fills the form
+
+Sends an inbox message. Body: {"recipients": [user ids], "subject", "body"}.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `body` | body | yes | The JSON body to send, as one object. |
+
 ## How does the server sign in?
 
 One fixed header on every call: `Authorization: Bearer <key>`.
 
 What to have ready: An access token from your Canvas profile: Account, Settings, New access token.
+
+What the form asks for once the tile is picked:
+
+- **Upstream Auth Header**, filled with `Authorization: Bearer `: add the key after it. On save the key goes to the platform's env file on the server (mode 0600) as `CANVAS_API_KEY`; the stored definition keeps only `Authorization: Bearer ${CANVAS_API_KEY}`.
+
+No secret is ever a tool parameter: an agent never sends, sees or receives one.
+
+## Example
+
+An agent calling `canvas_list_courses` sends the server this, with the platform key in the header:
+
+```bash
+curl -sS -X POST https://ontology.school.edu/<platform>/canvas/mcp \
+  -H "Authorization: Api-Token $ONTOLOGY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"canvas_list_courses","arguments":{}}}'
+```
+
+The server makes `GET /api/v1/courses` on Canvas LMS with its own credentials and answers:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "<Canvas LMS's JSON answer, as text>"
+      }
+    ]
+  }
+}
+```
+
+The text is Canvas LMS's own answer, its fields as the vendor documents them (see the sources at the end); this page names none it has not seen. A value in angle brackets is one you supply.
+
+An answer other than 2xx from the vendor comes back as an error in place of the result.
 
 ## What the customer provides
 
@@ -84,6 +336,191 @@ It then shows under **Systems** beside every other system. More in [seeding syst
 ## Connect an agent on os.ibl.ai
 
 Open the deployed server in the console and press **Attach** under **Connect**, pick the agent and the toolsets it may use, then ask the agent a question only this system can answer. The call shows under the server's **Activity** tab. Steps, and the same from the agent's own settings: [connecting agents](../guides/connect-agents.md).
+
+![A deployed server's page, the demo's `institution` server: its endpoint, its tool count and the Connect tab's snippets](screenshots/_deployed-server.png)
+
+![A tool run in the demo server's Playground, with the same sign-in a client would use](screenshots/_playground.png)
+
+## Connect it to Claude, ChatGPT, Gemini and other clients
+
+Once Canvas LMS's tools are in a deployed server (here named `canvas`), any MCP client that can send a header reaches it the way the server's **Connect** tab shows:
+
+- **Endpoint:** `https://<your-ontology-host>/<platform>/canvas/mcp`, MCP over streamable HTTP: JSON-RPC in a POST, one message or a batch. A GET answers 405, as the spec allows a server with no stream to offer.
+- **Header:** `Authorization: Api-Token <ibl.ai platform token>`. The gateway also takes `Token <token>`, and `Bearer <token>`, which it tries as a token and then as an API key. A key comes from **Issue Token** on the server (or **API** in the console); a key for someone else should be issued for **Only the ticked toolsets**.
+- **HTTPS or this machine only.** The gateway takes a credential only over HTTPS (behind a proxy, one that sends `X-Forwarded-Proto: https`) or from the machine it runs on. A browser-based client's `Origin` must be on the server's **Allowed Origins**.
+- **No OAuth.** The server signs callers in by that header alone; it offers no OAuth sign-in to MCP clients. A client that can only do OAuth, or only call servers with no sign-in, cannot use it.
+- **What the client sees:** the tools named `canvas_list_courses` and so on, only those in the toolsets the key reaches.
+
+The examples use the host `ontology.school.edu`; put your own host, platform and key in their place. Keep the key in an environment variable where the client allows it.
+
+| Client | Sends the header | Reaches a localhost server | Fits |
+| --- | --- | --- | --- |
+| Claude Code | yes | yes | yes |
+| Claude Desktop, claude.ai (custom connector) | yes, as an API key | no: it connects from Anthropic's cloud | yes, on a public HTTPS address on port 443 |
+| Claude Desktop (local config, through `mcp-remote`) | yes | yes | yes |
+| ChatGPT (developer mode app) | no: OAuth or no sign-in only | no | no |
+| OpenAI Responses API (`mcp` tool) | yes, in `headers` | no: it connects from OpenAI | yes, on a public HTTPS address |
+| Gemini CLI | yes | yes | yes |
+| opencode | yes | yes | yes |
+| Cursor | yes | yes | yes |
+| VS Code (Copilot agent mode) | yes | yes | yes |
+
+### Claude Code
+
+```bash
+claude mcp add --transport http canvas https://ontology.school.edu/<platform>/canvas/mcp \
+  --header "Authorization: Api-Token $ONTOLOGY_TOKEN" --scope user
+```
+
+`--scope` is `local` by default (this project, private), `project` (a `.mcp.json` shared through git) or `user` (every project). In `.mcp.json` the same server is `"canvas": {"type": "http", "url": "https://ontology.school.edu/<platform>/canvas/mcp", "headers": {"Authorization": "Api-Token ${ONTOLOGY_TOKEN}"}}` under `mcpServers`. Source: https://code.claude.com/docs/en/mcp
+
+### Claude Desktop and claude.ai (custom connector)
+
+Pro and Max: the connectors page, **+ Add**, **Add custom connector**. Team and Enterprise: **Organization settings > Connectors**, **Add**, **Custom**, **Web** (Owners only). Give the name `Canvas LMS` and the URL `https://ontology.school.edu/<platform>/canvas/mcp`, choose the **API key** sign-in, and send it as a **Custom header** named `Authorization` with the value `Api-Token <ibl.ai platform token>` (or as `Authorization: Bearer` with the key alone, which the gateway also takes).
+
+Claude makes this connection from Anthropic's cloud, not from your computer, so the server must be reachable from the internet over HTTPS on port 443; a localhost or VPN-only server will not work this way. Source: https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp
+
+For a server only your computer reaches, Claude Desktop runs the `mcp-remote` bridge from `claude_desktop_config.json` instead (the value goes in `env` because some clients do not escape spaces in arguments):
+
+```json
+{
+  "mcpServers": {
+    "canvas": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://ontology.school.edu/<platform>/canvas/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://github.com/geelen/mcp-remote
+
+### ChatGPT
+
+ChatGPT's developer-mode apps (custom MCP servers) offer OAuth, no authentication, or either; they cannot send this server's `Api-Token` header, so ChatGPT itself cannot connect to it today. Source: https://developers.openai.com/api/docs/guides/developer-mode
+
+With the OpenAI API, the Responses API's `mcp` tool does send a header. OpenAI calls the server from its own side, so it must be on a public HTTPS address:
+
+```json
+{
+  "model": "<model>",
+  "input": "Which tools do you have from Canvas LMS?",
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "canvas",
+      "server_url": "https://ontology.school.edu/<platform>/canvas/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      },
+      "require_approval": "always"
+    }
+  ]
+}
+```
+
+`require_approval` is `always` by default; `never`, or a list of tool names, relaxes it, and `allowed_tools` keeps the model to some tools. Sources: https://developers.openai.com/api/docs/guides/tools-connectors-mcp and https://developers.openai.com/api/reference/resources/responses/methods/create
+
+### Gemini CLI
+
+`~/.gemini/settings.json` (every project) or `.gemini/settings.json` (this project); `httpUrl` is streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "canvas": {
+      "httpUrl": "https://ontology.school.edu/<platform>/canvas/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://geminicli.com/docs/tools/mcp-server/
+
+### opencode
+
+`opencode.json` in the project, or the global config; current opencode puts servers under `mcp.servers` and needs `oauth: false` for a server signed in by a header, since it tries OAuth on remote servers otherwise:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "canvas": {
+        "type": "remote",
+        "url": "https://ontology.school.edu/<platform>/canvas/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}"
+        }
+      }
+    }
+  }
+}
+```
+
+Source: https://opencode.ai/docs/mcp-servers/
+
+### Cursor
+
+`~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
+
+```json
+{
+  "mcpServers": {
+    "canvas": {
+      "url": "https://ontology.school.edu/<platform>/canvas/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${env:ONTOLOGY_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+Source: https://cursor.com/docs/mcp
+
+### VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json` in the workspace, or the `mcp.json` of your user profile; VS Code asks for the key once and keeps it:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "ontology-token",
+      "description": "ibl.ai platform token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "canvas": {
+      "type": "http",
+      "url": "https://ontology.school.edu/<platform>/canvas/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${input:ontology-token}"
+      }
+    }
+  }
+}
+```
+
+Source: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+
+More, with Codex CLI and your own code: [connecting agents and clients](../guides/connect-agents.md).
+A worked run with a real client, with screenshots: [connecting opencode](../guides/connect-opencode.md).
 
 ## Quirks
 

@@ -4,6 +4,10 @@
 
 **Jenzabar One has no ready-made tools yet.** The reason is below; nothing here was guessed.
 
+**How it was checked:** Vendor sources only: read from the vendor's public pages; there are no tools to call yet. Details under [What was verified and how](#what-was-verified-and-how).
+
+There is no tile to pick yet, so this page has no screenshot.
+
 **No pick file was written for this system.** Jenzabar publishes no public reference for the Jenzabar One (J1) Web API: no endpoint list, no OpenAPI document, no developer portal. Writing paths would mean guessing them.
 
 ## What the customer provides

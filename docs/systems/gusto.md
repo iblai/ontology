@@ -4,6 +4,10 @@
 
 ibl.ai/ontology serves Gusto as 15 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Gusto with the credentials you gave the server, which stay on it.
 
+**How it was checked:** Vendor sources only: built from the vendor's own documents; no tool has returned data from a live system yet. Details under [What was verified and how](#what-was-verified-and-how).
+
+![The Gusto tile picked under Systems, beside the HTTP API form it fills: name `gusto`, a base URL of the shape `https://api.gusto.com`, the sign-in fields, the hint and the first endpoints](screenshots/gusto.png)
+
 ## Which tools does it give an agent?
 
 | Tool | Request | What it does |
@@ -26,11 +30,259 @@ ibl.ai/ontology serves Gusto as 15 MCP tools from a server you run. An agent on 
 
 In a deployment each tool's name starts with the system's, e.g. `gusto_get_token_info`. Leave out any tool the agents should not have when you add the system.
 
+## Tools in detail
+
+### `gusto_get_token_info`
+
+`GET /v1/token_info` · reads
+
+Returns the access token’s scopes and the company it belongs to: start here for the company UUID every other tool takes.
+
+It takes no parameters.
+
+### `gusto_get_company`
+
+`GET /v1/companies/{company_id}` · reads
+
+Returns the company: names, entity type, locations and status; some fields need further read scopes.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `company_id` | path | yes | The UUID of the company. |
+
+### `gusto_list_employees`
+
+`GET /v1/companies/{company_id}/employees` · reads
+
+Lists a company’s employees, 25 to a page by default; search_term matches names; terminated=false leaves out former employees.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `company_id` | path | yes | The UUID of the company. |
+| `search_term` | query | no | — |
+| `terminated` | query | no | — |
+| `terminated_today` | query | no | — |
+| `onboarded` | query | no | — |
+| `onboarded_active` | query | no | — |
+| `location_uuid` | query | no | — |
+| `payroll_uuid` | query | no | — |
+| `sort_by` | query | no | A field with :asc or :desc, e.g. name:desc; not with search_term. |
+| `include` | query | no | Extra attributes, comma-separated: all_compensations, all_home_addresses, current_home_address, custom_fields, company_name, portal_invitations. |
+| `page` | query | no | — |
+| `per` | query | no | Results per page; 25 if left out. |
+
+### `gusto_get_employee`
+
+`GET /v1/employees/{employee_id}` · reads
+
+Returns one employee: names, email, jobs and employment status; pay rates come back only with the compensations:read scope.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `employee_id` | path | yes | The UUID of the employee. |
+| `include` | query | no | — |
+
+### `gusto_list_employee_jobs`
+
+`GET /v1/employees/{employee_id}/jobs` · reads
+
+Lists an employee’s jobs with their titles and current compensation (rates need compensations:read); include=all_compensations brings every effective-dated compensation.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `employee_id` | path | yes | The UUID of the employee. |
+| `include` | query | no | — |
+| `page` | query | no | — |
+| `per` | query | no | — |
+
+### `gusto_list_contractors`
+
+`GET /v1/companies/{company_uuid}/contractors` · reads
+
+Lists a company’s contractors, individuals and businesses, 25 to a page by default.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `company_uuid` | path | yes | The UUID of the company. |
+| `search_term` | query | no | — |
+| `terminated` | query | no | — |
+| `onboarded` | query | no | — |
+| `sort_by` | query | no | — |
+| `include` | query | no | — |
+| `page` | query | no | — |
+| `per` | query | no | — |
+
+### `gusto_list_payrolls`
+
+`GET /v1/companies/{company_id}/payrolls` · reads
+
+Lists a company’s payrolls, by default the processed regular ones of the past six months; start_date and end_date (YYYY-MM-DD) bound the pay periods; include=totals adds amounts.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `company_id` | path | yes | The UUID of the company. |
+| `processing_statuses` | query | no | processed, unprocessed or both, comma-separated; processed if left out. |
+| `payroll_types` | query | no | regular, off_cycle or external, comma-separated; regular if left out. |
+| `start_date` | query | no | — |
+| `end_date` | query | no | — |
+| `date_filter_by` | query | no | — |
+| `include` | query | no | Extra attributes, comma-separated: totals, taxes, payroll_status_meta, risk_blockers, reversals. |
+| `sort_order` | query | no | asc or desc. |
+| `page` | query | no | — |
+| `per` | query | no | — |
+
+### `gusto_get_payroll`
+
+`GET /v1/companies/{company_id}/payrolls/{payroll_id}` · reads
+
+Returns one payroll with its pay period, check date and, once calculated, totals and each employee’s compensation (up to 100 a page); include adds taxes, benefits and deductions.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `company_id` | path | yes | The UUID of the company. |
+| `payroll_id` | path | yes | The UUID of the payroll. |
+| `include` | query | no | Extra attributes, comma-separated, e.g. taxes, benefits, deductions. |
+| `sort_by` | query | no | — |
+| `page` | query | no | — |
+| `per` | query | no | — |
+
+### `gusto_list_pay_periods`
+
+`GET /v1/companies/{company_id}/pay_periods` · reads
+
+Lists a company’s pay periods between start_date and end_date (YYYY-MM-DD; by default the last six months), with the payroll each belongs to.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `company_id` | path | yes | The UUID of the company. |
+| `start_date` | query | no | — |
+| `end_date` | query | no | — |
+| `payroll_types` | query | no | — |
+
+### `gusto_list_pay_schedules`
+
+`GET /v1/companies/{company_id}/pay_schedules` · reads
+
+Lists a company’s pay schedules with their frequency and anchor dates.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `company_id` | path | yes | The UUID of the company. |
+| `page` | query | no | — |
+| `per` | query | no | — |
+
+### `gusto_list_contractor_payments`
+
+`GET /v1/companies/{company_id}/contractor_payments` · reads
+
+Lists payments to contractors between start_date and end_date (YYYY-MM-DD), for one contractor by contractor_uuid or all.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `company_id` | path | yes | The UUID of the company. |
+| `start_date` | query | no | — |
+| `end_date` | query | no | — |
+| `contractor_uuid` | query | no | — |
+| `group_by_date` | query | no | — |
+| `page` | query | no | — |
+| `per` | query | no | — |
+
+### `gusto_list_locations`
+
+`GET /v1/companies/{company_id}/locations` · reads
+
+Lists a company’s locations, the addresses employees work at or the company files from.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `company_id` | path | yes | The UUID of the company. |
+| `page` | query | no | — |
+| `per` | query | no | — |
+
+### `gusto_list_departments`
+
+`GET /v1/companies/{company_uuid}/departments` · reads
+
+Lists a company’s departments and the employees and contractors in each.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `company_uuid` | path | yes | The UUID of the company. |
+
+### `gusto_list_time_off_requests`
+
+`GET /v1/companies/{company_id}/time_off_requests` · reads
+
+Lists time off requests, starting on or after start_date and ending on or before end_date (YYYY-MM-DD).
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `company_id` | path | yes | The UUID of the company. |
+| `start_date` | query | no | — |
+| `end_date` | query | no | — |
+
+### `gusto_list_company_benefits`
+
+`GET /v1/companies/{company_id}/company_benefits` · reads
+
+Lists the benefits a company offers; active=true leaves out ended ones; enrollment_count=true adds how many employees are enrolled.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `company_id` | path | yes | The UUID of the company. |
+| `active` | query | no | — |
+| `enrollment_count` | query | no | — |
+| `benefit_type` | query | no | — |
+
 ## How does the server sign in?
 
 OAuth 2.0 with a refresh token the server keeps and renews; token address `/oauth/token`; client details in the form body. The server signs in itself and renews the token; an agent never sees it.
 
 What to have ready: An approved Gusto app’s client ID and secret from the Developer Portal (dev.gusto.com), a refresh token from its OAuth grant by a company admin, read scopes only; api.gusto-demo.com while testing.
+
+What the form asks for once the tile is picked:
+
+- **Upstream Auth** set to **OAuth**, **Sign-in** set to **Refresh token**.
+- **Token URL**, filled with `/oauth/token`.
+- **Client ID**: kept in the definition; it is not a secret.
+- **Client Secret**: it goes to the platform's env file on the server (mode 0600) as `GUSTO_OAUTH_CLIENT_SECRET`, which only the gateway reads, never the tool runtime.
+- **Scope (optional)**.
+- **Refresh Token**: required; it goes to the platform's env file on the server (mode 0600) as `GUSTO_OAUTH_REFRESH_TOKEN`, read by the gateway alone, which renews it.
+- **Credentials in the body** ticked: the client ID and secret go in the form body.
+- **Second Key Header (optional)**: left empty.
+
+No secret is ever a tool parameter: an agent never sends, sees or receives one.
+
+## Example
+
+An agent calling `gusto_get_token_info` sends the server this, with the platform key in the header:
+
+```bash
+curl -sS -X POST https://ontology.school.edu/<platform>/gusto/mcp \
+  -H "Authorization: Api-Token $ONTOLOGY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"gusto_get_token_info","arguments":{}}}'
+```
+
+The server makes `GET /v1/token_info` on Gusto with its own credentials and answers:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "<Gusto's JSON answer, as text>"
+      }
+    ]
+  }
+}
+```
+
+The text is Gusto's own answer, its fields as the vendor documents them (see the sources at the end); this page names none it has not seen. A value in angle brackets is one you supply.
+
+An answer other than 2xx from the vendor comes back as an error in place of the result.
 
 ## What the customer provides
 
@@ -76,6 +328,191 @@ It then shows under **Systems** beside every other system. More in [seeding syst
 ## Connect an agent on os.ibl.ai
 
 Open the deployed server in the console and press **Attach** under **Connect**, pick the agent and the toolsets it may use, then ask the agent a question only this system can answer. The call shows under the server's **Activity** tab. Steps, and the same from the agent's own settings: [connecting agents](../guides/connect-agents.md).
+
+![A deployed server's page, the demo's `institution` server: its endpoint, its tool count and the Connect tab's snippets](screenshots/_deployed-server.png)
+
+![A tool run in the demo server's Playground, with the same sign-in a client would use](screenshots/_playground.png)
+
+## Connect it to Claude, ChatGPT, Gemini and other clients
+
+Once Gusto's tools are in a deployed server (here named `gusto`), any MCP client that can send a header reaches it the way the server's **Connect** tab shows:
+
+- **Endpoint:** `https://<your-ontology-host>/<platform>/gusto/mcp`, MCP over streamable HTTP: JSON-RPC in a POST, one message or a batch. A GET answers 405, as the spec allows a server with no stream to offer.
+- **Header:** `Authorization: Api-Token <ibl.ai platform token>`. The gateway also takes `Token <token>`, and `Bearer <token>`, which it tries as a token and then as an API key. A key comes from **Issue Token** on the server (or **API** in the console); a key for someone else should be issued for **Only the ticked toolsets**.
+- **HTTPS or this machine only.** The gateway takes a credential only over HTTPS (behind a proxy, one that sends `X-Forwarded-Proto: https`) or from the machine it runs on. A browser-based client's `Origin` must be on the server's **Allowed Origins**.
+- **No OAuth.** The server signs callers in by that header alone; it offers no OAuth sign-in to MCP clients. A client that can only do OAuth, or only call servers with no sign-in, cannot use it.
+- **What the client sees:** the tools named `gusto_get_token_info` and so on, only those in the toolsets the key reaches.
+
+The examples use the host `ontology.school.edu`; put your own host, platform and key in their place. Keep the key in an environment variable where the client allows it.
+
+| Client | Sends the header | Reaches a localhost server | Fits |
+| --- | --- | --- | --- |
+| Claude Code | yes | yes | yes |
+| Claude Desktop, claude.ai (custom connector) | yes, as an API key | no: it connects from Anthropic's cloud | yes, on a public HTTPS address on port 443 |
+| Claude Desktop (local config, through `mcp-remote`) | yes | yes | yes |
+| ChatGPT (developer mode app) | no: OAuth or no sign-in only | no | no |
+| OpenAI Responses API (`mcp` tool) | yes, in `headers` | no: it connects from OpenAI | yes, on a public HTTPS address |
+| Gemini CLI | yes | yes | yes |
+| opencode | yes | yes | yes |
+| Cursor | yes | yes | yes |
+| VS Code (Copilot agent mode) | yes | yes | yes |
+
+### Claude Code
+
+```bash
+claude mcp add --transport http gusto https://ontology.school.edu/<platform>/gusto/mcp \
+  --header "Authorization: Api-Token $ONTOLOGY_TOKEN" --scope user
+```
+
+`--scope` is `local` by default (this project, private), `project` (a `.mcp.json` shared through git) or `user` (every project). In `.mcp.json` the same server is `"gusto": {"type": "http", "url": "https://ontology.school.edu/<platform>/gusto/mcp", "headers": {"Authorization": "Api-Token ${ONTOLOGY_TOKEN}"}}` under `mcpServers`. Source: https://code.claude.com/docs/en/mcp
+
+### Claude Desktop and claude.ai (custom connector)
+
+Pro and Max: the connectors page, **+ Add**, **Add custom connector**. Team and Enterprise: **Organization settings > Connectors**, **Add**, **Custom**, **Web** (Owners only). Give the name `Gusto` and the URL `https://ontology.school.edu/<platform>/gusto/mcp`, choose the **API key** sign-in, and send it as a **Custom header** named `Authorization` with the value `Api-Token <ibl.ai platform token>` (or as `Authorization: Bearer` with the key alone, which the gateway also takes).
+
+Claude makes this connection from Anthropic's cloud, not from your computer, so the server must be reachable from the internet over HTTPS on port 443; a localhost or VPN-only server will not work this way. Source: https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp
+
+For a server only your computer reaches, Claude Desktop runs the `mcp-remote` bridge from `claude_desktop_config.json` instead (the value goes in `env` because some clients do not escape spaces in arguments):
+
+```json
+{
+  "mcpServers": {
+    "gusto": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://ontology.school.edu/<platform>/gusto/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://github.com/geelen/mcp-remote
+
+### ChatGPT
+
+ChatGPT's developer-mode apps (custom MCP servers) offer OAuth, no authentication, or either; they cannot send this server's `Api-Token` header, so ChatGPT itself cannot connect to it today. Source: https://developers.openai.com/api/docs/guides/developer-mode
+
+With the OpenAI API, the Responses API's `mcp` tool does send a header. OpenAI calls the server from its own side, so it must be on a public HTTPS address:
+
+```json
+{
+  "model": "<model>",
+  "input": "Which tools do you have from Gusto?",
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "gusto",
+      "server_url": "https://ontology.school.edu/<platform>/gusto/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      },
+      "require_approval": "always"
+    }
+  ]
+}
+```
+
+`require_approval` is `always` by default; `never`, or a list of tool names, relaxes it, and `allowed_tools` keeps the model to some tools. Sources: https://developers.openai.com/api/docs/guides/tools-connectors-mcp and https://developers.openai.com/api/reference/resources/responses/methods/create
+
+### Gemini CLI
+
+`~/.gemini/settings.json` (every project) or `.gemini/settings.json` (this project); `httpUrl` is streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "gusto": {
+      "httpUrl": "https://ontology.school.edu/<platform>/gusto/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://geminicli.com/docs/tools/mcp-server/
+
+### opencode
+
+`opencode.json` in the project, or the global config; current opencode puts servers under `mcp.servers` and needs `oauth: false` for a server signed in by a header, since it tries OAuth on remote servers otherwise:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "gusto": {
+        "type": "remote",
+        "url": "https://ontology.school.edu/<platform>/gusto/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}"
+        }
+      }
+    }
+  }
+}
+```
+
+Source: https://opencode.ai/docs/mcp-servers/
+
+### Cursor
+
+`~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
+
+```json
+{
+  "mcpServers": {
+    "gusto": {
+      "url": "https://ontology.school.edu/<platform>/gusto/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${env:ONTOLOGY_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+Source: https://cursor.com/docs/mcp
+
+### VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json` in the workspace, or the `mcp.json` of your user profile; VS Code asks for the key once and keeps it:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "ontology-token",
+      "description": "ibl.ai platform token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "gusto": {
+      "type": "http",
+      "url": "https://ontology.school.edu/<platform>/gusto/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${input:ontology-token}"
+      }
+    }
+  }
+}
+```
+
+Source: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+
+More, with Codex CLI and your own code: [connecting agents and clients](../guides/connect-agents.md).
+A worked run with a real client, with screenshots: [connecting opencode](../guides/connect-opencode.md).
 
 ## Quirks
 

@@ -4,6 +4,10 @@
 
 ibl.ai/ontology serves Ellucian Banner as 18 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Ellucian Banner with the credentials you gave the server, which stay on it.
 
+**How it was checked:** Vendor sources only: built from the vendor's own documents; no tool has returned data from a live system yet. Details under [What was verified and how](#what-was-verified-and-how).
+
+![The Ellucian Banner tile picked under Systems, beside the HTTP API form it fills: name `ellucian-banner`, base URL `https://integrate.elluciancloud.com`, the sign-in fields, the hint and the first endpoints](screenshots/ellucian-banner.png)
+
 Banner reaches these tools through the same Ethos Integration gateway as Colleague, with the same sign-in and the same resource names. Only the system of record behind Ethos differs.
 
 ## Which tools does it give an agent?
@@ -31,11 +35,261 @@ Banner reaches these tools through the same Ethos Integration gateway as Colleag
 
 In a deployment each tool's name starts with the system's, e.g. `ellucian_banner_list_persons`. Leave out any tool the agents should not have when you add the system.
 
+## Tools in detail
+
+### `ellucian_banner_list_persons`
+
+`GET /api/persons` · reads
+
+Lists people; criteria finds one by a credential or a name.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `offset` | query | no | The number of records to skip; with limit, pages through the list. |
+| `limit` | query | no | How many records to return; the x-max-page-size response header gives the most allowed. |
+| `criteria` | query | no | A JSON filter, e.g. {"credentials":[{"type":"bannerId","value":"0012345"}]} or {"names":[{"lastName":"Rivera"}]}. |
+
+### `ellucian_banner_get_person`
+
+`GET /api/persons/{id}` · reads
+
+Returns one person: names, credentials, emails, phones and addresses.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The record's GUID, as a list returns it in id. |
+
+### `ellucian_banner_list_students`
+
+`GET /api/students` · reads
+
+Lists students with their type, residency and level.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `offset` | query | no | The number of records to skip; with limit, pages through the list. |
+| `limit` | query | no | How many records to return; the x-max-page-size response header gives the most allowed. |
+| `criteria` | query | no | A JSON filter, e.g. {"person":{"id":"<person GUID>"}}. |
+
+### `ellucian_banner_get_student`
+
+`GET /api/students/{id}` · reads
+
+Returns one student record.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The record's GUID, as a list returns it in id. |
+
+### `ellucian_banner_list_academic_periods`
+
+`GET /api/academic-periods` · reads
+
+Lists terms and other academic periods with their dates.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `offset` | query | no | The number of records to skip; with limit, pages through the list. |
+| `limit` | query | no | How many records to return; the x-max-page-size response header gives the most allowed. |
+| `criteria` | query | no | A JSON filter, e.g. {"code":"2027FA"}. |
+
+### `ellucian_banner_list_subjects`
+
+`GET /api/subjects` · reads
+
+Lists subjects, such as MATH or ENGL.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `offset` | query | no | The number of records to skip; with limit, pages through the list. |
+| `limit` | query | no | How many records to return; the x-max-page-size response header gives the most allowed. |
+| `criteria` | query | no | A JSON filter on the resource's fields; leave out to list all. |
+
+### `ellucian_banner_list_courses`
+
+`GET /api/courses` · reads
+
+Lists catalog courses; criteria narrows by subject or number.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `offset` | query | no | The number of records to skip; with limit, pages through the list. |
+| `limit` | query | no | How many records to return; the x-max-page-size response header gives the most allowed. |
+| `criteria` | query | no | A JSON filter, e.g. {"subject":{"id":"<subject GUID>"},"number":"101"}. |
+
+### `ellucian_banner_get_course`
+
+`GET /api/courses/{id}` · reads
+
+Returns one catalog course.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The record's GUID, as a list returns it in id. |
+
+### `ellucian_banner_list_sections`
+
+`GET /api/sections` · reads
+
+Lists course sections; criteria narrows by academic period or course.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `offset` | query | no | The number of records to skip; with limit, pages through the list. |
+| `limit` | query | no | How many records to return; the x-max-page-size response header gives the most allowed. |
+| `criteria` | query | no | A JSON filter, e.g. {"academicPeriod":{"id":"<period GUID>"}} or {"course":{"id":"<course GUID>"}}. |
+
+### `ellucian_banner_get_section`
+
+`GET /api/sections/{id}` · reads
+
+Returns one section: its course, period, dates, credits and status.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `id` | path | yes | The record's GUID, as a list returns it in id. |
+
+### `ellucian_banner_list_section_registrations`
+
+`GET /api/section-registrations` · reads
+
+Lists registrations; criteria narrows to one student or one section.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `offset` | query | no | The number of records to skip; with limit, pages through the list. |
+| `limit` | query | no | How many records to return; the x-max-page-size response header gives the most allowed. |
+| `criteria` | query | no | A JSON filter, e.g. {"registrant":{"id":"<person GUID>"}} or {"section":{"id":"<section GUID>"}}. |
+
+### `ellucian_banner_list_academic_programs`
+
+`GET /api/academic-programs` · reads
+
+Lists the programs of study the institution offers.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `offset` | query | no | The number of records to skip; with limit, pages through the list. |
+| `limit` | query | no | How many records to return; the x-max-page-size response header gives the most allowed. |
+| `criteria` | query | no | A JSON filter on the resource's fields; leave out to list all. |
+
+### `ellucian_banner_list_student_programs`
+
+`GET /api/student-academic-programs` · reads
+
+Lists students' programs of study; criteria narrows to one student.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `offset` | query | no | The number of records to skip; with limit, pages through the list. |
+| `limit` | query | no | How many records to return; the x-max-page-size response header gives the most allowed. |
+| `criteria` | query | no | A JSON filter, e.g. {"student":{"id":"<person GUID>"}}. |
+
+### `ellucian_banner_list_student_gpas`
+
+`GET /api/student-grade-point-averages` · reads
+
+Lists grade point averages; criteria narrows to one student.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `offset` | query | no | The number of records to skip; with limit, pages through the list. |
+| `limit` | query | no | How many records to return; the x-max-page-size response header gives the most allowed. |
+| `criteria` | query | no | A JSON filter, e.g. {"student":{"id":"<person GUID>"}}. |
+
+### `ellucian_banner_list_transcript_grades`
+
+`GET /api/student-transcript-grades` · reads
+
+Lists final grades on transcripts; criteria narrows to one student.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `offset` | query | no | The number of records to skip; with limit, pages through the list. |
+| `limit` | query | no | How many records to return; the x-max-page-size response header gives the most allowed. |
+| `criteria` | query | no | A JSON filter, e.g. {"student":{"id":"<person GUID>"}}. |
+
+### `ellucian_banner_list_instructors`
+
+`GET /api/instructors` · reads
+
+Lists instructors; criteria narrows to one person.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `offset` | query | no | The number of records to skip; with limit, pages through the list. |
+| `limit` | query | no | How many records to return; the x-max-page-size response header gives the most allowed. |
+| `criteria` | query | no | A JSON filter, e.g. {"instructor":{"id":"<person GUID>"}}. |
+
+### `ellucian_banner_list_admission_applications`
+
+`GET /api/admission-applications` · reads
+
+Lists admission applications; criteria narrows to one applicant.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `offset` | query | no | The number of records to skip; with limit, pages through the list. |
+| `limit` | query | no | How many records to return; the x-max-page-size response header gives the most allowed. |
+| `criteria` | query | no | A JSON filter, e.g. {"applicant":{"id":"<person GUID>"}}. |
+
+### `ellucian_banner_list_sites`
+
+`GET /api/sites` · reads
+
+Lists campuses and other sites.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `offset` | query | no | The number of records to skip; with limit, pages through the list. |
+| `limit` | query | no | How many records to return; the x-max-page-size response header gives the most allowed. |
+| `criteria` | query | no | A JSON filter on the resource's fields; leave out to list all. |
+
 ## How does the server sign in?
 
 an API key traded for a short-lived token; token address `/auth`; the key as a bearer to the token address. The server signs in itself and renews the token; an agent never sees it.
 
 What to have ready: The API key of an Ethos Integration application that may read these resources from Banner; Ethos trades it for a five-minute token. Outside the US, end the address in .ca, .ie or .com.au.
+
+What the form asks for once the tile is picked:
+
+- **Upstream Auth** set to **OAuth**, **Sign-in** set to **API key traded for a token**.
+- **Token URL**, filled with `/auth`.
+- **API Key**: the key the vendor issued; it goes to the platform's env file on the server (mode 0600) as `ELLUCIAN_BANNER_OAUTH_CLIENT_SECRET`, which only the gateway reads, never the tool runtime.
+- **Second Key Header (optional)**: left empty.
+
+No secret is ever a tool parameter: an agent never sends, sees or receives one.
+
+## Example
+
+An agent calling `ellucian_banner_list_persons` sends the server this, with the platform key in the header:
+
+```bash
+curl -sS -X POST https://ontology.school.edu/<platform>/ellucian-banner/mcp \
+  -H "Authorization: Api-Token $ONTOLOGY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ellucian_banner_list_persons","arguments":{}}}'
+```
+
+The server makes `GET /api/persons` on Ellucian Banner with its own credentials and answers:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "<Ellucian Banner's JSON answer, as text>"
+      }
+    ]
+  }
+}
+```
+
+The text is Ellucian Banner's own answer, its fields as the vendor documents them (see the sources at the end); this page names none it has not seen. A value in angle brackets is one you supply.
+
+An answer other than 2xx from the vendor comes back as an error in place of the result.
 
 ## What the customer provides
 
@@ -83,6 +337,191 @@ It then shows under **Systems** beside every other system. More in [seeding syst
 ## Connect an agent on os.ibl.ai
 
 Open the deployed server in the console and press **Attach** under **Connect**, pick the agent and the toolsets it may use, then ask the agent a question only this system can answer. The call shows under the server's **Activity** tab. Steps, and the same from the agent's own settings: [connecting agents](../guides/connect-agents.md).
+
+![A deployed server's page, the demo's `institution` server: its endpoint, its tool count and the Connect tab's snippets](screenshots/_deployed-server.png)
+
+![A tool run in the demo server's Playground, with the same sign-in a client would use](screenshots/_playground.png)
+
+## Connect it to Claude, ChatGPT, Gemini and other clients
+
+Once Ellucian Banner's tools are in a deployed server (here named `ellucian-banner`), any MCP client that can send a header reaches it the way the server's **Connect** tab shows:
+
+- **Endpoint:** `https://<your-ontology-host>/<platform>/ellucian-banner/mcp`, MCP over streamable HTTP: JSON-RPC in a POST, one message or a batch. A GET answers 405, as the spec allows a server with no stream to offer.
+- **Header:** `Authorization: Api-Token <ibl.ai platform token>`. The gateway also takes `Token <token>`, and `Bearer <token>`, which it tries as a token and then as an API key. A key comes from **Issue Token** on the server (or **API** in the console); a key for someone else should be issued for **Only the ticked toolsets**.
+- **HTTPS or this machine only.** The gateway takes a credential only over HTTPS (behind a proxy, one that sends `X-Forwarded-Proto: https`) or from the machine it runs on. A browser-based client's `Origin` must be on the server's **Allowed Origins**.
+- **No OAuth.** The server signs callers in by that header alone; it offers no OAuth sign-in to MCP clients. A client that can only do OAuth, or only call servers with no sign-in, cannot use it.
+- **What the client sees:** the tools named `ellucian_banner_list_persons` and so on, only those in the toolsets the key reaches.
+
+The examples use the host `ontology.school.edu`; put your own host, platform and key in their place. Keep the key in an environment variable where the client allows it.
+
+| Client | Sends the header | Reaches a localhost server | Fits |
+| --- | --- | --- | --- |
+| Claude Code | yes | yes | yes |
+| Claude Desktop, claude.ai (custom connector) | yes, as an API key | no: it connects from Anthropic's cloud | yes, on a public HTTPS address on port 443 |
+| Claude Desktop (local config, through `mcp-remote`) | yes | yes | yes |
+| ChatGPT (developer mode app) | no: OAuth or no sign-in only | no | no |
+| OpenAI Responses API (`mcp` tool) | yes, in `headers` | no: it connects from OpenAI | yes, on a public HTTPS address |
+| Gemini CLI | yes | yes | yes |
+| opencode | yes | yes | yes |
+| Cursor | yes | yes | yes |
+| VS Code (Copilot agent mode) | yes | yes | yes |
+
+### Claude Code
+
+```bash
+claude mcp add --transport http ellucian-banner https://ontology.school.edu/<platform>/ellucian-banner/mcp \
+  --header "Authorization: Api-Token $ONTOLOGY_TOKEN" --scope user
+```
+
+`--scope` is `local` by default (this project, private), `project` (a `.mcp.json` shared through git) or `user` (every project). In `.mcp.json` the same server is `"ellucian-banner": {"type": "http", "url": "https://ontology.school.edu/<platform>/ellucian-banner/mcp", "headers": {"Authorization": "Api-Token ${ONTOLOGY_TOKEN}"}}` under `mcpServers`. Source: https://code.claude.com/docs/en/mcp
+
+### Claude Desktop and claude.ai (custom connector)
+
+Pro and Max: the connectors page, **+ Add**, **Add custom connector**. Team and Enterprise: **Organization settings > Connectors**, **Add**, **Custom**, **Web** (Owners only). Give the name `Ellucian Banner` and the URL `https://ontology.school.edu/<platform>/ellucian-banner/mcp`, choose the **API key** sign-in, and send it as a **Custom header** named `Authorization` with the value `Api-Token <ibl.ai platform token>` (or as `Authorization: Bearer` with the key alone, which the gateway also takes).
+
+Claude makes this connection from Anthropic's cloud, not from your computer, so the server must be reachable from the internet over HTTPS on port 443; a localhost or VPN-only server will not work this way. Source: https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp
+
+For a server only your computer reaches, Claude Desktop runs the `mcp-remote` bridge from `claude_desktop_config.json` instead (the value goes in `env` because some clients do not escape spaces in arguments):
+
+```json
+{
+  "mcpServers": {
+    "ellucian-banner": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://ontology.school.edu/<platform>/ellucian-banner/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://github.com/geelen/mcp-remote
+
+### ChatGPT
+
+ChatGPT's developer-mode apps (custom MCP servers) offer OAuth, no authentication, or either; they cannot send this server's `Api-Token` header, so ChatGPT itself cannot connect to it today. Source: https://developers.openai.com/api/docs/guides/developer-mode
+
+With the OpenAI API, the Responses API's `mcp` tool does send a header. OpenAI calls the server from its own side, so it must be on a public HTTPS address:
+
+```json
+{
+  "model": "<model>",
+  "input": "Which tools do you have from Ellucian Banner?",
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "ellucian_banner",
+      "server_url": "https://ontology.school.edu/<platform>/ellucian-banner/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      },
+      "require_approval": "always"
+    }
+  ]
+}
+```
+
+`require_approval` is `always` by default; `never`, or a list of tool names, relaxes it, and `allowed_tools` keeps the model to some tools. Sources: https://developers.openai.com/api/docs/guides/tools-connectors-mcp and https://developers.openai.com/api/reference/resources/responses/methods/create
+
+### Gemini CLI
+
+`~/.gemini/settings.json` (every project) or `.gemini/settings.json` (this project); `httpUrl` is streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "ellucian-banner": {
+      "httpUrl": "https://ontology.school.edu/<platform>/ellucian-banner/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://geminicli.com/docs/tools/mcp-server/
+
+### opencode
+
+`opencode.json` in the project, or the global config; current opencode puts servers under `mcp.servers` and needs `oauth: false` for a server signed in by a header, since it tries OAuth on remote servers otherwise:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "ellucian-banner": {
+        "type": "remote",
+        "url": "https://ontology.school.edu/<platform>/ellucian-banner/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}"
+        }
+      }
+    }
+  }
+}
+```
+
+Source: https://opencode.ai/docs/mcp-servers/
+
+### Cursor
+
+`~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
+
+```json
+{
+  "mcpServers": {
+    "ellucian-banner": {
+      "url": "https://ontology.school.edu/<platform>/ellucian-banner/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${env:ONTOLOGY_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+Source: https://cursor.com/docs/mcp
+
+### VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json` in the workspace, or the `mcp.json` of your user profile; VS Code asks for the key once and keeps it:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "ontology-token",
+      "description": "ibl.ai platform token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "ellucian-banner": {
+      "type": "http",
+      "url": "https://ontology.school.edu/<platform>/ellucian-banner/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${input:ontology-token}"
+      }
+    }
+  }
+}
+```
+
+Source: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+
+More, with Codex CLI and your own code: [connecting agents and clients](../guides/connect-agents.md).
+A worked run with a real client, with screenshots: [connecting opencode](../guides/connect-opencode.md).
 
 ## Quirks
 

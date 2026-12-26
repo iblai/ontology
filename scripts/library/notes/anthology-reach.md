@@ -1,5 +1,7 @@
 # Anthology Reach (Microsoft Dataverse Web API)
 
+Verified: sources
+
 ## What the customer provides
 
 Anthology Reach runs inside the institution's own Microsoft Dynamics 365 / Dataverse environment, so the credentials are Microsoft's, issued by the institution's Microsoft administrators, not by Anthology.

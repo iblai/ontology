@@ -4,6 +4,10 @@
 
 ibl.ai/ontology serves GitHub as 18 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read GitHub with the credentials you gave the server, which stay on it.
 
+**How it was checked:** Live, partly: some tools were called against a live system and answered; the others stand on the vendor's documents. Details under [What was verified and how](#what-was-verified-and-how).
+
+![The GitHub tile picked under Systems, beside the HTTP API form it fills: name `github`, base URL `https://api.github.com`, the sign-in fields, the hint and the first endpoints](screenshots/github.png)
+
 ## Which tools does it give an agent?
 
 | Tool | Request | What it does |
@@ -29,11 +33,303 @@ ibl.ai/ontology serves GitHub as 18 MCP tools from a server you run. An agent on
 
 In a deployment each tool's name starts with the system's, e.g. `github_search_issues`. Leave out any tool the agents should not have when you add the system.
 
+## Tools in detail
+
+### `github_search_issues`
+
+`GET /search/issues` · reads
+
+Searches issues and pull requests with GitHub’s search syntax, e.g. repo:acme/app is:open is:issue label:bug.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `q` | query | no | The query contains one or more search keywords and qualifiers. Qualifiers allow you to limit your search to specific areas of GitHub. The REST API supports the same qualifiers as the web interface for GitHub. To learn more about the format of the query, see [Constructing a search query](https://docs |
+| `sort` | query | no | Sorts the results of your query by the number of `comments`, `reactions`, `reactions-+1`, `reactions--1`, `reactions-smile`, `reactions-thinking_face`, `reactions-heart`, `reactions-tada`, or `interactions`. You can also sort results by how recently the items were `created` or `updated`, Default: [b |
+| `order` | query | no | Determines whether the first search result returned is the highest number of matches (`desc`) or lowest number of matches (`asc`). This parameter is ignored unless you provide `sort`. |
+| `per_page` | query | no | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | query | no | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+### `github_search_code`
+
+`GET /search/code` · reads
+
+Searches code on default branches, e.g. AuthProvider repo:acme/app language:typescript.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `q` | query | no | The query contains one or more search keywords and qualifiers. Qualifiers allow you to limit your search to specific areas of GitHub. The REST API supports the same qualifiers as the web interface for GitHub. To learn more about the format of the query, see [Constructing a search query](https://docs |
+| `per_page` | query | no | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | query | no | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+### `github_list_org_repos`
+
+`GET /orgs/{org}/repos` · reads
+
+Lists an organization’s repositories.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `org` | path | yes | The organization name. The name is not case sensitive. |
+| `type` | query | no | Specifies the types of repositories you want returned. - `all`: All repositories the caller can access in the organization. - `public`: Public repositories. - `private`: Private repositories. - `forks`: Repositories that are forks of another repository. - `sources`: Repositories that are not forks.  |
+| `sort` | query | no | The property to sort the results by. |
+| `direction` | query | no | The order to sort by. Default: `asc` when using `full_name`, otherwise `desc`. |
+| `per_page` | query | no | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | query | no | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+### `github_get_repo`
+
+`GET /repos/{owner}/{repo}` · reads
+
+Returns one repository: description, default branch, visibility, open issue count.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+### `github_get_readme`
+
+`GET /repos/{owner}/{repo}/readme` · reads
+
+Returns a repository’s README, its text Base64-encoded in content.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `ref` | query | no | The name of the commit/branch/tag. Default: the repository’s default branch. |
+
+### `github_get_content`
+
+`GET /repos/{owner}/{repo}/contents/{path}` · reads
+
+Returns a file (Base64-encoded in content) or a directory listing, at a branch, tag or commit given as ref.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `path` | path | yes | path parameter |
+| `ref` | query | no | The name of the commit/branch/tag. Default: the repository’s default branch. |
+
+### `github_list_commits`
+
+`GET /repos/{owner}/{repo}/commits` · reads
+
+Lists commits, newest first, on a branch or touching a path.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `sha` | query | no | SHA or branch to start listing commits from. Default: the repository’s default branch (usually `main`). |
+| `path` | query | no | Only commits containing this file path will be returned. |
+| `author` | query | no | GitHub username or email address to use to filter by commit author. |
+| `since` | query | no | Only show results that were last updated after the given time. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. Due to limitations of Git, timestamps must be between 1970-01-01 and 2099-12-31 (inclusive) or unexpected results may be returned. |
+| `until` | query | no | Only commits before this date will be returned. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. Due to limitations of Git, timestamps must be between 1970-01-01 and 2099-12-31 (inclusive) or unexpected results may be returned. |
+| `per_page` | query | no | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | query | no | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+### `github_list_issues`
+
+`GET /repos/{owner}/{repo}/issues` · reads
+
+Lists a repository’s issues; pull requests come back too, marked by a pull_request key.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `state` | query | no | Indicates the state of the issues to return. |
+| `labels` | query | no | A list of comma separated label names. Example: `bug,ui,@high` |
+| `assignee` | query | no | Can be the name of a user. Pass in `none` for issues with no assigned user, and `*` for issues assigned to any user. |
+| `creator` | query | no | The user that created the issue. |
+| `sort` | query | no | What to sort results by. |
+| `direction` | query | no | The direction to sort the results by. |
+| `since` | query | no | Only show results that were last updated after the given time. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `per_page` | query | no | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | query | no | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+### `github_get_issue`
+
+`GET /repos/{owner}/{repo}/issues/{issue_number}` · reads
+
+Returns one issue or pull request by its number.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `issue_number` | path | yes | The number that identifies the issue. |
+
+### `github_list_issue_comments`
+
+`GET /repos/{owner}/{repo}/issues/{issue_number}/comments` · reads
+
+Lists the comments on an issue or pull request, oldest first.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `issue_number` | path | yes | The number that identifies the issue. |
+| `since` | query | no | Only show results that were last updated after the given time. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `per_page` | query | no | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | query | no | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+### `github_list_pulls`
+
+`GET /repos/{owner}/{repo}/pulls` · reads
+
+Lists a repository’s pull requests.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `state` | query | no | Either `open`, `closed`, or `all` to filter by state. |
+| `base` | query | no | Filter pulls by base branch name. Example: `gh-pages`. |
+| `head` | query | no | Filter pulls by head user or head organization and branch name in the format of `user:ref-name` or `organization:ref-name`. For example: `github:new-script-format` or `octocat:test-branch`. |
+| `sort` | query | no | What to sort results by. `popularity` will sort by the number of comments. `long-running` will sort by date created and will limit the results to pull requests that have been open for more than a month and have had activity within the past month. |
+| `direction` | query | no | The direction of the sort. Default: `desc` when sort is `created` or sort is not specified, otherwise `asc`. |
+| `per_page` | query | no | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | query | no | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+### `github_get_pull`
+
+`GET /repos/{owner}/{repo}/pulls/{pull_number}` · reads
+
+Returns one pull request: branches, mergeable state, additions and deletions.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `pull_number` | path | yes | The number that identifies the pull request. |
+
+### `github_list_pull_files`
+
+`GET /repos/{owner}/{repo}/pulls/{pull_number}/files` · reads
+
+Lists the files a pull request changes, each with its patch.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `pull_number` | path | yes | The number that identifies the pull request. |
+| `per_page` | query | no | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | query | no | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+### `github_list_releases`
+
+`GET /repos/{owner}/{repo}/releases` · reads
+
+Lists a repository’s releases, newest first.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | query | no | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | query | no | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+### `github_list_workflow_runs`
+
+`GET /repos/{owner}/{repo}/actions/runs` · reads
+
+Lists a repository’s GitHub Actions runs, newest first, with each one’s status and conclusion.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `branch` | query | no | Returns workflow runs associated with a branch. Use the name of the branch of the `push`. |
+| `status` | query | no | Returns workflow runs with the check run `status` or `conclusion` that you specify. For example, a conclusion can be `success` or a status can be `in_progress`. Only GitHub Actions can set a status of `waiting`, `pending`, or `requested`. |
+| `event` | query | no | Returns workflow run triggered by the event you specify. For example, `push`, `pull_request` or `issue`. For more information, see "[Events that trigger workflows](https://docs.github.com/actions/automating-your-workflow-with-github-actions/events-that-trigger-workflows)." |
+| `per_page` | query | no | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | query | no | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+### `github_create_issue`
+
+`POST /repos/{owner}/{repo}/issues` · writes: left unticked when the tile fills the form
+
+Opens an issue. Body: {"title", "body" (Markdown), "labels": [], "assignees": []}.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `body` | body | yes | The JSON body to send, as one object. |
+
+### `github_add_issue_comment`
+
+`POST /repos/{owner}/{repo}/issues/{issue_number}/comments` · writes: left unticked when the tile fills the form
+
+Comments on an issue or pull request. Body: {"body"} in Markdown.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `issue_number` | path | yes | The number that identifies the issue. |
+| `body` | body | yes | The JSON body to send, as one object. |
+
+### `github_update_issue`
+
+`PATCH /repos/{owner}/{repo}/issues/{issue_number}` · writes: left unticked when the tile fills the form
+
+Changes an issue: closes or reopens it, relabels or reassigns it. Body: {"state": "closed", "state_reason", "labels", "assignees", "title", "body"}.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `owner` | path | yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | path | yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `issue_number` | path | yes | The number that identifies the issue. |
+| `body` | body | yes | The JSON body to send, as one object. |
+
 ## How does the server sign in?
 
 One fixed header on every call: `Authorization: Bearer <key>`.
 
 What to have ready: A fine-grained personal access token, or a GitHub App installation token, with read access to the repositories (and Issues and Pull requests write access for the writes), from Settings, Developer settings.
+
+What the form asks for once the tile is picked:
+
+- **Upstream Auth Header**, filled with `Authorization: Bearer `: add the key after it. On save the key goes to the platform's env file on the server (mode 0600) as `GITHUB_API_KEY`; the stored definition keeps only `Authorization: Bearer ${GITHUB_API_KEY}`.
+
+No secret is ever a tool parameter: an agent never sends, sees or receives one.
+
+## Example
+
+An agent calling `github_get_repo` sends the server this, with the platform key in the header:
+
+```bash
+curl -sS -X POST https://ontology.school.edu/<platform>/github/mcp \
+  -H "Authorization: Api-Token $ONTOLOGY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"github_get_repo","arguments":{"owner":"cli","repo":"cli"}}}'
+```
+
+The server makes `GET /repos/{owner}/{repo}` on GitHub with its own credentials and answers:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "<GitHub's JSON answer, as text>"
+      }
+    ]
+  }
+}
+```
+
+Recorded answer: 200 with the repository's data (unauthenticated, a public repository), in the live read of 2026-12-26 recorded below.
+
+An answer other than 2xx from the vendor comes back as an error in place of the result.
 
 ## What the customer provides
 
@@ -84,6 +380,191 @@ It then shows under **Systems** beside every other system. More in [seeding syst
 ## Connect an agent on os.ibl.ai
 
 Open the deployed server in the console and press **Attach** under **Connect**, pick the agent and the toolsets it may use, then ask the agent a question only this system can answer. The call shows under the server's **Activity** tab. Steps, and the same from the agent's own settings: [connecting agents](../guides/connect-agents.md).
+
+![A deployed server's page, the demo's `institution` server: its endpoint, its tool count and the Connect tab's snippets](screenshots/_deployed-server.png)
+
+![A tool run in the demo server's Playground, with the same sign-in a client would use](screenshots/_playground.png)
+
+## Connect it to Claude, ChatGPT, Gemini and other clients
+
+Once GitHub's tools are in a deployed server (here named `github`), any MCP client that can send a header reaches it the way the server's **Connect** tab shows:
+
+- **Endpoint:** `https://<your-ontology-host>/<platform>/github/mcp`, MCP over streamable HTTP: JSON-RPC in a POST, one message or a batch. A GET answers 405, as the spec allows a server with no stream to offer.
+- **Header:** `Authorization: Api-Token <ibl.ai platform token>`. The gateway also takes `Token <token>`, and `Bearer <token>`, which it tries as a token and then as an API key. A key comes from **Issue Token** on the server (or **API** in the console); a key for someone else should be issued for **Only the ticked toolsets**.
+- **HTTPS or this machine only.** The gateway takes a credential only over HTTPS (behind a proxy, one that sends `X-Forwarded-Proto: https`) or from the machine it runs on. A browser-based client's `Origin` must be on the server's **Allowed Origins**.
+- **No OAuth.** The server signs callers in by that header alone; it offers no OAuth sign-in to MCP clients. A client that can only do OAuth, or only call servers with no sign-in, cannot use it.
+- **What the client sees:** the tools named `github_search_issues` and so on, only those in the toolsets the key reaches.
+
+The examples use the host `ontology.school.edu`; put your own host, platform and key in their place. Keep the key in an environment variable where the client allows it.
+
+| Client | Sends the header | Reaches a localhost server | Fits |
+| --- | --- | --- | --- |
+| Claude Code | yes | yes | yes |
+| Claude Desktop, claude.ai (custom connector) | yes, as an API key | no: it connects from Anthropic's cloud | yes, on a public HTTPS address on port 443 |
+| Claude Desktop (local config, through `mcp-remote`) | yes | yes | yes |
+| ChatGPT (developer mode app) | no: OAuth or no sign-in only | no | no |
+| OpenAI Responses API (`mcp` tool) | yes, in `headers` | no: it connects from OpenAI | yes, on a public HTTPS address |
+| Gemini CLI | yes | yes | yes |
+| opencode | yes | yes | yes |
+| Cursor | yes | yes | yes |
+| VS Code (Copilot agent mode) | yes | yes | yes |
+
+### Claude Code
+
+```bash
+claude mcp add --transport http github https://ontology.school.edu/<platform>/github/mcp \
+  --header "Authorization: Api-Token $ONTOLOGY_TOKEN" --scope user
+```
+
+`--scope` is `local` by default (this project, private), `project` (a `.mcp.json` shared through git) or `user` (every project). In `.mcp.json` the same server is `"github": {"type": "http", "url": "https://ontology.school.edu/<platform>/github/mcp", "headers": {"Authorization": "Api-Token ${ONTOLOGY_TOKEN}"}}` under `mcpServers`. Source: https://code.claude.com/docs/en/mcp
+
+### Claude Desktop and claude.ai (custom connector)
+
+Pro and Max: the connectors page, **+ Add**, **Add custom connector**. Team and Enterprise: **Organization settings > Connectors**, **Add**, **Custom**, **Web** (Owners only). Give the name `GitHub` and the URL `https://ontology.school.edu/<platform>/github/mcp`, choose the **API key** sign-in, and send it as a **Custom header** named `Authorization` with the value `Api-Token <ibl.ai platform token>` (or as `Authorization: Bearer` with the key alone, which the gateway also takes).
+
+Claude makes this connection from Anthropic's cloud, not from your computer, so the server must be reachable from the internet over HTTPS on port 443; a localhost or VPN-only server will not work this way. Source: https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp
+
+For a server only your computer reaches, Claude Desktop runs the `mcp-remote` bridge from `claude_desktop_config.json` instead (the value goes in `env` because some clients do not escape spaces in arguments):
+
+```json
+{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://ontology.school.edu/<platform>/github/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://github.com/geelen/mcp-remote
+
+### ChatGPT
+
+ChatGPT's developer-mode apps (custom MCP servers) offer OAuth, no authentication, or either; they cannot send this server's `Api-Token` header, so ChatGPT itself cannot connect to it today. Source: https://developers.openai.com/api/docs/guides/developer-mode
+
+With the OpenAI API, the Responses API's `mcp` tool does send a header. OpenAI calls the server from its own side, so it must be on a public HTTPS address:
+
+```json
+{
+  "model": "<model>",
+  "input": "Which tools do you have from GitHub?",
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "github",
+      "server_url": "https://ontology.school.edu/<platform>/github/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      },
+      "require_approval": "always"
+    }
+  ]
+}
+```
+
+`require_approval` is `always` by default; `never`, or a list of tool names, relaxes it, and `allowed_tools` keeps the model to some tools. Sources: https://developers.openai.com/api/docs/guides/tools-connectors-mcp and https://developers.openai.com/api/reference/resources/responses/methods/create
+
+### Gemini CLI
+
+`~/.gemini/settings.json` (every project) or `.gemini/settings.json` (this project); `httpUrl` is streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "github": {
+      "httpUrl": "https://ontology.school.edu/<platform>/github/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://geminicli.com/docs/tools/mcp-server/
+
+### opencode
+
+`opencode.json` in the project, or the global config; current opencode puts servers under `mcp.servers` and needs `oauth: false` for a server signed in by a header, since it tries OAuth on remote servers otherwise:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "github": {
+        "type": "remote",
+        "url": "https://ontology.school.edu/<platform>/github/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}"
+        }
+      }
+    }
+  }
+}
+```
+
+Source: https://opencode.ai/docs/mcp-servers/
+
+### Cursor
+
+`~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
+
+```json
+{
+  "mcpServers": {
+    "github": {
+      "url": "https://ontology.school.edu/<platform>/github/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${env:ONTOLOGY_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+Source: https://cursor.com/docs/mcp
+
+### VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json` in the workspace, or the `mcp.json` of your user profile; VS Code asks for the key once and keeps it:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "ontology-token",
+      "description": "ibl.ai platform token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "github": {
+      "type": "http",
+      "url": "https://ontology.school.edu/<platform>/github/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${input:ontology-token}"
+      }
+    }
+  }
+}
+```
+
+Source: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+
+More, with Codex CLI and your own code: [connecting agents and clients](../guides/connect-agents.md).
+A worked run with a real client, with screenshots: [connecting opencode](../guides/connect-opencode.md).
 
 ## Quirks
 

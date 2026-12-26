@@ -1,0 +1,25 @@
+{
+  "sector": "healthcare-life-sciences",
+  "name": "Healthcare and life sciences",
+  "summary": "Hospitals, payers and research: clinical records over FHIR, the trial registry, the biomedical literature and claims.",
+  "systems": [
+    {
+      "system": "fhir",
+      "baseUrl": "${FHIR_BASE_URL}",
+      "tokenUrl": "${FHIR_TOKEN_URL}",
+      "clientId": "${FHIR_CLIENT_ID}",
+      "clientSecret": "${FHIR_SECRET}"
+    },
+    {
+      "system": "clinicaltrials-gov"
+    },
+    {
+      "system": "pubmed"
+    },
+    {
+      "system": "change-healthcare",
+      "clientId": "${CHANGE_HEALTHCARE_CLIENT_ID}",
+      "clientSecret": "${CHANGE_HEALTHCARE_SECRET}"
+    }
+  ]
+}

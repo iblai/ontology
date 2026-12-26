@@ -1,5 +1,7 @@
 # Jira Cloud (Atlassian)
 
+Verified: live-partly
+
 ## What the customer provides
 
 - **The site address**, e.g. `https://acme.atlassian.net`.

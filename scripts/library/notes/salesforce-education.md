@@ -1,5 +1,7 @@
 # Salesforce Education Cloud
 
+Verified: live-all
+
 ## What the customer provides
 
 - **An External Client App with the client credentials flow.** This is the setup proven live on 2026-12-26 (a Connected App was not needed):
@@ -58,3 +60,9 @@
 - **Developer Edition:** free, and it expires if not logged into. Source: https://developer.salesforce.com/docs/platform/connect-rest-api/guide/quickstart_dev_org.html
 - **Education Cloud trials:** 30 days, from Salesforce's developer free-trials page: https://developer.salesforce.com/free-trials/comparison/education-cloud. That page answered 403 to the fetcher, so the detail is from its search summary.
 - **Trailhead:** its Education Cloud module uses a Developer Edition org with sample data: https://trailhead.salesforce.com/content/learn/modules/education-cloud-basics/see-education-cloud-in-action
+
+## Example call
+
+- Tool: `query`
+- Arguments: `{"q": "SELECT Id, Name, IsActive FROM User ORDER BY Name LIMIT 5"}`
+- Answered: 5 records, against a Developer Edition org on 2026-12-26, as recorded below.

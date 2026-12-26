@@ -1,5 +1,7 @@
 # Skyward SMS 2.0
 
+Verified: sources
+
 The pick file reads Skyward's **LMS API, version 1**, the REST API Skyward's API Server installs beside SMS 2.0 (Student Management or the combined School Management database). The same server also serves a OneRoster 1.1 API at `{API URL}/ims/oneroster/v1p1/`. This file does not cover that API, and it does not cover Skyward Qmlativ.
 
 ## What the customer provides

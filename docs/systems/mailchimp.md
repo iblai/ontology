@@ -4,6 +4,10 @@
 
 ibl.ai/ontology serves Mailchimp as 16 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Mailchimp with the credentials you gave the server, which stay on it.
 
+**How it was checked:** Vendor sources only: built from the vendor's own documents; no tool has returned data from a live system yet. Details under [What was verified and how](#what-was-verified-and-how).
+
+![The Mailchimp tile picked under Systems, beside the HTTP API form it fills: name `mailchimp`, a base URL of the shape `https://us21.api.mailchimp.com/3.0`, the sign-in fields, the hint and the first endpoints](screenshots/mailchimp.png)
+
 ## Which tools does it give an agent?
 
 | Tool | Request | What it does |
@@ -27,11 +31,265 @@ ibl.ai/ontology serves Mailchimp as 16 MCP tools from a server you run. An agent
 
 In a deployment each tool's name starts with the system's, e.g. `mailchimp_ping`. Leave out any tool the agents should not have when you add the system.
 
+## Tools in detail
+
+### `mailchimp_ping`
+
+`GET /ping` · reads
+
+Checks that the key and data center work; answers with a health status only.
+
+It takes no parameters.
+
+### `mailchimp_list_audiences`
+
+`GET /lists` · reads
+
+Lists the account’s audiences (lists) with their member counts and campaign defaults, 10 to a page or up to 1000 by count; offset skips.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `fields` | query | no | A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation. |
+| `count` | query | no | The number of records to return. Default value is 10. Maximum value is 1000 |
+| `offset` | query | no | Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0. |
+| `email` | query | no | Restrict results to lists that include a specific subscriber's email address. |
+| `sort_field` | query | no | Returns files sorted by the specified field. |
+| `sort_dir` | query | no | Determines the order direction for sorted results. |
+| `include_total_contacts` | query | no | Deprecated. Return the total_contacts field in the stats response, which contains an approximate count of subscribed, unsubscribed, and transactional contacts. For a complete audience contact count, use the /audiences endpoint instead. |
+
+### `mailchimp_get_audience`
+
+`GET /lists/{list_id}` · reads
+
+Returns one audience with its stats: members, unsubscribes, open and click rates.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `list_id` | path | yes | The unique ID for the list. |
+| `fields` | query | no | A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation. |
+| `include_total_contacts` | query | no | Deprecated. Return the total_contacts field in the stats response, which contains an approximate count of subscribed, unsubscribed, and transactional contacts. For a complete audience contact count, use the /audiences endpoint instead. |
+
+### `mailchimp_list_members`
+
+`GET /lists/{list_id}/members` · reads
+
+Lists an audience’s contacts, 10 to a page or up to 1000 by count; status is subscribed, unsubscribed, cleaned, pending, transactional or archived; since_last_changed takes ISO 8601.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `list_id` | path | yes | The unique ID for the list. |
+| `fields` | query | no | A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation. |
+| `count` | query | no | The number of records to return. Default value is 10. Maximum value is 1000 |
+| `offset` | query | no | Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0. |
+| `status` | query | no | The subscriber's status. |
+| `since_last_changed` | query | no | Restrict results to subscribers whose information changed after the set timeframe. Uses ISO 8601 time format: 2015-10-21T15:41:36+00:00. |
+| `before_last_changed` | query | no | Restrict results to subscribers whose information changed before the set timeframe. Uses ISO 8601 time format: 2015-10-21T15:41:36+00:00. |
+| `vip_only` | query | no | A filter to return only the list's VIP members. Passing `true` will restrict results to VIP list members, passing `false` will return all list members. |
+| `sort_field` | query | no | Returns files sorted by the specified field. |
+| `sort_dir` | query | no | Determines the order direction for sorted results. |
+
+### `mailchimp_get_member`
+
+`GET /lists/{list_id}/members/{subscriber_hash}` · reads
+
+Returns one contact of an audience; subscriber_hash is the MD5 hash of the lowercase email address, the address itself, or the contact_id.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `list_id` | path | yes | The unique ID for the list. |
+| `subscriber_hash` | path | yes | The MD5 hash of the lowercase version of the list member's email address. This endpoint also accepts a list member's email address or contact_id. |
+| `fields` | query | no | A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation. |
+
+### `mailchimp_list_member_activity`
+
+`GET /lists/{list_id}/members/{subscriber_hash}/activity-feed` · reads
+
+Lists a contact’s recent activity, newest first: opens, clicks, bounces, sign-ups and more.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `list_id` | path | yes | The unique ID for the list. |
+| `subscriber_hash` | path | yes | The MD5 hash of the lowercase version of the list member's email address. This endpoint also accepts a list member's email address or contact_id. |
+| `fields` | query | no | A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation. |
+| `count` | query | no | The number of records to return. Default value is 10. Maximum value is 1000 |
+| `offset` | query | no | Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0. |
+| `activity_filters` | query | no | A comma-separated list of activity filters that correspond to a set of activity types, e.g "?activity_filters=open,bounce,click". |
+
+### `mailchimp_list_member_tags`
+
+`GET /lists/{list_id}/members/{subscriber_hash}/tags` · reads
+
+Lists the tags on one contact.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `list_id` | path | yes | The unique ID for the list. |
+| `subscriber_hash` | path | yes | The MD5 hash of the lowercase version of the list member's email address. This endpoint also accepts a list member's email address or contact_id. |
+| `count` | query | no | The number of records to return. Default value is 10. Maximum value is 1000 |
+| `offset` | query | no | Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0. |
+
+### `mailchimp_search_members`
+
+`GET /search-members` · reads
+
+Searches contacts by an email address or a first or last name across the account, or in one audience by list_id.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `query` | query | no | The search query used to filter results. Query should be a valid email, or a string representing a contact's first or last name. |
+| `list_id` | query | no | The unique id for the list. |
+| `fields` | query | no | A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation. |
+
+### `mailchimp_list_segments`
+
+`GET /lists/{list_id}/segments` · reads
+
+Lists an audience’s segments and tags, with their member counts.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `list_id` | path | yes | The unique ID for the list. |
+| `fields` | query | no | A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation. |
+| `count` | query | no | The number of records to return. Default value is 10. Maximum value is 1000 |
+| `offset` | query | no | Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0. |
+| `type` | query | no | Limit results based on segment type. |
+
+### `mailchimp_list_campaigns`
+
+`GET /campaigns` · reads
+
+Lists campaigns, 10 to a page or up to 1000 by count; status is save, paused, schedule, sending or sent; since_send_time takes ISO 8601.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `fields` | query | no | A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation. |
+| `count` | query | no | The number of records to return. Default value is 10. Maximum value is 1000 |
+| `offset` | query | no | Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0. |
+| `type` | query | no | The campaign type. |
+| `status` | query | no | The status of the campaign. |
+| `since_send_time` | query | no | Restrict the response to campaigns sent after the set time. Uses ISO 8601 time format: 2015-10-21T15:41:36+00:00. |
+| `before_send_time` | query | no | Restrict the response to campaigns sent before the set time. Uses ISO 8601 time format: 2015-10-21T15:41:36+00:00. |
+| `list_id` | query | no | The unique id for the list. |
+| `sort_field` | query | no | Returns files sorted by the specified field. |
+| `sort_dir` | query | no | Determines the order direction for sorted results. |
+
+### `mailchimp_get_campaign`
+
+`GET /campaigns/{campaign_id}` · reads
+
+Returns one campaign: its audience, settings, send time and summary.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `campaign_id` | path | yes | The unique id for the campaign. |
+| `fields` | query | no | A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation. |
+
+### `mailchimp_search_campaigns`
+
+`GET /search-campaigns` · reads
+
+Searches campaigns by a text query.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `query` | query | no | The search query used to filter results. |
+| `fields` | query | no | A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation. |
+
+### `mailchimp_list_reports`
+
+`GET /reports` · reads
+
+Lists the reports of sent campaigns, with opens, clicks, bounces and unsubscribes.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `fields` | query | no | A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation. |
+| `count` | query | no | The number of records to return. Default value is 10. Maximum value is 1000 |
+| `offset` | query | no | Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0. |
+| `type` | query | no | The campaign type. |
+| `since_send_time` | query | no | Restrict the response to campaigns sent after the set time. Uses ISO 8601 time format: 2015-10-21T15:41:36+00:00. |
+| `before_send_time` | query | no | Restrict the response to campaigns sent before the set time. Uses ISO 8601 time format: 2015-10-21T15:41:36+00:00. |
+
+### `mailchimp_get_report`
+
+`GET /reports/{campaign_id}` · reads
+
+Returns one sent campaign’s report: opens, clicks, bounces, unsubscribes, abuse reports and e-commerce revenue.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `campaign_id` | path | yes | The unique id for the campaign. |
+| `fields` | query | no | A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation. |
+
+### `mailchimp_list_email_activity`
+
+`GET /reports/{campaign_id}/email-activity` · reads
+
+Lists what each recipient of a campaign did with it: opens, clicks and bounces, with times.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `campaign_id` | path | yes | The unique id for the campaign. |
+| `fields` | query | no | A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation. |
+| `count` | query | no | The number of records to return. Default value is 10. Maximum value is 1000 |
+| `offset` | query | no | Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0. |
+| `since` | query | no | Restrict results to email activity events that occur after a specific time. Uses ISO 8601 time format: 2015-10-21T15:41:36+00:00. |
+
+### `mailchimp_list_automations`
+
+`GET /automations` · reads
+
+Lists the account’s classic automations and their status.
+
+| Parameter | Where it goes | Required | Note |
+| --- | --- | --- | --- |
+| `count` | query | no | The number of records to return. Default value is 10. Maximum value is 1000 |
+| `offset` | query | no | Used for [pagination](https://mailchimp.com/developer/marketing/docs/methods-parameters/#pagination), this is the number of records from a collection to skip. Default value is 0. |
+| `fields` | query | no | A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation. |
+| `status` | query | no | Restrict the results to automations with the specified status. |
+
 ## How does the server sign in?
 
 One fixed header on every call: `Authorization: Bearer <key>`.
 
 What to have ready: A Marketing API key from Profile, Extras, API keys; its ending after the dash (us21) is your data center, which goes in the base address.
+
+What the form asks for once the tile is picked:
+
+- **Upstream Auth Header**, filled with `Authorization: Bearer `: add the key after it. On save the key goes to the platform's env file on the server (mode 0600) as `MAILCHIMP_API_KEY`; the stored definition keeps only `Authorization: Bearer ${MAILCHIMP_API_KEY}`.
+
+No secret is ever a tool parameter: an agent never sends, sees or receives one.
+
+## Example
+
+An agent calling `mailchimp_ping` sends the server this, with the platform key in the header:
+
+```bash
+curl -sS -X POST https://ontology.school.edu/<platform>/mailchimp/mcp \
+  -H "Authorization: Api-Token $ONTOLOGY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"mailchimp_ping","arguments":{}}}'
+```
+
+The server makes `GET /ping` on Mailchimp with its own credentials and answers:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "<Mailchimp's JSON answer, as text>"
+      }
+    ]
+  }
+}
+```
+
+The text is Mailchimp's own answer, its fields as the vendor documents them (see the sources at the end); this page names none it has not seen. A value in angle brackets is one you supply.
+
+An answer other than 2xx from the vendor comes back as an error in place of the result.
 
 ## What the customer provides
 
@@ -74,6 +332,191 @@ It then shows under **Systems** beside every other system. More in [seeding syst
 ## Connect an agent on os.ibl.ai
 
 Open the deployed server in the console and press **Attach** under **Connect**, pick the agent and the toolsets it may use, then ask the agent a question only this system can answer. The call shows under the server's **Activity** tab. Steps, and the same from the agent's own settings: [connecting agents](../guides/connect-agents.md).
+
+![A deployed server's page, the demo's `institution` server: its endpoint, its tool count and the Connect tab's snippets](screenshots/_deployed-server.png)
+
+![A tool run in the demo server's Playground, with the same sign-in a client would use](screenshots/_playground.png)
+
+## Connect it to Claude, ChatGPT, Gemini and other clients
+
+Once Mailchimp's tools are in a deployed server (here named `mailchimp`), any MCP client that can send a header reaches it the way the server's **Connect** tab shows:
+
+- **Endpoint:** `https://<your-ontology-host>/<platform>/mailchimp/mcp`, MCP over streamable HTTP: JSON-RPC in a POST, one message or a batch. A GET answers 405, as the spec allows a server with no stream to offer.
+- **Header:** `Authorization: Api-Token <ibl.ai platform token>`. The gateway also takes `Token <token>`, and `Bearer <token>`, which it tries as a token and then as an API key. A key comes from **Issue Token** on the server (or **API** in the console); a key for someone else should be issued for **Only the ticked toolsets**.
+- **HTTPS or this machine only.** The gateway takes a credential only over HTTPS (behind a proxy, one that sends `X-Forwarded-Proto: https`) or from the machine it runs on. A browser-based client's `Origin` must be on the server's **Allowed Origins**.
+- **No OAuth.** The server signs callers in by that header alone; it offers no OAuth sign-in to MCP clients. A client that can only do OAuth, or only call servers with no sign-in, cannot use it.
+- **What the client sees:** the tools named `mailchimp_ping` and so on, only those in the toolsets the key reaches.
+
+The examples use the host `ontology.school.edu`; put your own host, platform and key in their place. Keep the key in an environment variable where the client allows it.
+
+| Client | Sends the header | Reaches a localhost server | Fits |
+| --- | --- | --- | --- |
+| Claude Code | yes | yes | yes |
+| Claude Desktop, claude.ai (custom connector) | yes, as an API key | no: it connects from Anthropic's cloud | yes, on a public HTTPS address on port 443 |
+| Claude Desktop (local config, through `mcp-remote`) | yes | yes | yes |
+| ChatGPT (developer mode app) | no: OAuth or no sign-in only | no | no |
+| OpenAI Responses API (`mcp` tool) | yes, in `headers` | no: it connects from OpenAI | yes, on a public HTTPS address |
+| Gemini CLI | yes | yes | yes |
+| opencode | yes | yes | yes |
+| Cursor | yes | yes | yes |
+| VS Code (Copilot agent mode) | yes | yes | yes |
+
+### Claude Code
+
+```bash
+claude mcp add --transport http mailchimp https://ontology.school.edu/<platform>/mailchimp/mcp \
+  --header "Authorization: Api-Token $ONTOLOGY_TOKEN" --scope user
+```
+
+`--scope` is `local` by default (this project, private), `project` (a `.mcp.json` shared through git) or `user` (every project). In `.mcp.json` the same server is `"mailchimp": {"type": "http", "url": "https://ontology.school.edu/<platform>/mailchimp/mcp", "headers": {"Authorization": "Api-Token ${ONTOLOGY_TOKEN}"}}` under `mcpServers`. Source: https://code.claude.com/docs/en/mcp
+
+### Claude Desktop and claude.ai (custom connector)
+
+Pro and Max: the connectors page, **+ Add**, **Add custom connector**. Team and Enterprise: **Organization settings > Connectors**, **Add**, **Custom**, **Web** (Owners only). Give the name `Mailchimp` and the URL `https://ontology.school.edu/<platform>/mailchimp/mcp`, choose the **API key** sign-in, and send it as a **Custom header** named `Authorization` with the value `Api-Token <ibl.ai platform token>` (or as `Authorization: Bearer` with the key alone, which the gateway also takes).
+
+Claude makes this connection from Anthropic's cloud, not from your computer, so the server must be reachable from the internet over HTTPS on port 443; a localhost or VPN-only server will not work this way. Source: https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp
+
+For a server only your computer reaches, Claude Desktop runs the `mcp-remote` bridge from `claude_desktop_config.json` instead (the value goes in `env` because some clients do not escape spaces in arguments):
+
+```json
+{
+  "mcpServers": {
+    "mailchimp": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://ontology.school.edu/<platform>/mailchimp/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://github.com/geelen/mcp-remote
+
+### ChatGPT
+
+ChatGPT's developer-mode apps (custom MCP servers) offer OAuth, no authentication, or either; they cannot send this server's `Api-Token` header, so ChatGPT itself cannot connect to it today. Source: https://developers.openai.com/api/docs/guides/developer-mode
+
+With the OpenAI API, the Responses API's `mcp` tool does send a header. OpenAI calls the server from its own side, so it must be on a public HTTPS address:
+
+```json
+{
+  "model": "<model>",
+  "input": "Which tools do you have from Mailchimp?",
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "mailchimp",
+      "server_url": "https://ontology.school.edu/<platform>/mailchimp/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      },
+      "require_approval": "always"
+    }
+  ]
+}
+```
+
+`require_approval` is `always` by default; `never`, or a list of tool names, relaxes it, and `allowed_tools` keeps the model to some tools. Sources: https://developers.openai.com/api/docs/guides/tools-connectors-mcp and https://developers.openai.com/api/reference/resources/responses/methods/create
+
+### Gemini CLI
+
+`~/.gemini/settings.json` (every project) or `.gemini/settings.json` (this project); `httpUrl` is streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "mailchimp": {
+      "httpUrl": "https://ontology.school.edu/<platform>/mailchimp/mcp",
+      "headers": {
+        "Authorization": "Api-Token <ibl.ai platform token>"
+      }
+    }
+  }
+}
+```
+
+Source: https://geminicli.com/docs/tools/mcp-server/
+
+### opencode
+
+`opencode.json` in the project, or the global config; current opencode puts servers under `mcp.servers` and needs `oauth: false` for a server signed in by a header, since it tries OAuth on remote servers otherwise:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "mailchimp": {
+        "type": "remote",
+        "url": "https://ontology.school.edu/<platform>/mailchimp/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}"
+        }
+      }
+    }
+  }
+}
+```
+
+Source: https://opencode.ai/docs/mcp-servers/
+
+### Cursor
+
+`~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
+
+```json
+{
+  "mcpServers": {
+    "mailchimp": {
+      "url": "https://ontology.school.edu/<platform>/mailchimp/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${env:ONTOLOGY_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+Source: https://cursor.com/docs/mcp
+
+### VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json` in the workspace, or the `mcp.json` of your user profile; VS Code asks for the key once and keeps it:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "ontology-token",
+      "description": "ibl.ai platform token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "mailchimp": {
+      "type": "http",
+      "url": "https://ontology.school.edu/<platform>/mailchimp/mcp",
+      "headers": {
+        "Authorization": "Api-Token ${input:ontology-token}"
+      }
+    }
+  }
+}
+```
+
+Source: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+
+More, with Codex CLI and your own code: [connecting agents and clients](../guides/connect-agents.md).
+A worked run with a real client, with screenshots: [connecting opencode](../guides/connect-opencode.md).
 
 ## Quirks
 
