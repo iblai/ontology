@@ -28,10 +28,13 @@ function entered(ready: ReadyApi): HostApiInput {
   const endpoints = ready.endpoints.map((ep) => ({ ...ep, name: toolName(ready.id, ep.name) }));
   const base = { name: ready.id, baseUrl: ready.baseUrl || ready.example, endpoints };
   if ("header" in ready.auth) return { ...base, authHeader: `${ready.auth.header}key-123456` };
-  const { tokenExample, ...oauth } = ready.auth.oauth;
+  if ("query" in ready.auth) {
+    return { ...base, authHeader: "", authQuery: `${ready.auth.query}=key-123456` };
+  }
+  const { tokenExample, header, ...oauth } = ready.auth.oauth;
   return {
     ...base,
-    authHeader: "",
+    authHeader: header ? `${header}key-123456` : "",
     oauth: {
       ...oauth,
       tokenUrl: oauth.tokenUrl || tokenExample || "",
@@ -119,7 +122,9 @@ describe("the setup steps behind the form’s ?", () => {
       const vendor =
         oauth?.tokenUrl === "https://oauth2.googleapis.com/token"
           ? "google"
-          : oauth?.tokenExample?.includes("login.microsoftonline.com")
+          : // Microsoft Graph only: the steps name Graph permissions, which a Dataverse tile has none of.
+            oauth?.tokenExample?.includes("login.microsoftonline.com") &&
+              oauth.scope === "https://graph.microsoft.com/.default"
             ? "microsoft"
             : undefined;
       const s = setup[id];

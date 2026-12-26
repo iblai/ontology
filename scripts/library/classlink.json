@@ -1,0 +1,231 @@
+{
+  "id": "classlink",
+  "name": "ClassLink Roster Server",
+  "abbr": "CL",
+  "color": "#1B75BB",
+  "baseUrl": "",
+  "example": "https://oneroster-proxy.classlink.io/YOUR_APP_ID/ims/oneroster/v1p1",
+  "hint": "The access token and application ID from the OneRoster module of the ClassLink Developer Console, once the district has granted your application access to its Roster Server.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "list_schools",
+      "method": "GET",
+      "path": "/schools",
+      "description": "Lists the district's schools.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"],
+      "notes": {
+        "limit": "How many records to return; the OneRoster default is 100.",
+        "offset": "The index of the first record to return, from 0; with limit, pages through the list.",
+        "filter": "A OneRoster filter, e.g. familyName='Rivera' or role='student'; join two with AND or OR.",
+        "sort": "A field to sort on, e.g. familyName.",
+        "orderBy": "asc or desc, with sort.",
+        "fields": "A comma-separated list of the fields to return, e.g. givenName,familyName."
+      }
+    },
+    {
+      "name": "get_school",
+      "method": "GET",
+      "path": "/schools/{id}",
+      "description": "Returns one school.",
+      "query": [],
+      "notes": {
+        "id": "The school's sourcedId."
+      }
+    },
+    {
+      "name": "list_school_classes",
+      "method": "GET",
+      "path": "/schools/{id}/classes",
+      "description": "Lists the classes taught at a school.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"],
+      "notes": {
+        "limit": "How many records to return; the OneRoster default is 100.",
+        "offset": "The index of the first record to return, from 0; with limit, pages through the list.",
+        "filter": "A OneRoster filter, e.g. familyName='Rivera' or role='student'; join two with AND or OR.",
+        "sort": "A field to sort on, e.g. familyName.",
+        "orderBy": "asc or desc, with sort.",
+        "fields": "A comma-separated list of the fields to return, e.g. givenName,familyName.",
+        "id": "The school's sourcedId."
+      }
+    },
+    {
+      "name": "list_users",
+      "method": "GET",
+      "path": "/users",
+      "description": "Lists users of every role; filter narrows them, e.g. role='teacher' or email='a@school.org'.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"],
+      "notes": {
+        "limit": "How many records to return; the OneRoster default is 100.",
+        "offset": "The index of the first record to return, from 0; with limit, pages through the list.",
+        "filter": "A OneRoster filter, e.g. familyName='Rivera' or role='student'; join two with AND or OR.",
+        "sort": "A field to sort on, e.g. familyName.",
+        "orderBy": "asc or desc, with sort.",
+        "fields": "A comma-separated list of the fields to return, e.g. givenName,familyName."
+      }
+    },
+    {
+      "name": "get_user",
+      "method": "GET",
+      "path": "/users/{id}",
+      "description": "Returns one user: name, role, email, identifiers and the orgs they belong to.",
+      "query": [],
+      "notes": {
+        "id": "The user's sourcedId."
+      }
+    },
+    {
+      "name": "list_user_classes",
+      "method": "GET",
+      "path": "/users/{id}/classes",
+      "description": "Lists the classes a user attends or teaches.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"],
+      "notes": {
+        "limit": "How many records to return; the OneRoster default is 100.",
+        "offset": "The index of the first record to return, from 0; with limit, pages through the list.",
+        "filter": "A OneRoster filter, e.g. familyName='Rivera' or role='student'; join two with AND or OR.",
+        "sort": "A field to sort on, e.g. familyName.",
+        "orderBy": "asc or desc, with sort.",
+        "fields": "A comma-separated list of the fields to return, e.g. givenName,familyName.",
+        "id": "The user's sourcedId."
+      }
+    },
+    {
+      "name": "list_students",
+      "method": "GET",
+      "path": "/students",
+      "description": "Lists students.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"],
+      "notes": {
+        "limit": "How many records to return; the OneRoster default is 100.",
+        "offset": "The index of the first record to return, from 0; with limit, pages through the list.",
+        "filter": "A OneRoster filter, e.g. familyName='Rivera' or role='student'; join two with AND or OR.",
+        "sort": "A field to sort on, e.g. familyName.",
+        "orderBy": "asc or desc, with sort.",
+        "fields": "A comma-separated list of the fields to return, e.g. givenName,familyName."
+      }
+    },
+    {
+      "name": "list_student_classes",
+      "method": "GET",
+      "path": "/students/{id}/classes",
+      "description": "Lists the classes a student is taking.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"],
+      "notes": {
+        "limit": "How many records to return; the OneRoster default is 100.",
+        "offset": "The index of the first record to return, from 0; with limit, pages through the list.",
+        "filter": "A OneRoster filter, e.g. familyName='Rivera' or role='student'; join two with AND or OR.",
+        "sort": "A field to sort on, e.g. familyName.",
+        "orderBy": "asc or desc, with sort.",
+        "fields": "A comma-separated list of the fields to return, e.g. givenName,familyName.",
+        "id": "The student's sourcedId."
+      }
+    },
+    {
+      "name": "list_classes",
+      "method": "GET",
+      "path": "/classes",
+      "description": "Lists classes (sections).",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"],
+      "notes": {
+        "limit": "How many records to return; the OneRoster default is 100.",
+        "offset": "The index of the first record to return, from 0; with limit, pages through the list.",
+        "filter": "A OneRoster filter, e.g. familyName='Rivera' or role='student'; join two with AND or OR.",
+        "sort": "A field to sort on, e.g. familyName.",
+        "orderBy": "asc or desc, with sort.",
+        "fields": "A comma-separated list of the fields to return, e.g. givenName,familyName."
+      }
+    },
+    {
+      "name": "get_class",
+      "method": "GET",
+      "path": "/classes/{id}",
+      "description": "Returns one class: title, course, school, terms and periods.",
+      "query": [],
+      "notes": {
+        "id": "The class's sourcedId."
+      }
+    },
+    {
+      "name": "list_class_students",
+      "method": "GET",
+      "path": "/classes/{id}/students",
+      "description": "Lists the students in a class.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"],
+      "notes": {
+        "limit": "How many records to return; the OneRoster default is 100.",
+        "offset": "The index of the first record to return, from 0; with limit, pages through the list.",
+        "filter": "A OneRoster filter, e.g. familyName='Rivera' or role='student'; join two with AND or OR.",
+        "sort": "A field to sort on, e.g. familyName.",
+        "orderBy": "asc or desc, with sort.",
+        "fields": "A comma-separated list of the fields to return, e.g. givenName,familyName.",
+        "id": "The class's sourcedId."
+      }
+    },
+    {
+      "name": "list_class_teachers",
+      "method": "GET",
+      "path": "/classes/{id}/teachers",
+      "description": "Lists the teachers of a class.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"],
+      "notes": {
+        "limit": "How many records to return; the OneRoster default is 100.",
+        "offset": "The index of the first record to return, from 0; with limit, pages through the list.",
+        "filter": "A OneRoster filter, e.g. familyName='Rivera' or role='student'; join two with AND or OR.",
+        "sort": "A field to sort on, e.g. familyName.",
+        "orderBy": "asc or desc, with sort.",
+        "fields": "A comma-separated list of the fields to return, e.g. givenName,familyName.",
+        "id": "The class's sourcedId."
+      }
+    },
+    {
+      "name": "list_enrollments",
+      "method": "GET",
+      "path": "/enrollments",
+      "description": "Lists enrollments: who is in which class, in which role; filter narrows them, e.g. role='student'.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"],
+      "notes": {
+        "limit": "How many records to return; the OneRoster default is 100.",
+        "offset": "The index of the first record to return, from 0; with limit, pages through the list.",
+        "filter": "A OneRoster filter, e.g. familyName='Rivera' or role='student'; join two with AND or OR.",
+        "sort": "A field to sort on, e.g. familyName.",
+        "orderBy": "asc or desc, with sort.",
+        "fields": "A comma-separated list of the fields to return, e.g. givenName,familyName."
+      }
+    },
+    {
+      "name": "list_academic_sessions",
+      "method": "GET",
+      "path": "/academicSessions",
+      "description": "Lists terms, semesters, grading periods and school years with their dates.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"],
+      "notes": {
+        "limit": "How many records to return; the OneRoster default is 100.",
+        "offset": "The index of the first record to return, from 0; with limit, pages through the list.",
+        "filter": "A OneRoster filter, e.g. familyName='Rivera' or role='student'; join two with AND or OR.",
+        "sort": "A field to sort on, e.g. familyName.",
+        "orderBy": "asc or desc, with sort.",
+        "fields": "A comma-separated list of the fields to return, e.g. givenName,familyName."
+      }
+    },
+    {
+      "name": "list_courses",
+      "method": "GET",
+      "path": "/courses",
+      "description": "Lists courses.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"],
+      "notes": {
+        "limit": "How many records to return; the OneRoster default is 100.",
+        "offset": "The index of the first record to return, from 0; with limit, pages through the list.",
+        "filter": "A OneRoster filter, e.g. familyName='Rivera' or role='student'; join two with AND or OR.",
+        "sort": "A field to sort on, e.g. familyName.",
+        "orderBy": "asc or desc, with sort.",
+        "fields": "A comma-separated list of the fields to return, e.g. givenName,familyName."
+      }
+    }
+  ]
+}

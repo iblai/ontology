@@ -1,0 +1,103 @@
+{
+  "id": "okta",
+  "name": "Okta",
+  "abbr": "Ok",
+  "color": "#007DC1",
+  "baseUrl": "",
+  "example": "https://acme.okta.com",
+  "hint": "Your Okta org’s address and an API token from the Admin Console (Security, API, Tokens, Create token), made by an admin whose role covers what the tools read and change.",
+  "auth": {
+    "header": "Authorization: SSWS "
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /api/v1/users",
+      "name": "list_users",
+      "says": "Finds users: q matches the start of a name or email; search takes an expression, e.g. profile.department eq \"Finance\" and status eq \"ACTIVE\". Page with the after cursor in the Link header.",
+      "query": ["q", "search", "filter", "limit", "after", "sortBy", "sortOrder"]
+    },
+    {
+      "op": "GET /api/v1/users/{id}",
+      "name": "get_user",
+      "says": "Returns one user by ID or login: status, profile, last login and password change dates.",
+      "query": []
+    },
+    {
+      "op": "GET /api/v1/users/{id}/groups",
+      "name": "list_user_groups",
+      "says": "Lists the groups a user belongs to.",
+      "query": []
+    },
+    {
+      "op": "GET /api/v1/users/{id}/appLinks",
+      "name": "list_user_apps",
+      "says": "Lists the apps assigned to a user, as their dashboard shows them.",
+      "query": []
+    },
+    {
+      "op": "GET /api/v1/users/{userId}/factors",
+      "name": "list_user_factors",
+      "says": "Lists the sign-in factors a user has enrolled, e.g. Okta Verify, SMS, WebAuthn.",
+      "query": []
+    },
+    {
+      "op": "GET /api/v1/groups",
+      "name": "list_groups",
+      "says": "Finds groups; q matches the start of a name, search takes an expression, e.g. type eq \"OKTA_GROUP\".",
+      "query": ["q", "search", "limit", "after"]
+    },
+    {
+      "op": "GET /api/v1/groups/{groupId}",
+      "name": "get_group",
+      "says": "Returns one group.",
+      "query": []
+    },
+    {
+      "op": "GET /api/v1/groups/{groupId}/users",
+      "name": "list_group_members",
+      "says": "Lists a group’s members.",
+      "query": ["limit", "after"]
+    },
+    {
+      "op": "GET /api/v1/apps",
+      "name": "list_apps",
+      "says": "Lists the org’s applications; q matches an app’s name or label.",
+      "query": ["q", "filter", "limit", "after"]
+    },
+    {
+      "op": "GET /api/v1/apps/{appId}/users",
+      "name": "list_app_users",
+      "says": "Lists the users assigned to an application.",
+      "query": ["q", "limit", "after"]
+    },
+    {
+      "op": "GET /api/v1/logs",
+      "name": "list_log_events",
+      "says": "Reads the System Log, e.g. a user’s failed sign-ins: filter takes an expression such as actor.alternateId eq \"dana@acme.com\" and outcome.result eq \"FAILURE\"; since and until are ISO times.",
+      "query": ["since", "until", "filter", "q", "limit", "sortOrder", "after"]
+    },
+    {
+      "op": "POST /api/v1/users/{id}/lifecycle/unlock",
+      "name": "unlock_user",
+      "says": "Unlocks a user locked out by failed sign-ins, returning them to ACTIVE.",
+      "query": []
+    },
+    {
+      "op": "POST /api/v1/users/{id}/lifecycle/reset_password",
+      "name": "reset_password",
+      "says": "Starts a password reset; with sendEmail true Okta emails the user a reset link, otherwise the link comes back to hand over.",
+      "query": ["sendEmail", "revokeSessions"]
+    },
+    {
+      "op": "PUT /api/v1/groups/{groupId}/users/{userId}",
+      "name": "add_user_to_group",
+      "says": "Adds a user to a group, and so to the apps the group grants.",
+      "query": []
+    }
+  ]
+}

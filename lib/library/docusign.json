@@ -1,0 +1,201 @@
+{
+  "id": "docusign",
+  "name": "DocuSign eSignature",
+  "abbr": "Ds",
+  "color": "#4C00FF",
+  "baseUrl": "",
+  "example": "https://na3.docusign.net/restapi",
+  "hint": "An integration key and its secret, a refresh token granted with the signature and extended scopes, and the account’s ID and base URI (the base_uri from /oauth/userinfo, plus /restapi).",
+  "auth": {
+    "oauth": {
+      "grant": "refresh_token",
+      "tokenUrl": "https://account.docusign.com/oauth/token",
+      "clientAuth": "basic",
+      "scope": ""
+    }
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/docusign/OpenAPI-Specifications/master/esignature.rest.swagger-v2.1.json",
+      "version": "v2.1"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "list_envelopes",
+      "method": "GET",
+      "path": "/v2.1/accounts/{accountId}/envelopes",
+      "description": "Lists envelopes whose status changed since from_date (required, ISO 8601); status narrows to e.g. sent,delivered,completed,declined,voided, and search_text is free text.",
+      "query": [
+        "from_date",
+        "to_date",
+        "status",
+        "search_text",
+        "folder_types",
+        "include",
+        "order",
+        "order_by",
+        "count",
+        "start_position"
+      ],
+      "notes": {
+        "accountId": "The external account number (int) or account ID GUID.",
+        "from_date": "Specifies the date and time to start looking for status changes. This parameter is required unless `envelopeIds` or `transactionIds` are set. Although you can use any date format supported by the .NET system library's [`DateTime.Parse()`][msoft] function, Docusign recommends using [ISO 8601][] forma",
+        "to_date": "Specifies the date and time to stop looking for status changes. The default is the current date and time. Although you can use any date format supported by the .NET system library's [`DateTime.Parse()`][msoft] function, Docusign recommends using [ISO 8601][] format dates with an explicit time zone o",
+        "status": "A comma-separated list of current envelope statuses to be included in the response. Valid values: * `completed` * `created` * `declined` * `deleted` * `delivered` * `processing` * `sent` * `signed` * `timedout` * `voided` The `any` value is equivalent to any status.",
+        "search_text": "Free text search criteria that you can use to filter the list of envelopes that is returned.",
+        "folder_types": "Returns the envelopes from folders of a specific type. Enter as a comma-separated list of the following values: - `normal` - `inbox` - `sentitems` - `draft` - `templates`",
+        "include": "Specifies additional information to return about the envelopes. Use a comma-separated list, such as `folders, recipients` to specify information. Valid values are: - `custom_fields`: The custom fields associated with the envelope. - `documents`: The documents associated with the envelope. - `attachm",
+        "order": "Returns envelopes in either ascending (`asc`) or descending (`desc`) order.",
+        "order_by": "Sorts results according to a specific property. Valid values: - `last_modified` - `action_required` - `created` - `completed` - `envelope_name` - `expire` - `sent` - `signer_list` - `status` - `subject` - `user_name` - `status_changed` - `last_modified`",
+        "count": "The maximum number of results to return. The maximum value is 1000. To get the next or previous set of envelopes, use `nextUri` or `previousUri` from the response.",
+        "start_position": "The zero-based index of the result from which to start returning results. Use with `count` to limit the number of results. The default value is `0`."
+      }
+    },
+    {
+      "name": "get_envelope",
+      "method": "GET",
+      "path": "/v2.1/accounts/{accountId}/envelopes/{envelopeId}",
+      "description": "Returns one envelope: its status, subject, sender and the times it was sent, delivered and completed; include adds e.g. recipients,documents,custom_fields.",
+      "query": ["include"],
+      "notes": {
+        "accountId": "The external account number (int) or account ID GUID.",
+        "envelopeId": "The envelope's GUID. Example: `93be49ab-xxxx-xxxx-xxxx-f752070d71ec`",
+        "include": "Specifies additional information about the envelope to return. Enter a comma-separated list, such as `tabs,recipients`. Valid values are: - `custom_fields`: The custom fields associated with the envelope. - `documents`: The documents associated with the envelope. - `attachments`: The attachments ass"
+      }
+    },
+    {
+      "name": "list_recipients",
+      "method": "GET",
+      "path": "/v2.1/accounts/{accountId}/envelopes/{envelopeId}/recipients",
+      "description": "Lists an envelope’s recipients and where each stands: sent, delivered, signed, declined, with times and any decline reason.",
+      "query": ["include_tabs", "include_extended"],
+      "notes": {
+        "accountId": "The external account number (int) or account ID GUID.",
+        "envelopeId": "The envelope's GUID. Example: `93be49ab-xxxx-xxxx-xxxx-f752070d71ec`",
+        "include_tabs": "When **true,** the tab information associated with the recipient is included in the response.",
+        "include_extended": "When **true,** the extended properties are included in the response."
+      }
+    },
+    {
+      "name": "list_documents",
+      "method": "GET",
+      "path": "/v2.1/accounts/{accountId}/envelopes/{envelopeId}/documents",
+      "description": "Lists an envelope’s documents: their IDs, names and order.",
+      "query": [],
+      "notes": {
+        "accountId": "The external account number (int) or account ID GUID.",
+        "envelopeId": "The envelope's GUID. Example: `93be49ab-xxxx-xxxx-xxxx-f752070d71ec`"
+      }
+    },
+    {
+      "name": "get_form_data",
+      "method": "GET",
+      "path": "/v2.1/accounts/{accountId}/envelopes/{envelopeId}/form_data",
+      "description": "Returns the values recipients entered into an envelope’s fields.",
+      "query": [],
+      "notes": {
+        "accountId": "The external account number (int) or account ID GUID.",
+        "envelopeId": "The envelope's GUID. Example: `93be49ab-xxxx-xxxx-xxxx-f752070d71ec`"
+      }
+    },
+    {
+      "name": "get_envelope_custom_fields",
+      "method": "GET",
+      "path": "/v2.1/accounts/{accountId}/envelopes/{envelopeId}/custom_fields",
+      "description": "Returns an envelope’s custom fields: the sender’s own metadata, such as a contract or deal number.",
+      "query": [],
+      "notes": {
+        "accountId": "The external account number (int) or account ID GUID.",
+        "envelopeId": "The envelope's GUID. Example: `93be49ab-xxxx-xxxx-xxxx-f752070d71ec`"
+      }
+    },
+    {
+      "name": "list_audit_events",
+      "method": "GET",
+      "path": "/v2.1/accounts/{accountId}/envelopes/{envelopeId}/audit_events",
+      "description": "Lists an envelope’s history: who sent, viewed, signed or changed it, and when.",
+      "query": [],
+      "notes": {
+        "accountId": "The external account number (int) or account ID GUID.",
+        "envelopeId": "The envelope's GUID. Example: `93be49ab-xxxx-xxxx-xxxx-f752070d71ec`"
+      }
+    },
+    {
+      "name": "list_templates",
+      "method": "GET",
+      "path": "/v2.1/accounts/{accountId}/templates",
+      "description": "Lists the account’s templates; search_text matches a template’s name.",
+      "query": ["search_text", "folder_ids", "order", "order_by", "count", "start_position"],
+      "notes": {
+        "accountId": "The external account number (int) or account ID GUID.",
+        "search_text": "The text to use to search the names of templates. Limit: 48 characters.",
+        "folder_ids": "A comma-separated list of folder ID GUIDs.",
+        "order": "Specifies the sort order of the search results. Valid values are: - `asc`: Ascending (A to Z) - `desc`: Descending (Z to A)",
+        "order_by": "Specifies how the search results are listed. Valid values are: - `name`: template name - `modified`: date/time template was last modified - `used`: date/time the template was last used.",
+        "count": "The maximum number of results to return. Use `start_position` to specify the number of results to skip. **Note:** If the `count` parameter is not used, `listTemplates` has a default limit of 2,000 templates. If the account has more than 2,000 templates, `listTemplates` will return the first 2,000 te",
+        "start_position": "The zero-based index of the result from which to start returning results. Use with `count` to limit the number of results. The default value is `0`."
+      }
+    },
+    {
+      "name": "get_template",
+      "method": "GET",
+      "path": "/v2.1/accounts/{accountId}/templates/{templateId}",
+      "description": "Returns one template with its roles and documents.",
+      "query": ["include"],
+      "notes": {
+        "accountId": "The external account number (int) or account ID GUID.",
+        "templateId": "The ID of the template.",
+        "include": "A comma-separated list of additional template attributes to include in the response. Valid values are: - `powerforms`: Includes information about PowerForms. - `tabs`: Includes information about tabs. - `documents`: Includes information about documents. - `favorite_template_status`: : Includes the t"
+      }
+    },
+    {
+      "name": "list_folders",
+      "method": "GET",
+      "path": "/v2.1/accounts/{accountId}/folders",
+      "description": "Lists the account’s folders: inbox, sent items, drafts and the ones users made.",
+      "query": ["include", "count", "start_position"],
+      "notes": {
+        "accountId": "The external account number (int) or account ID GUID.",
+        "include": "A comma-separated list of folder types to include in the response. Valid values are: - `envelope_folders`: Returns a list of envelope folders. (Default) - `template_folders`: Returns a list of template folders. - `shared_template_folders`: Returns a list of shared template folders.",
+        "count": "The maximum number of results to return.",
+        "start_position": "The zero-based index of the result from which to start returning results. The default value is `0`."
+      }
+    },
+    {
+      "name": "list_users",
+      "method": "GET",
+      "path": "/v2.1/accounts/{accountId}/users",
+      "description": "Lists the account’s users; email_substring matches part of an address.",
+      "query": ["email", "email_substring", "status", "count", "start_position"],
+      "notes": {
+        "accountId": "(Required) The external account number (int) or account ID GUID.",
+        "email": "Filters results based on the email address associated with the user that you want to return. **Note:** You can use either this parameter or the `email_substring` parameter, but not both. For older accounts, this parameter might return multiple users who are associated with a single email address.",
+        "email_substring": "Filters results based on a fragment of an email address. For example, you could enter `gmail.com` to return all users who have Gmail addresses. **Note:** You do not use a wildcard character with this parameter. You can use either this parameter or the `email` parameter, but not both.",
+        "status": "Filters results by user account status. A comma-separated list of any of the following: * `ActivationRequired` * `ActivationSent` * `Active` * `Closed` * `Disabled`",
+        "count": "The maximum number of results to return. Use `start_position` to specify the number of results to skip. Valid values: `1` to `100`",
+        "start_position": "The zero-based index of the result from which to start returning results. Use with `count` to limit the number of results. The default value is `0`."
+      }
+    },
+    {
+      "name": "get_account",
+      "method": "GET",
+      "path": "/v2.1/accounts/{accountId}",
+      "description": "Returns the account: its name, plan and envelope usage.",
+      "query": [],
+      "notes": {
+        "accountId": "The external account number (int) or account ID GUID."
+      }
+    },
+    {
+      "name": "create_envelope",
+      "method": "POST",
+      "path": "/v2.1/accounts/{accountId}/envelopes",
+      "description": "Creates an envelope from a template; status created keeps it a draft, status sent emails it to the signers at once. Body: {\"templateId\", \"templateRoles\": [{\"roleName\", \"name\", \"email\"}], \"emailSubject\", \"status\": \"created\"}.",
+      "query": [],
+      "notes": {
+        "accountId": "The external account number (int) or account ID GUID."
+      }
+    }
+  ]
+}

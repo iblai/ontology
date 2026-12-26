@@ -10,7 +10,7 @@ import { readEnv } from "./files";
 import type { Scope } from "./grants";
 import { callLocal, filesTools } from "./local";
 import { record } from "./log";
-import { forget, forgetsOf, liveTokens, tokenFor } from "./oauth";
+import { forget, forgetsOf, liveTokens, oauth1For, tokenFor } from "./oauth";
 import { agentName } from "./openapi";
 import { SEMANTIC_TOOLS, SEMANTIC_TOOLSET, callSemantic, semanticReady } from "./semantic";
 import type { Serving } from "./servers";
@@ -329,7 +329,8 @@ function withDollars(args: Record<string, unknown>, dollars: string[]): Record<s
   return sent;
 }
 
-// "Bearer <token>" for an OAuth API's tool. A plain Error: the agent reads why there is none.
+// "Bearer <token>" for an OAuth API's tool, or an OAuth 1.0a header made for this call. A plain
+// Error: the agent reads why there is none.
 async function bearerOf(name: string): Promise<string> {
   try {
     // Counted before the API is read: a sign-in changed meanwhile leaves no token kept.
@@ -338,6 +339,7 @@ async function bearerOf(name: string): Promise<string> {
     if (!api?.oauth) {
       throw new Error(`${name} no longer signs in with OAuth: save this server again.`);
     }
+    if (api.oauth.grant === "oauth1") return await oauth1For({ name, oauth: api.oauth });
     return `Bearer ${await tokenFor({ name, baseUrl: api.baseUrl, oauth: api.oauth, since })}`;
   } catch (error) {
     throw new Error(error instanceof Error ? error.message : String(error));

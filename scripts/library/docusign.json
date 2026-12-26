@@ -1,0 +1,113 @@
+{
+  "id": "docusign",
+  "name": "DocuSign eSignature",
+  "abbr": "Ds",
+  "color": "#4C00FF",
+  "baseUrl": "",
+  "example": "https://na3.docusign.net/restapi",
+  "hint": "An integration key and its secret, a refresh token granted with the signature and extended scopes, and the account’s ID and base URI (the base_uri from /oauth/userinfo, plus /restapi).",
+  "auth": {
+    "oauth": {
+      "grant": "refresh_token",
+      "tokenUrl": "https://account.docusign.com/oauth/token",
+      "clientAuth": "basic",
+      "scope": ""
+    }
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/docusign/OpenAPI-Specifications/master/esignature.rest.swagger-v2.1.json"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /v2.1/accounts/{accountId}/envelopes",
+      "name": "list_envelopes",
+      "says": "Lists envelopes whose status changed since from_date (required, ISO 8601); status narrows to e.g. sent,delivered,completed,declined,voided, and search_text is free text.",
+      "query": [
+        "from_date",
+        "to_date",
+        "status",
+        "search_text",
+        "folder_types",
+        "include",
+        "order",
+        "order_by",
+        "count",
+        "start_position"
+      ]
+    },
+    {
+      "op": "GET /v2.1/accounts/{accountId}/envelopes/{envelopeId}",
+      "name": "get_envelope",
+      "says": "Returns one envelope: its status, subject, sender and the times it was sent, delivered and completed; include adds e.g. recipients,documents,custom_fields.",
+      "query": ["include"]
+    },
+    {
+      "op": "GET /v2.1/accounts/{accountId}/envelopes/{envelopeId}/recipients",
+      "name": "list_recipients",
+      "says": "Lists an envelope’s recipients and where each stands: sent, delivered, signed, declined, with times and any decline reason.",
+      "query": ["include_tabs", "include_extended"]
+    },
+    {
+      "op": "GET /v2.1/accounts/{accountId}/envelopes/{envelopeId}/documents",
+      "name": "list_documents",
+      "says": "Lists an envelope’s documents: their IDs, names and order.",
+      "query": []
+    },
+    {
+      "op": "GET /v2.1/accounts/{accountId}/envelopes/{envelopeId}/form_data",
+      "name": "get_form_data",
+      "says": "Returns the values recipients entered into an envelope’s fields.",
+      "query": []
+    },
+    {
+      "op": "GET /v2.1/accounts/{accountId}/envelopes/{envelopeId}/custom_fields",
+      "name": "get_envelope_custom_fields",
+      "says": "Returns an envelope’s custom fields: the sender’s own metadata, such as a contract or deal number.",
+      "query": []
+    },
+    {
+      "op": "GET /v2.1/accounts/{accountId}/envelopes/{envelopeId}/audit_events",
+      "name": "list_audit_events",
+      "says": "Lists an envelope’s history: who sent, viewed, signed or changed it, and when.",
+      "query": []
+    },
+    {
+      "op": "GET /v2.1/accounts/{accountId}/templates",
+      "name": "list_templates",
+      "says": "Lists the account’s templates; search_text matches a template’s name.",
+      "query": ["search_text", "folder_ids", "order", "order_by", "count", "start_position"]
+    },
+    {
+      "op": "GET /v2.1/accounts/{accountId}/templates/{templateId}",
+      "name": "get_template",
+      "says": "Returns one template with its roles and documents.",
+      "query": ["include"]
+    },
+    {
+      "op": "GET /v2.1/accounts/{accountId}/folders",
+      "name": "list_folders",
+      "says": "Lists the account’s folders: inbox, sent items, drafts and the ones users made.",
+      "query": ["include", "count", "start_position"]
+    },
+    {
+      "op": "GET /v2.1/accounts/{accountId}/users",
+      "name": "list_users",
+      "says": "Lists the account’s users; email_substring matches part of an address.",
+      "query": ["email", "email_substring", "status", "count", "start_position"]
+    },
+    {
+      "op": "GET /v2.1/accounts/{accountId}",
+      "name": "get_account",
+      "says": "Returns the account: its name, plan and envelope usage.",
+      "query": []
+    },
+    {
+      "op": "POST /v2.1/accounts/{accountId}/envelopes",
+      "name": "create_envelope",
+      "says": "Creates an envelope from a template; status created keeps it a draft, status sent emails it to the signers at once. Body: {\"templateId\", \"templateRoles\": [{\"roleName\", \"name\", \"email\"}], \"emailSubject\", \"status\": \"created\"}.",
+      "query": []
+    }
+  ]
+}

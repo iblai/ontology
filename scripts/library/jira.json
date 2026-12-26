@@ -1,0 +1,127 @@
+{
+  "id": "jira",
+  "name": "Jira Cloud",
+  "abbr": "Ji",
+  "color": "#0052CC",
+  "baseUrl": "",
+  "example": "https://acme.atlassian.net",
+  "hint": "Your site’s address and an API token from id.atlassian.com (Security, Create and manage API tokens) for an integration account, given as the Base64 of email:token.",
+  "auth": {
+    "header": "Authorization: Basic "
+  },
+  "sources": [
+    {
+      "url": "https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /rest/api/3/search/jql",
+      "name": "search_issues",
+      "says": "Searches issues with JQL, e.g. project = OPS AND status != Done ORDER BY updated DESC. Only the issue IDs come back unless fields names more, e.g. summary,status,assignee,priority,updated; page with nextPageToken.",
+      "query": ["jql", "fields", "maxResults", "nextPageToken", "expand"]
+    },
+    {
+      "op": "GET /rest/api/3/issue/{issueIdOrKey}",
+      "name": "get_issue",
+      "says": "Returns one issue by its key (OPS-123) or ID, with its fields.",
+      "query": ["fields", "expand"]
+    },
+    {
+      "op": "GET /rest/api/3/issue/{issueIdOrKey}/comment",
+      "name": "list_comments",
+      "says": "Lists an issue’s comments, oldest first unless orderBy is -created.",
+      "query": ["startAt", "maxResults", "orderBy"]
+    },
+    {
+      "op": "GET /rest/api/3/issue/{issueIdOrKey}/changelog",
+      "name": "get_changelog",
+      "says": "Lists an issue’s change history: who changed which field, when, from what to what.",
+      "query": ["startAt", "maxResults"]
+    },
+    {
+      "op": "GET /rest/api/3/issue/{issueIdOrKey}/transitions",
+      "name": "list_transitions",
+      "says": "Lists the workflow transitions an issue can take now, with each one’s ID, for transition_issue.",
+      "query": []
+    },
+    {
+      "op": "GET /rest/api/3/issue/{issueIdOrKey}/worklog",
+      "name": "list_worklogs",
+      "says": "Lists the time logged against an issue.",
+      "query": ["startAt", "maxResults", "startedAfter", "startedBefore"]
+    },
+    {
+      "op": "GET /rest/api/3/project/search",
+      "name": "search_projects",
+      "says": "Lists the projects the account can see, filtered by a word in the name or key.",
+      "query": ["query", "keys", "startAt", "maxResults", "orderBy"]
+    },
+    {
+      "op": "GET /rest/api/3/project/{projectIdOrKey}",
+      "name": "get_project",
+      "says": "Returns one project, with its lead and issue types.",
+      "query": ["expand"]
+    },
+    {
+      "op": "GET /rest/api/3/project/{projectIdOrKey}/statuses",
+      "name": "list_project_statuses",
+      "says": "Lists a project’s statuses, grouped by issue type.",
+      "query": []
+    },
+    {
+      "op": "GET /rest/api/3/issue/createmeta/{projectIdOrKey}/issuetypes",
+      "name": "list_issue_types",
+      "says": "Lists the issue types that can be created in a project, with each one’s ID.",
+      "query": ["startAt", "maxResults"]
+    },
+    {
+      "op": "GET /rest/api/3/issue/createmeta/{projectIdOrKey}/issuetypes/{issueTypeId}",
+      "name": "get_create_fields",
+      "says": "Lists the fields an issue of one type takes when it is created in a project, required ones marked.",
+      "query": ["startAt", "maxResults"]
+    },
+    {
+      "op": "GET /rest/api/3/user/search",
+      "name": "find_users",
+      "says": "Finds users by name or email; each one’s accountId is what assignee and mentions take.",
+      "query": ["query", "accountId", "startAt", "maxResults"]
+    },
+    {
+      "op": "GET /rest/api/3/myself",
+      "name": "get_myself",
+      "says": "Returns the user this token acts as.",
+      "query": []
+    },
+    {
+      "op": "POST /rest/api/3/issue",
+      "name": "create_issue",
+      "says": "Creates an issue. Body: {\"fields\": {\"project\": {\"key\"}, \"issuetype\": {\"id\"}, \"summary\", \"description\" (Atlassian Document Format), \"assignee\": {\"accountId\"}, \"priority\": {\"name\"}}}.",
+      "query": []
+    },
+    {
+      "op": "PUT /rest/api/3/issue/{issueIdOrKey}",
+      "name": "edit_issue",
+      "says": "Changes an issue’s fields. Body: {\"fields\": {\"summary\", \"priority\": {\"name\"}, …}}; returns nothing on success.",
+      "query": ["notifyUsers"]
+    },
+    {
+      "op": "POST /rest/api/3/issue/{issueIdOrKey}/comment",
+      "name": "add_comment",
+      "says": "Adds a comment. Body: {\"body\": {\"type\": \"doc\", \"version\": 1, \"content\": [{\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"…\"}]}]}}.",
+      "query": []
+    },
+    {
+      "op": "POST /rest/api/3/issue/{issueIdOrKey}/transitions",
+      "name": "transition_issue",
+      "says": "Moves an issue through its workflow, e.g. to Done. Body: {\"transition\": {\"id\"}}, the ID from list_transitions.",
+      "query": []
+    },
+    {
+      "op": "PUT /rest/api/3/issue/{issueIdOrKey}/assignee",
+      "name": "assign_issue",
+      "says": "Assigns an issue. Body: {\"accountId\"}; null unassigns it.",
+      "query": []
+    }
+  ]
+}

@@ -6,12 +6,17 @@ import type { HostApiEndpoint, HostApiOAuth } from "@/lib/host/types";
 /** A ready-made system's tile in the catalog. */
 export type ReadyTile = { id: string; name: string; abbr: string; color: string };
 
-/** How a ready-made API signs in: a header to finish with the key, or an OAuth sign-in. */
+/**
+ * How a ready-made API signs in: a header to finish with the key, a query parameter the key goes
+ * in, or an OAuth sign-in (OAuth 1.0a among them), perhaps with a second key in a header.
+ */
 export type ReadyAuth =
   | { header: string } // "Authorization: Bearer ", or "" when the API takes no key
+  | { query: string } // "wstoken": the key's query parameter, sent on every call (Moodle)
   | {
       oauth: Pick<HostApiOAuth, "grant" | "tokenUrl" | "clientAuth" | "scope"> & {
         tokenExample?: string; // a token address of the shape, when each customer has their own
+        header?: string; // "Bb-Api-Subscription-Key: ": a second key sent beside the token
       };
     };
 

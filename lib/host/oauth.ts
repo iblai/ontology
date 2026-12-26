@@ -1,6 +1,7 @@
 // OAuth 2.0 for a custom API: the host asks for a token, keeps it in memory and renews it.
 // The token is never written to a file; its secrets are in the env file, the gateway's alone.
 
+import { randomBytes } from "node:crypto";
 import { apiAddress } from "./address";
 import { HostError } from "./errors";
 import { envName, readEnv, setEnv } from "./files";
@@ -49,12 +50,25 @@ const forgotten = (tokens.forgotten ??= new Map());
 const keyOf = (api: string) => `${currentPlatform()}/${api}`;
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** A token address in full: a path stands on the base URL's origin. HostError 400 otherwise. */
+/**
+ * A token address in full: "/token" stands on the base URL's origin, "./token" under the base URL
+ * itself (Skyward's API sits under a path of its own). HostError 400 otherwise.
+ */
 export function tokenUrlOf(tokenUrl: string, baseUrl: string): string {
   const typed = tokenUrl.trim();
   if (typed.startsWith("/")) return new URL(baseUrl).origin + typed;
+  if (typed.startsWith("./")) {
+    const under = new URL(baseUrl);
+    under.search = "";
+    under.hash = "";
+    if (!under.pathname.endsWith("/")) under.pathname += "/";
+    return new URL(typed, under).href;
+  }
   if (!URL.canParse(typed)) {
-    throw new HostError(400, `“${tokenUrl}” is not a token address: one starts with https:// or /`);
+    throw new HostError(
+      400,
+      `“${tokenUrl}” is not a token address: one starts with https://, / or ./`,
+    );
   }
   return typed;
 }
@@ -65,6 +79,8 @@ export function tokenUrlOf(tokenUrl: string, baseUrl: string): string {
  */
 export async function requestToken(ask: TokenAsk, fetcher: Fetcher = fetch): Promise<TokenAnswer> {
   const { oauth, clientSecret, refreshToken } = ask;
+  if (oauth.grant === "oauth1")
+    throw new Error("OAuth 1.0a signs each call: it asks for no token.");
   const url = tokenUrlOf(oauth.tokenUrl, ask.baseUrl);
   await apiAddress(url);
   if (oauth.grant === "api_key") return tradeKey(url, clientSecret, fetcher);
@@ -75,7 +91,11 @@ export async function requestToken(ask: TokenAsk, fetcher: Fetcher = fetch): Pro
     "content-type": "application/x-www-form-urlencoded",
     accept: "application/json",
   };
-  if (oauth.clientAuth === "basic") {
+  if (oauth.grant === "password") {
+    // The client's ID and secret are the resource owner's name and password: no client header.
+    form.set("username", oauth.clientId);
+    form.set("password", clientSecret);
+  } else if (oauth.clientAuth === "basic") {
     const pair = Buffer.from(`${oauth.clientId}:${clientSecret}`).toString("base64");
     headers.authorization = `Basic ${pair}`;
   } else {
@@ -227,6 +247,46 @@ export async function tokenFor(
   })().finally(() => asking.delete(key));
   asking.set(key, ask);
   return ask;
+}
+
+// RFC 3986's unreserved characters stay; every other byte is %XX, as RFC 5849 3.6 asks.
+const encode1 = (text: string) =>
+  encodeURIComponent(text).replace(
+    /[!'()*]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+
+/**
+ * A two-legged OAuth 1.0a Authorization header, PLAINTEXT (RFC 5849 3.4.4), as Schoology takes
+ * it: no token, a fresh nonce and the time now. The signature is the encoded secret and "&",
+ * encoded again as a header's value is; it needs neither the method nor the address.
+ */
+export function oauth1Header(
+  consumerKey: string,
+  consumerSecret: string,
+  now: () => number = Date.now,
+  nonce: () => string = () => randomBytes(16).toString("hex"),
+): string {
+  const params: [string, string][] = [
+    ["oauth_consumer_key", consumerKey],
+    ["oauth_token", ""],
+    ["oauth_nonce", nonce()],
+    ["oauth_timestamp", String(Math.floor(now() / 1000))],
+    ["oauth_signature_method", "PLAINTEXT"],
+    ["oauth_version", "1.0"],
+    ["oauth_signature", `${encode1(consumerSecret)}&`],
+  ];
+  return `OAuth ${params.map(([k, v]) => `${k}="${encode1(v)}"`).join(", ")}`;
+}
+
+/** An OAuth 1.0a API's header for one call, from the secret in the env file. Throws Error. */
+export async function oauth1For(
+  api: { name: string; oauth: HostApiOAuth },
+  now: () => number = Date.now,
+): Promise<string> {
+  const secret = (await readEnv())[envName(api.name, "OAUTH_CLIENT_SECRET")];
+  if (!secret) throw new Error(`${api.name} has no consumer secret: save it again with one.`);
+  return oauth1Header(api.oauth.clientId, secret, now);
 }
 
 /** How often the API's sign-in was forgotten, for tokenFor's `since`. */

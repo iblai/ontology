@@ -87,6 +87,15 @@ const textsOf = (value: Record<string, unknown>): Record<string, string> =>
     ),
   );
 
+// An endpoint's fixed query values: a map of text, or refused. A value left out would change
+// what every call sends, so nothing is dropped quietly.
+function fixedOf(value: unknown, i: number): Record<string, string> {
+  if (!isObject(value) || !Object.values(value).every((v) => typeof v === "string")) {
+    throw bad(`endpoints[${i}].fixed`, "is not a map of text");
+  }
+  return { ...(value as Record<string, string>) };
+}
+
 /** An API's OAuth sign-in as a form sends it; undefined when there is none. */
 export function oauthInput(body: Body): HostApiOAuthInput | undefined {
   const oauth = body.oauth;
@@ -111,6 +120,7 @@ export function apiInput(body: Body): HostApiInput {
     name: text(body, "name"),
     baseUrl: text(body, "baseUrl"),
     authHeader: text(body, "authHeader"),
+    ...(optionalText(body, "authQuery") ? { authQuery: optionalText(body, "authQuery") } : {}),
     ...(oauth ? { oauth } : {}),
     endpoints: endpoints.map((item, i): HostApiEndpoint => {
       if (!isObject(item)) throw bad(`endpoints[${i}]`);
@@ -123,6 +133,7 @@ export function apiInput(body: Body): HostApiInput {
         description: text(item, "description"),
         query: strings(item, "query"),
         ...(isObject(item.notes) ? { notes: textsOf(item.notes) } : {}),
+        ...(item.fixed === undefined ? {} : { fixed: fixedOf(item.fixed, i) }),
       };
     }),
   };

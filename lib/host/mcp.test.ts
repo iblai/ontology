@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listApis, type StoredApi } from "./apis";
 import type { Caller } from "./dm";
 import { HostError } from "./errors";
+import { readEnv } from "./files";
 import type { Scope } from "./grants";
 import { callLocal } from "./local";
 import {
@@ -467,6 +468,28 @@ describe("an OAuth API’s tool", () => {
     vi.mocked(liveTokens).mockReturnValue(["tok-123456"]);
     vi.mocked(callTool).mockResolvedValue({ content: [{ type: "text", text: "saw tok-123456" }] });
     expect(said(await call({})).content[0].text).toBe("saw ********");
+  });
+
+  it("is called with an OAuth 1.0a header made for each call, and asks for no token", async () => {
+    vi.mocked(listApis).mockResolvedValue([
+      { ...api, oauth: { ...api.oauth!, grant: "oauth1", tokenUrl: "", clientId: "ck-1" } },
+    ]);
+    vi.mocked(readEnv).mockResolvedValue({ CANVAS_OAUTH_CLIENT_SECRET: "cs-secret" });
+    try {
+      await call({ Authorization: "Bearer mine" });
+      await call({});
+    } finally {
+      vi.mocked(readEnv).mockResolvedValue({});
+    }
+    expect(tokenFor).not.toHaveBeenCalled();
+    const sent = vi.mocked(callTool).mock.calls.map((c) => String(c[3].Authorization));
+    for (const header of sent) {
+      expect(header).toMatch(/^OAuth oauth_consumer_key="ck-1", oauth_token="", oauth_nonce="/);
+      expect(header).toContain('oauth_signature_method="PLAINTEXT"');
+      expect(header).toContain('oauth_signature="cs-secret%26"');
+    }
+    const nonce = (header: string) => /oauth_nonce="([^"]+)"/.exec(header)?.[1];
+    expect(nonce(sent[0])).not.toBe(nonce(sent[1]));
   });
 
   it("leaves another tool’s arguments as they came", async () => {

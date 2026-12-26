@@ -1,0 +1,131 @@
+{
+  "id": "stripe",
+  "name": "Stripe",
+  "abbr": "St",
+  "color": "#635BFF",
+  "baseUrl": "https://api.stripe.com",
+  "example": "https://api.stripe.com",
+  "hint": "A restricted API key (rk_live_…) with Read access to the resources below, from Developers, API keys in the Stripe Dashboard.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /v1/balance",
+      "name": "get_balance",
+      "says": "Returns the account’s balance: what is available and what is pending, by currency.",
+      "query": []
+    },
+    {
+      "op": "GET /v1/balance_transactions",
+      "name": "list_balance_transactions",
+      "says": "Lists the movements in the account’s balance, newest first: charges, refunds, fees, payouts; payout narrows to the ones a payout settled.",
+      "query": ["type", "currency", "payout", "source", "limit", "starting_after", "ending_before"]
+    },
+    {
+      "op": "GET /v1/charges",
+      "name": "list_charges",
+      "says": "Lists charges, newest first.",
+      "query": ["customer", "payment_intent", "limit", "starting_after", "ending_before"]
+    },
+    {
+      "op": "GET /v1/charges/search",
+      "name": "search_charges",
+      "says": "Searches charges with Stripe’s search syntax, e.g. status:'failed' AND created>1735689600; page takes the next_page of the answer before.",
+      "query": ["query", "limit", "page"]
+    },
+    {
+      "op": "GET /v1/charges/{charge}",
+      "name": "get_charge",
+      "says": "Returns one charge.",
+      "query": []
+    },
+    {
+      "op": "GET /v1/customers",
+      "name": "list_customers",
+      "says": "Lists customers, newest first; email matches one address exactly.",
+      "query": ["email", "limit", "starting_after", "ending_before"]
+    },
+    {
+      "op": "GET /v1/customers/search",
+      "name": "search_customers",
+      "says": "Searches customers with Stripe’s search syntax, e.g. name~'Rivera' or email:'ana@example.com'; page takes the next_page of the answer before.",
+      "query": ["query", "limit", "page"]
+    },
+    {
+      "op": "GET /v1/customers/{customer}",
+      "name": "get_customer",
+      "says": "Returns one customer.",
+      "query": []
+    },
+    {
+      "op": "GET /v1/invoices",
+      "name": "list_invoices",
+      "says": "Lists invoices, newest first; status is draft, open, paid, uncollectible or void.",
+      "query": [
+        "customer",
+        "status",
+        "subscription",
+        "collection_method",
+        "limit",
+        "starting_after",
+        "ending_before"
+      ]
+    },
+    {
+      "op": "GET /v1/invoices/search",
+      "name": "search_invoices",
+      "says": "Searches invoices with Stripe’s search syntax, e.g. status:'open' AND total>100000; page takes the next_page of the answer before.",
+      "query": ["query", "limit", "page"]
+    },
+    {
+      "op": "GET /v1/invoices/{invoice}",
+      "name": "get_invoice",
+      "says": "Returns one invoice.",
+      "query": []
+    },
+    {
+      "op": "GET /v1/subscriptions",
+      "name": "list_subscriptions",
+      "says": "Lists subscriptions; without status it leaves out canceled ones, and status=all returns every one.",
+      "query": [
+        "customer",
+        "status",
+        "price",
+        "collection_method",
+        "limit",
+        "starting_after",
+        "ending_before"
+      ]
+    },
+    {
+      "op": "GET /v1/payouts",
+      "name": "list_payouts",
+      "says": "Lists payouts to the account’s bank accounts and cards, newest first.",
+      "query": ["status", "destination", "limit", "starting_after", "ending_before"]
+    },
+    {
+      "op": "GET /v1/payouts/{payout}",
+      "name": "get_payout",
+      "says": "Returns one payout.",
+      "query": []
+    },
+    {
+      "op": "GET /v1/refunds",
+      "name": "list_refunds",
+      "says": "Lists refunds, newest first.",
+      "query": ["charge", "payment_intent", "limit", "starting_after", "ending_before"]
+    },
+    {
+      "op": "GET /v1/disputes",
+      "name": "list_disputes",
+      "says": "Lists disputes (chargebacks), newest first.",
+      "query": ["charge", "payment_intent", "limit", "starting_after", "ending_before"]
+    }
+  ]
+}

@@ -3,7 +3,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiAddress } from "./address";
 import { HostError } from "./errors";
 import { readEnv, setEnv } from "./files";
-import { forget, liveTokens, requestToken, tokenFor, tokenUrlOf, type TokenAsk } from "./oauth";
+import {
+  forget,
+  liveTokens,
+  oauth1For,
+  oauth1Header,
+  requestToken,
+  tokenFor,
+  tokenUrlOf,
+  type TokenAsk,
+} from "./oauth";
 import type { HostApiOAuth } from "./types";
 
 vi.mock("./address", () => ({
@@ -362,5 +371,108 @@ describe("the token kept for an API", () => {
     clock += 60_000; // 30 s left: still valid, and replaced
     await tokenFor(api("renewed"), answering({ access_token: "tok-next", expires_in: 90 }), now);
     expect(liveTokens()).toEqual(expect.arrayContaining(["tok-old", "tok-next"]));
+  });
+});
+
+describe("a token address under the base URL", () => {
+  it("stands under the base URL’s own path when it starts with ./", () => {
+    expect(tokenUrlOf("./token", "https://school.k12.state.us/api/")).toBe(
+      "https://school.k12.state.us/api/token",
+    );
+    // Without the base URL's last slash, and with a query on it: still under its path.
+    expect(tokenUrlOf(" ./token ", "https://skyward.iscorp.com/APIdistrictSTU?x=1")).toBe(
+      "https://skyward.iscorp.com/APIdistrictSTU/token",
+    );
+    expect(() => tokenUrlOf("token", "https://a.example/api/")).toThrow(
+      /starts with https:\/\/, \/ or \.\//,
+    );
+  });
+});
+
+describe("the password grant (Skyward)", () => {
+  const owner = {
+    grant: "password",
+    tokenUrl: "./token",
+    clientId: "sky-key",
+    clientAuth: "body",
+  } as const;
+
+  it("sends the client ID and secret as username and password, with no client header", async () => {
+    const fetcher = answering({ access_token: "tok-sky", expires_in: 1200, token_type: "bearer" });
+    const got = await requestToken(
+      ask(owner, { baseUrl: "https://school.k12.state.us/api/", clientSecret: "sky-secret-1" }),
+      fetcher,
+    );
+    const { url, headers, form } = sent(fetcher);
+    expect(url).toBe("https://school.k12.state.us/api/token");
+    expect(headers.authorization).toBeUndefined();
+    expect(headers["content-type"]).toBe("application/x-www-form-urlencoded");
+    expect(Object.fromEntries(new URLSearchParams(form))).toEqual({
+      grant_type: "password",
+      username: "sky-key",
+      password: "sky-secret-1",
+    });
+    expect(got).toEqual({ token: "tok-sky", seconds: 1200, refreshToken: null });
+  });
+
+  it("says why it was refused, the password hidden", async () => {
+    const error = await failure(() =>
+      requestToken(
+        ask(owner, { clientSecret: "sky-secret-1" }),
+        answering({ error: "invalid_grant", error_description: "bad sky-secret-1" }, 400),
+      ),
+    );
+    expect(error.message).toBe(
+      "learn.example refused the sign-in (400 invalid_grant): bad ********",
+    );
+  });
+});
+
+describe("two-legged OAuth 1.0a (Schoology)", () => {
+  const fields = (header: string) =>
+    Object.fromEntries(
+      [...header.replace(/^OAuth /, "").matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]),
+    );
+
+  it("signs with PLAINTEXT: no token, the time now, a fresh nonce, the secret and &", () => {
+    const header = oauth1Header(
+      "ck-1",
+      "cs-secret",
+      () => 1_766_000_000_123,
+      () => "n0nce",
+    );
+    expect(header.startsWith("OAuth ")).toBe(true);
+    expect(fields(header)).toEqual({
+      oauth_consumer_key: "ck-1",
+      oauth_token: "",
+      oauth_nonce: "n0nce",
+      oauth_timestamp: "1766000000",
+      oauth_signature_method: "PLAINTEXT",
+      oauth_version: "1.0",
+      oauth_signature: "cs-secret%26",
+    });
+  });
+
+  it("encodes a secret twice, as RFC 5849 writes it, and never repeats a nonce", () => {
+    expect(fields(oauth1Header("k", "a b&c")).oauth_signature).toBe("a%2520b%2526c%26");
+    const nonces = new Set(
+      Array.from({ length: 50 }, () => fields(oauth1Header("k", "s")).oauth_nonce),
+    );
+    expect(nonces.size).toBe(50);
+  });
+
+  it("asks for no token, and signs from the secret in the env file", async () => {
+    const signed = { grant: "oauth1", tokenUrl: "", clientId: "ck-1" } as const;
+    const fetcher = answering({});
+    await expect(requestToken(ask(signed), fetcher)).rejects.toThrow(/asks for no token/);
+    expect(fetcher).not.toHaveBeenCalled();
+    vi.mocked(readEnv).mockResolvedValue({ SCHOOLOGY_OAUTH_CLIENT_SECRET: "cs-secret" });
+    const header = await oauth1For({ name: "schoology", oauth: oauth(signed) }, () => 2_000);
+    expect(fields(header)).toMatchObject({ oauth_consumer_key: "ck-1", oauth_timestamp: "2" });
+    expect(fields(header).oauth_signature).toBe("cs-secret%26");
+    vi.mocked(readEnv).mockResolvedValue({});
+    await expect(oauth1For({ name: "schoology", oauth: oauth(signed) })).rejects.toThrow(
+      /schoology has no consumer secret/,
+    );
   });
 });

@@ -1,0 +1,185 @@
+{
+  "id": "okta",
+  "name": "Okta",
+  "abbr": "Ok",
+  "color": "#007DC1",
+  "baseUrl": "",
+  "example": "https://acme.okta.com",
+  "hint": "Your Okta org’s address and an API token from the Admin Console (Security, API, Tokens, Create token), made by an admin whose role covers what the tools read and change.",
+  "auth": {
+    "header": "Authorization: SSWS "
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml",
+      "version": "2026.44.0"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "list_users",
+      "method": "GET",
+      "path": "/api/v1/users",
+      "description": "Finds users: q matches the start of a name or email; search takes an expression, e.g. profile.department eq \"Finance\" and status eq \"ACTIVE\". Page with the after cursor in the Link header.",
+      "query": ["q", "search", "filter", "limit", "after", "sortBy", "sortOrder"],
+      "notes": {
+        "q": "Finds users who match the specified query. Use the `q` parameter for simple queries, such as a lookup of users by name when creating a people picker. The value of `q` is matched against `firstName`, `lastName`, or `email`. This performs a `startsWith` match, but this is an implementation detail and ",
+        "search": "Searches for users with a supported filtering expression for most properties. Okta recommends this query parameter because it provides the largest range of search options and optimal performance. > **Note:** Using an overly complex or long search query can result in an error. This operation supports",
+        "filter": "Filters users with a supported expression for a subset of properties. > **Note:** Returned users include those with the `DEPROVISIONED` status. This requires [URL encoding](https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding). For example, `filter=lastUpdated gt \"2013-06-01T00:00:00.0",
+        "limit": "Specifies the number of results returned. Defaults to 10 if `q` is provided. You can use `limit` with `after` to define the cursor location in the data set and manage the user records per page.",
+        "after": "The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header).",
+        "sortBy": "Specifies the field to sort by (for search queries only). This can be any single property, for example `sortBy=profile.lastName`. Users with the same value for the `sortBy` property are ordered by `id`. Use with `sortOrder` to control the order of results.",
+        "sortOrder": "Specifies sort order: `asc` or `desc` (for search queries only). This parameter is ignored if `sortBy` isn't present."
+      }
+    },
+    {
+      "name": "get_user",
+      "method": "GET",
+      "path": "/api/v1/users/{id}",
+      "description": "Returns one user by ID or login: status, profile, last login and password change dates.",
+      "query": [],
+      "notes": {
+        "id": "An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user"
+      }
+    },
+    {
+      "name": "list_user_groups",
+      "method": "GET",
+      "path": "/api/v1/users/{id}/groups",
+      "description": "Lists the groups a user belongs to.",
+      "query": [],
+      "notes": {
+        "id": "An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user"
+      }
+    },
+    {
+      "name": "list_user_apps",
+      "method": "GET",
+      "path": "/api/v1/users/{id}/appLinks",
+      "description": "Lists the apps assigned to a user, as their dashboard shows them.",
+      "query": [],
+      "notes": {
+        "id": "An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user"
+      }
+    },
+    {
+      "name": "list_user_factors",
+      "method": "GET",
+      "path": "/api/v1/users/{userId}/factors",
+      "description": "Lists the sign-in factors a user has enrolled, e.g. Okta Verify, SMS, WebAuthn.",
+      "query": [],
+      "notes": {
+        "userId": "ID of an existing Okta user"
+      }
+    },
+    {
+      "name": "list_groups",
+      "method": "GET",
+      "path": "/api/v1/groups",
+      "description": "Finds groups; q matches the start of a name, search takes an expression, e.g. type eq \"OKTA_GROUP\".",
+      "query": ["q", "search", "limit", "after"],
+      "notes": {
+        "q": "Finds a group that matches the `name` property. > **Note:** Paging and searching are currently mutually exclusive. You can't page a query. The default limit for a query is 300 results. Query is intended for an auto-complete picker use case where users refine their search string to constrain the resu",
+        "search": "Searches for groups with a supported [filtering](https://developer.okta.com/docs/api/#filter) expression for all properties except for `_embedded`, `_links`, and `objectClass`. Okta recommends this query parameter because it provides the largest range of search options and optimal performance. This ",
+        "limit": "Specifies the number of group results in a page. Okta recommends using a specific value other than the default or maximum. If your request times out, retry your request with a smaller `limit` and [page the results](https://developer.okta.com/docs/api/#pagination). The Okta default `Everyone` group i",
+        "after": "Specifies the pagination cursor for the next page of groups. The `after` cursor should be treated as an opaque value and obtained through the next link relation. See [Pagination](https://developer.okta.com/docs/api/#pagination)."
+      }
+    },
+    {
+      "name": "get_group",
+      "method": "GET",
+      "path": "/api/v1/groups/{groupId}",
+      "description": "Returns one group.",
+      "query": [],
+      "notes": {
+        "groupId": "The `id` of the group"
+      }
+    },
+    {
+      "name": "list_group_members",
+      "method": "GET",
+      "path": "/api/v1/groups/{groupId}/users",
+      "description": "Lists a group’s members.",
+      "query": ["limit", "after"],
+      "notes": {
+        "groupId": "The `id` of the group",
+        "limit": "Specifies the number of user results in a page",
+        "after": "The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header)."
+      }
+    },
+    {
+      "name": "list_apps",
+      "method": "GET",
+      "path": "/api/v1/apps",
+      "description": "Lists the org’s applications; q matches an app’s name or label.",
+      "query": ["q", "filter", "limit", "after"],
+      "notes": {
+        "q": "Searches for apps with `name` or `label` properties that starts with the `q` value using the `startsWith` operation",
+        "filter": "Filters apps with a supported expression for a subset of properties. Filtering supports the following limited number of properties: `id`, `status`, `credentials.signing.kid`, `settings.slo.enabled`, or `name`. See [Filter](https://developer.okta.com/docs/api/#filter).",
+        "limit": "Specifies the number of results per page",
+        "after": "Specifies the [pagination](/#pagination) cursor for the next page of results. Treat this as an opaque value obtained through the `next` link relationship."
+      }
+    },
+    {
+      "name": "list_app_users",
+      "method": "GET",
+      "path": "/api/v1/apps/{appId}/users",
+      "description": "Lists the users assigned to an application.",
+      "query": ["q", "limit", "after"],
+      "notes": {
+        "appId": "Application ID",
+        "q": "Specifies a filter for the list of application users returned based on their profile attributes. The value of `q` is matched against the beginning of the following profile attributes: `userName`, `firstName`, `lastName`, and `email`. This filter only supports the `startsWith` operation that matches ",
+        "limit": "Specifies the number of objects to return per page. If there are multiple pages of results, the Link header contains a `next` link that you need to use as an opaque value (follow it, don't parse it). See [Pagination](/#pagination).",
+        "after": "Specifies the pagination cursor for the next page of results. Treat this as an opaque value obtained through the next link relationship. See [Pagination](/#pagination)."
+      }
+    },
+    {
+      "name": "list_log_events",
+      "method": "GET",
+      "path": "/api/v1/logs",
+      "description": "Reads the System Log, e.g. a user’s failed sign-ins: filter takes an expression such as actor.alternateId eq \"dana@acme.com\" and outcome.result eq \"FAILURE\"; since and until are ISO times.",
+      "query": ["since", "until", "filter", "q", "limit", "sortOrder", "after"],
+      "notes": {
+        "since": "Filters the lower time bound of the log events `published` property for bounded queries or persistence time for polling queries",
+        "until": "Filters the upper time bound of the log events `published` property for bounded queries or persistence time for polling queries.",
+        "filter": "Filter expression that filters the results. All operators except [ ] are supported. See [Filter](https://developer.okta.com/docs/api/#filter) and [Operators](https://developer.okta.com/docs/api/#operators).",
+        "q": "Filters log events results by one or more case insensitive keywords.",
+        "limit": "Sets the number of results that are returned in the response",
+        "sortOrder": "The order of the returned events that are sorted by the `published` property",
+        "after": "Retrieves the next page of results. Okta returns a link in the HTTP Header (`rel=next`) that includes the after query parameter"
+      }
+    },
+    {
+      "name": "unlock_user",
+      "method": "POST",
+      "path": "/api/v1/users/{id}/lifecycle/unlock",
+      "description": "Unlocks a user locked out by failed sign-ins, returning them to ACTIVE.",
+      "query": [],
+      "notes": {
+        "id": "An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user"
+      }
+    },
+    {
+      "name": "reset_password",
+      "method": "POST",
+      "path": "/api/v1/users/{id}/lifecycle/reset_password",
+      "description": "Starts a password reset; with sendEmail true Okta emails the user a reset link, otherwise the link comes back to hand over.",
+      "query": ["sendEmail", "revokeSessions"],
+      "notes": {
+        "id": "An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user",
+        "revokeSessions": "Revokes all user sessions, except for the current session, if set to `true`"
+      }
+    },
+    {
+      "name": "add_user_to_group",
+      "method": "PUT",
+      "path": "/api/v1/groups/{groupId}/users/{userId}",
+      "description": "Adds a user to a group, and so to the apps the group grants.",
+      "query": [],
+      "notes": {
+        "groupId": "The `id` of the group",
+        "userId": "ID of an existing Okta user"
+      }
+    }
+  ]
+}

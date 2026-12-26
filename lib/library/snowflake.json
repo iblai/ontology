@@ -1,0 +1,147 @@
+{
+  "id": "snowflake",
+  "name": "Snowflake",
+  "abbr": "Sf",
+  "color": "#29B5E8",
+  "baseUrl": "",
+  "example": "https://myorg-myaccount.snowflakecomputing.com",
+  "hint": "A programmatic access token for a service user, restricted to a read-only role, and your account URL; the user needs a network policy allowing the host’s address.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/sqlapi.yaml",
+      "version": "2.0.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/database.yaml",
+      "version": "0.0.1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/schema.yaml",
+      "version": "0.0.1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/table.yaml",
+      "version": "0.0.1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/view.yaml",
+      "version": "0.0.1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/warehouse.yaml",
+      "version": "0.0.1"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "run_sql",
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "description": "Runs a SQL statement and returns the first partition of its result, or a statementHandle to poll if it takes longer than about 45 seconds or async is true. Body: {\"statement\": \"SELECT … LIMIT 100\", \"warehouse\", \"database\", \"schema\", \"role\", \"timeout\": 60, \"bindings\": {\"1\": {\"type\": \"TEXT\", \"value\": \"…\"}}}.",
+      "query": ["async"],
+      "notes": {
+        "async": "Set to true to execute the statement asynchronously and return the statement handle. If the parameter is not specified or is set to false, a statement is executed and the first result is returned if the execution is completed in 45 seconds. If the statement execution takes longer to complete, the st"
+      }
+    },
+    {
+      "name": "get_statement",
+      "method": "GET",
+      "path": "/api/v2/statements/{statementHandle}",
+      "description": "Returns a statement’s status and, once it has finished, one partition of its result; partition picks a later one.",
+      "query": ["partition"],
+      "notes": {
+        "statementHandle": "The handle of the statement that you want to use (e.g. to fetch the result set or cancel execution).",
+        "partition": "Number of the partition of results to return. The number can range from 0 to the total number of partitions minus 1."
+      }
+    },
+    {
+      "name": "cancel_statement",
+      "method": "POST",
+      "path": "/api/v2/statements/{statementHandle}/cancel",
+      "description": "Cancels a running statement.",
+      "query": [],
+      "notes": {
+        "statementHandle": "The handle of the statement that you want to use (e.g. to fetch the result set or cancel execution)."
+      }
+    },
+    {
+      "name": "list_databases",
+      "method": "GET",
+      "path": "/api/v2/databases",
+      "description": "Lists the databases the role can see.",
+      "query": []
+    },
+    {
+      "name": "get_database",
+      "method": "GET",
+      "path": "/api/v2/databases/{name}",
+      "description": "Returns one database: its owner, comment and retention time.",
+      "query": []
+    },
+    {
+      "name": "list_schemas",
+      "method": "GET",
+      "path": "/api/v2/databases/{database}/schemas",
+      "description": "Lists the schemas in a database.",
+      "query": []
+    },
+    {
+      "name": "get_schema",
+      "method": "GET",
+      "path": "/api/v2/databases/{database}/schemas/{name}",
+      "description": "Returns one schema.",
+      "query": []
+    },
+    {
+      "name": "list_tables",
+      "method": "GET",
+      "path": "/api/v2/databases/{database}/schemas/{schema}/tables",
+      "description": "Lists the tables in a schema; deep=true adds dependency information.",
+      "query": ["deep"],
+      "notes": {
+        "deep": "Optionally includes dependency information of the table."
+      }
+    },
+    {
+      "name": "get_table",
+      "method": "GET",
+      "path": "/api/v2/databases/{database}/schemas/{schema}/tables/{name}",
+      "description": "Returns one table with its columns and their types.",
+      "query": []
+    },
+    {
+      "name": "list_views",
+      "method": "GET",
+      "path": "/api/v2/databases/{database}/schemas/{schema}/views",
+      "description": "Lists the views in a schema; deep=true adds dependency information.",
+      "query": ["deep"],
+      "notes": {
+        "deep": "Optionally includes dependency information of the view."
+      }
+    },
+    {
+      "name": "get_view",
+      "method": "GET",
+      "path": "/api/v2/databases/{database}/schemas/{schema}/views/{name}",
+      "description": "Returns one view with its columns and its SQL.",
+      "query": []
+    },
+    {
+      "name": "list_warehouses",
+      "method": "GET",
+      "path": "/api/v2/warehouses",
+      "description": "Lists the warehouses the role can see, with their size and state.",
+      "query": []
+    },
+    {
+      "name": "get_warehouse",
+      "method": "GET",
+      "path": "/api/v2/warehouses/{name}",
+      "description": "Returns one warehouse: its size, state and auto-suspend setting.",
+      "query": []
+    }
+  ]
+}

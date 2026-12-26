@@ -1,0 +1,280 @@
+{
+  "id": "github",
+  "name": "GitHub",
+  "abbr": "Gh",
+  "color": "#181717",
+  "baseUrl": "https://api.github.com",
+  "example": "https://api.github.com",
+  "hint": "A fine-grained personal access token, or a GitHub App installation token, with read access to the repositories (and Issues and Pull requests write access for the writes), from Settings, Developer settings.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.2022-11-28.json",
+      "version": "1.1.4"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "search_issues",
+      "method": "GET",
+      "path": "/search/issues",
+      "description": "Searches issues and pull requests with GitHub’s search syntax, e.g. repo:acme/app is:open is:issue label:bug.",
+      "query": ["q", "sort", "order", "per_page", "page"],
+      "notes": {
+        "q": "The query contains one or more search keywords and qualifiers. Qualifiers allow you to limit your search to specific areas of GitHub. The REST API supports the same qualifiers as the web interface for GitHub. To learn more about the format of the query, see [Constructing a search query](https://docs",
+        "sort": "Sorts the results of your query by the number of `comments`, `reactions`, `reactions-+1`, `reactions--1`, `reactions-smile`, `reactions-thinking_face`, `reactions-heart`, `reactions-tada`, or `interactions`. You can also sort results by how recently the items were `created` or `updated`, Default: [b",
+        "order": "Determines whether the first search result returned is the highest number of matches (`desc`) or lowest number of matches (`asc`). This parameter is ignored unless you provide `sort`.",
+        "per_page": "The number of results per page (max 100). For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\"",
+        "page": "The page number of the results to fetch. For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\""
+      }
+    },
+    {
+      "name": "search_code",
+      "method": "GET",
+      "path": "/search/code",
+      "description": "Searches code on default branches, e.g. AuthProvider repo:acme/app language:typescript.",
+      "query": ["q", "per_page", "page"],
+      "notes": {
+        "q": "The query contains one or more search keywords and qualifiers. Qualifiers allow you to limit your search to specific areas of GitHub. The REST API supports the same qualifiers as the web interface for GitHub. To learn more about the format of the query, see [Constructing a search query](https://docs",
+        "per_page": "The number of results per page (max 100). For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\"",
+        "page": "The page number of the results to fetch. For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\""
+      }
+    },
+    {
+      "name": "list_org_repos",
+      "method": "GET",
+      "path": "/orgs/{org}/repos",
+      "description": "Lists an organization’s repositories.",
+      "query": ["type", "sort", "direction", "per_page", "page"],
+      "notes": {
+        "org": "The organization name. The name is not case sensitive.",
+        "type": "Specifies the types of repositories you want returned. - `all`: All repositories the caller can access in the organization. - `public`: Public repositories. - `private`: Private repositories. - `forks`: Repositories that are forks of another repository. - `sources`: Repositories that are not forks. ",
+        "sort": "The property to sort the results by.",
+        "direction": "The order to sort by. Default: `asc` when using `full_name`, otherwise `desc`.",
+        "per_page": "The number of results per page (max 100). For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\"",
+        "page": "The page number of the results to fetch. For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\""
+      }
+    },
+    {
+      "name": "get_repo",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}",
+      "description": "Returns one repository: description, default branch, visibility, open issue count.",
+      "query": [],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive."
+      }
+    },
+    {
+      "name": "get_readme",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/readme",
+      "description": "Returns a repository’s README, its text Base64-encoded in content.",
+      "query": ["ref"],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive.",
+        "ref": "The name of the commit/branch/tag. Default: the repository’s default branch."
+      }
+    },
+    {
+      "name": "get_content",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/contents/{path}",
+      "description": "Returns a file (Base64-encoded in content) or a directory listing, at a branch, tag or commit given as ref.",
+      "query": ["ref"],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive.",
+        "path": "path parameter",
+        "ref": "The name of the commit/branch/tag. Default: the repository’s default branch."
+      }
+    },
+    {
+      "name": "list_commits",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/commits",
+      "description": "Lists commits, newest first, on a branch or touching a path.",
+      "query": ["sha", "path", "author", "since", "until", "per_page", "page"],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive.",
+        "sha": "SHA or branch to start listing commits from. Default: the repository’s default branch (usually `main`).",
+        "path": "Only commits containing this file path will be returned.",
+        "author": "GitHub username or email address to use to filter by commit author.",
+        "since": "Only show results that were last updated after the given time. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. Due to limitations of Git, timestamps must be between 1970-01-01 and 2099-12-31 (inclusive) or unexpected results may be returned.",
+        "until": "Only commits before this date will be returned. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. Due to limitations of Git, timestamps must be between 1970-01-01 and 2099-12-31 (inclusive) or unexpected results may be returned.",
+        "per_page": "The number of results per page (max 100). For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\"",
+        "page": "The page number of the results to fetch. For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\""
+      }
+    },
+    {
+      "name": "list_issues",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/issues",
+      "description": "Lists a repository’s issues; pull requests come back too, marked by a pull_request key.",
+      "query": [
+        "state",
+        "labels",
+        "assignee",
+        "creator",
+        "sort",
+        "direction",
+        "since",
+        "per_page",
+        "page"
+      ],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive.",
+        "state": "Indicates the state of the issues to return.",
+        "labels": "A list of comma separated label names. Example: `bug,ui,@high`",
+        "assignee": "Can be the name of a user. Pass in `none` for issues with no assigned user, and `*` for issues assigned to any user.",
+        "creator": "The user that created the issue.",
+        "sort": "What to sort results by.",
+        "direction": "The direction to sort the results by.",
+        "since": "Only show results that were last updated after the given time. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`.",
+        "per_page": "The number of results per page (max 100). For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\"",
+        "page": "The page number of the results to fetch. For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\""
+      }
+    },
+    {
+      "name": "get_issue",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/issues/{issue_number}",
+      "description": "Returns one issue or pull request by its number.",
+      "query": [],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive.",
+        "issue_number": "The number that identifies the issue."
+      }
+    },
+    {
+      "name": "list_issue_comments",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/issues/{issue_number}/comments",
+      "description": "Lists the comments on an issue or pull request, oldest first.",
+      "query": ["since", "per_page", "page"],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive.",
+        "issue_number": "The number that identifies the issue.",
+        "since": "Only show results that were last updated after the given time. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`.",
+        "per_page": "The number of results per page (max 100). For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\"",
+        "page": "The page number of the results to fetch. For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\""
+      }
+    },
+    {
+      "name": "list_pulls",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/pulls",
+      "description": "Lists a repository’s pull requests.",
+      "query": ["state", "base", "head", "sort", "direction", "per_page", "page"],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive.",
+        "state": "Either `open`, `closed`, or `all` to filter by state.",
+        "base": "Filter pulls by base branch name. Example: `gh-pages`.",
+        "head": "Filter pulls by head user or head organization and branch name in the format of `user:ref-name` or `organization:ref-name`. For example: `github:new-script-format` or `octocat:test-branch`.",
+        "sort": "What to sort results by. `popularity` will sort by the number of comments. `long-running` will sort by date created and will limit the results to pull requests that have been open for more than a month and have had activity within the past month.",
+        "direction": "The direction of the sort. Default: `desc` when sort is `created` or sort is not specified, otherwise `asc`.",
+        "per_page": "The number of results per page (max 100). For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\"",
+        "page": "The page number of the results to fetch. For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\""
+      }
+    },
+    {
+      "name": "get_pull",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/pulls/{pull_number}",
+      "description": "Returns one pull request: branches, mergeable state, additions and deletions.",
+      "query": [],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive.",
+        "pull_number": "The number that identifies the pull request."
+      }
+    },
+    {
+      "name": "list_pull_files",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/pulls/{pull_number}/files",
+      "description": "Lists the files a pull request changes, each with its patch.",
+      "query": ["per_page", "page"],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive.",
+        "pull_number": "The number that identifies the pull request.",
+        "per_page": "The number of results per page (max 100). For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\"",
+        "page": "The page number of the results to fetch. For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\""
+      }
+    },
+    {
+      "name": "list_releases",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/releases",
+      "description": "Lists a repository’s releases, newest first.",
+      "query": ["per_page", "page"],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive.",
+        "per_page": "The number of results per page (max 100). For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\"",
+        "page": "The page number of the results to fetch. For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\""
+      }
+    },
+    {
+      "name": "list_workflow_runs",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/actions/runs",
+      "description": "Lists a repository’s GitHub Actions runs, newest first, with each one’s status and conclusion.",
+      "query": ["branch", "status", "event", "per_page", "page"],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive.",
+        "branch": "Returns workflow runs associated with a branch. Use the name of the branch of the `push`.",
+        "status": "Returns workflow runs with the check run `status` or `conclusion` that you specify. For example, a conclusion can be `success` or a status can be `in_progress`. Only GitHub Actions can set a status of `waiting`, `pending`, or `requested`.",
+        "event": "Returns workflow run triggered by the event you specify. For example, `push`, `pull_request` or `issue`. For more information, see \"[Events that trigger workflows](https://docs.github.com/actions/automating-your-workflow-with-github-actions/events-that-trigger-workflows).\"",
+        "per_page": "The number of results per page (max 100). For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\"",
+        "page": "The page number of the results to fetch. For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\""
+      }
+    },
+    {
+      "name": "create_issue",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/issues",
+      "description": "Opens an issue. Body: {\"title\", \"body\" (Markdown), \"labels\": [], \"assignees\": []}.",
+      "query": [],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive."
+      }
+    },
+    {
+      "name": "add_issue_comment",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/issues/{issue_number}/comments",
+      "description": "Comments on an issue or pull request. Body: {\"body\"} in Markdown.",
+      "query": [],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive.",
+        "issue_number": "The number that identifies the issue."
+      }
+    },
+    {
+      "name": "update_issue",
+      "method": "PATCH",
+      "path": "/repos/{owner}/{repo}/issues/{issue_number}",
+      "description": "Changes an issue: closes or reopens it, relabels or reassigns it. Body: {\"state\": \"closed\", \"state_reason\", \"labels\", \"assignees\", \"title\", \"body\"}.",
+      "query": [],
+      "notes": {
+        "owner": "The account owner of the repository. The name is not case sensitive.",
+        "repo": "The name of the repository without the `.git` extension. The name is not case sensitive.",
+        "issue_number": "The number that identifies the issue."
+      }
+    }
+  ]
+}

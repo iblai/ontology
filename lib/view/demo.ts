@@ -112,7 +112,10 @@ export const demoSpec: HostApiEndpoint[] = ["contacts", "deals", "companies"].ma
 /** Why the demo refuses an OAuth API, in the host's words: no client; null for one with it. */
 export function demoApiRefusal(input: HostApiInput): string | null {
   if (!input.oauth) return null;
-  if (!input.oauth.clientId.trim()) return "OAuth needs a client ID.";
+  // A key traded for a token has no client.
+  if (input.oauth.grant !== "api_key" && !input.oauth.clientId.trim()) {
+    return "OAuth needs a client ID.";
+  }
   if (!input.oauth.clientSecret.trim()) return "OAuth needs the client secret.";
   return null;
 }

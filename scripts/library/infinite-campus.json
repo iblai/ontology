@@ -1,0 +1,116 @@
+{
+  "id": "infinite-campus",
+  "name": "Infinite Campus",
+  "abbr": "IC",
+  "color": "#0B5394",
+  "baseUrl": "",
+  "example": "https://district.infinitecampus.org/campus/api/oneroster/v1p2/district/ims/oneroster",
+  "hint": "The Client ID, Client Secret, Token URL and Base URL from a OneRoster 1.2 (OAuth 2) connection's Information to Share, in Campus's Digital Learning Applications Configuration tool.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "",
+      "tokenExample": "https://district.infinitecampus.org/campus/oauth2/token",
+      "clientAuth": "basic",
+      "scope": "https://purl.imsglobal.org/spec/or/v1p2/scope/roster.readonly"
+    }
+  },
+  "sources": [
+    {
+      "url": "https://purl.imsglobal.org/spec/or/v1p2/schema/openapi/onerosterv1p2rostersservice_openapi3_v1p0.json",
+      "prefix": "/rostering/v1p2"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /rostering/v1p2/schools",
+      "name": "list_schools",
+      "says": "Lists the district's schools; filter finds one by name, e.g. name~'Plainview'.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"]
+    },
+    {
+      "op": "GET /rostering/v1p2/schools/{sourcedId}",
+      "name": "get_school",
+      "says": "Returns one school; its sourcedId is the Campus School GUID.",
+      "query": ["fields"]
+    },
+    {
+      "op": "GET /rostering/v1p2/schools/{schoolSourcedId}/classes",
+      "name": "list_school_classes",
+      "says": "Lists a school's classes (Campus sections).",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"]
+    },
+    {
+      "op": "GET /rostering/v1p2/schools/{schoolSourcedId}/students",
+      "name": "list_school_students",
+      "says": "Lists a school's students.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"]
+    },
+    {
+      "op": "GET /rostering/v1p2/students",
+      "name": "list_students",
+      "says": "Lists students; filter finds one, e.g. familyName~'Smi' or email='a@school.org'.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"]
+    },
+    {
+      "op": "GET /rostering/v1p2/students/{sourcedId}",
+      "name": "get_student",
+      "says": "Returns one student; in 1.2 the sourcedId is the Campus Person GUID.",
+      "query": ["fields"]
+    },
+    {
+      "op": "GET /rostering/v1p2/teachers",
+      "name": "list_teachers",
+      "says": "Lists teachers; filter finds one by name, email or username.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"]
+    },
+    {
+      "op": "GET /rostering/v1p2/teachers/{sourcedId}",
+      "name": "get_teacher",
+      "says": "Returns one teacher by Person GUID.",
+      "query": ["fields"]
+    },
+    {
+      "op": "GET /rostering/v1p2/users",
+      "name": "list_users",
+      "says": "Lists users of every role (students, teachers, staff, guardians, relatives); filter narrows them.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"]
+    },
+    {
+      "op": "GET /rostering/v1p2/classes",
+      "name": "list_classes",
+      "says": "Lists classes; filter finds one by course and section number, e.g. title~'1001 3a'.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"]
+    },
+    {
+      "op": "GET /rostering/v1p2/classes/{sourcedId}",
+      "name": "get_class",
+      "says": "Returns one class; its sourcedId is the Campus Section ID.",
+      "query": ["fields"]
+    },
+    {
+      "op": "GET /rostering/v1p2/classes/{classSourcedId}/students",
+      "name": "list_class_students",
+      "says": "Lists the students in a class.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"]
+    },
+    {
+      "op": "GET /rostering/v1p2/classes/{classSourcedId}/teachers",
+      "name": "list_class_teachers",
+      "says": "Lists the teachers of a class.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"]
+    },
+    {
+      "op": "GET /rostering/v1p2/enrollments",
+      "name": "list_enrollments",
+      "says": "Lists who is in which class and in which role; filter e.g. userSourcedId='<Person GUID>' AND role='student' gives a student's schedule.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"]
+    },
+    {
+      "op": "GET /rostering/v1p2/terms",
+      "name": "list_terms",
+      "says": "Lists terms with their dates; filter finds one by name, e.g. title~'Q1'.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy", "fields"]
+    }
+  ]
+}

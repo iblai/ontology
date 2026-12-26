@@ -1,0 +1,198 @@
+{
+  "id": "esri-arcgis",
+  "name": "Esri ArcGIS",
+  "abbr": "Ag",
+  "color": "#0079C1",
+  "baseUrl": "",
+  "example": "https://services3.arcgis.com/AbC123xyz/arcgis",
+  "hint": "Your ArcGIS Server or hosted-services address (up to /arcgis or the web adaptor’s name) and an API key from API key credentials in your portal, granted access to the layers the agent may read.",
+  "auth": {
+    "header": "X-Esri-Authorization: Bearer "
+  },
+  "sources": [],
+  "endpoints": [
+    {
+      "name": "list_services",
+      "method": "GET",
+      "path": "/rest/services",
+      "description": "Lists the folders and services at the server’s root, each service with its name and type (FeatureServer, MapServer and others).",
+      "query": [],
+      "notes": {},
+      "fixed": {
+        "f": "json"
+      }
+    },
+    {
+      "name": "list_folder_services",
+      "method": "GET",
+      "path": "/rest/services/{folder}",
+      "description": "Lists the services in one folder.",
+      "query": [],
+      "notes": {
+        "folder": "The folder’s name, from list_services."
+      },
+      "fixed": {
+        "f": "json"
+      }
+    },
+    {
+      "name": "get_feature_service",
+      "method": "GET",
+      "path": "/rest/services/{serviceName}/FeatureServer",
+      "description": "Describes a feature service: its layers and tables with their IDs, its spatial reference and what it supports.",
+      "query": [],
+      "notes": {
+        "serviceName": "The service’s name as list_services gives it; one in a folder is folder/name."
+      },
+      "fixed": {
+        "f": "json"
+      }
+    },
+    {
+      "name": "get_layer",
+      "method": "GET",
+      "path": "/rest/services/{serviceName}/FeatureServer/{layerId}",
+      "description": "Describes one layer or table: its fields and their types, geometry type, relationships and maxRecordCount.",
+      "query": [],
+      "notes": {
+        "serviceName": "The service’s name as list_services gives it; one in a folder is folder/name.",
+        "layerId": "The layer’s or table’s number, from the service’s layers and tables."
+      },
+      "fixed": {
+        "f": "json"
+      }
+    },
+    {
+      "name": "query_layer",
+      "method": "GET",
+      "path": "/rest/services/{serviceName}/FeatureServer/{layerId}/query",
+      "description": "Returns the features or rows of a layer or table that match where (SQL, e.g. STATUS = 'Open'), a geometry or a time; returnCountOnly counts them, and outStatistics with groupByFieldsForStatistics sums or averages them; page with resultOffset and resultRecordCount while exceededTransferLimit is true.",
+      "query": [
+        "where",
+        "objectIds",
+        "outFields",
+        "returnGeometry",
+        "orderByFields",
+        "resultOffset",
+        "resultRecordCount",
+        "returnCountOnly",
+        "returnDistinctValues",
+        "groupByFieldsForStatistics",
+        "outStatistics",
+        "geometry",
+        "geometryType",
+        "spatialRel",
+        "inSR",
+        "outSR",
+        "time"
+      ],
+      "notes": {
+        "serviceName": "The service’s name as list_services gives it; one in a folder is folder/name.",
+        "layerId": "The layer’s or table’s number, from the service’s layers and tables.",
+        "where": "A SQL WHERE clause on the layer’s fields; 1=1 for all.",
+        "outFields": "Fields to return, comma-separated, or *.",
+        "returnGeometry": "false to return attributes only.",
+        "outStatistics": "JSON, e.g. [{\"statisticType\":\"sum\",\"onStatisticField\":\"AMOUNT\",\"outStatisticFieldName\":\"total\"}].",
+        "geometry": "For an envelope: xmin,ymin,xmax,ymax; for a point: x,y.",
+        "geometryType": "e.g. esriGeometryEnvelope or esriGeometryPoint.",
+        "spatialRel": "e.g. esriSpatialRelIntersects (the default).",
+        "inSR": "The geometry’s spatial reference, e.g. 4326.",
+        "outSR": "The spatial reference to return geometry in, e.g. 4326."
+      },
+      "fixed": {
+        "f": "json"
+      }
+    },
+    {
+      "name": "query_related_records",
+      "method": "GET",
+      "path": "/rest/services/{serviceName}/FeatureServer/{layerId}/queryRelatedRecords",
+      "description": "Returns the records related to given features through one of the layer’s relationships, e.g. the inspections of a hydrant.",
+      "query": [
+        "objectIds",
+        "relationshipId",
+        "outFields",
+        "definitionExpression",
+        "returnGeometry",
+        "orderByFields",
+        "resultOffset",
+        "resultRecordCount",
+        "returnCountOnly"
+      ],
+      "notes": {
+        "serviceName": "The service’s name as list_services gives it; one in a folder is folder/name.",
+        "layerId": "The layer’s or table’s number, from the service’s layers and tables.",
+        "objectIds": "The source features’ object IDs, comma-separated.",
+        "relationshipId": "The relationship’s ID, from get_layer.",
+        "definitionExpression": "A SQL WHERE clause on the related records."
+      },
+      "fixed": {
+        "f": "json"
+      }
+    },
+    {
+      "name": "query_service",
+      "method": "GET",
+      "path": "/rest/services/{serviceName}/FeatureServer/query",
+      "description": "Queries several layers of a feature service at once, each with its own where clause in layerDefs, optionally within a geometry.",
+      "query": [
+        "layerDefs",
+        "geometry",
+        "geometryType",
+        "inSR",
+        "spatialRel",
+        "time",
+        "outSR",
+        "returnGeometry",
+        "returnIdsOnly",
+        "returnCountOnly"
+      ],
+      "notes": {
+        "serviceName": "The service’s name as list_services gives it; one in a folder is folder/name.",
+        "layerDefs": "Per-layer where clauses, e.g. {\"0\":\"STATUS = 'Open'\",\"2\":\"1=1\"}.",
+        "geometry": "For an envelope: xmin,ymin,xmax,ymax; for a point: x,y.",
+        "geometryType": "e.g. esriGeometryEnvelope or esriGeometryPoint."
+      },
+      "fixed": {
+        "f": "json"
+      }
+    },
+    {
+      "name": "get_map_service",
+      "method": "GET",
+      "path": "/rest/services/{serviceName}/MapServer",
+      "description": "Describes a map service: its layers and tables with their IDs, extent and spatial reference.",
+      "query": [],
+      "notes": {
+        "serviceName": "The service’s name as list_services gives it; one in a folder is folder/name."
+      },
+      "fixed": {
+        "f": "json"
+      }
+    },
+    {
+      "name": "query_map_layer",
+      "method": "GET",
+      "path": "/rest/services/{serviceName}/MapServer/{layerId}/query",
+      "description": "Returns the features of a map service layer that match where; returnCountOnly counts them.",
+      "query": [
+        "where",
+        "outFields",
+        "returnGeometry",
+        "orderByFields",
+        "resultOffset",
+        "resultRecordCount",
+        "returnCountOnly"
+      ],
+      "notes": {
+        "serviceName": "The service’s name as list_services gives it; one in a folder is folder/name.",
+        "layerId": "The layer’s or table’s number, from the service’s layers and tables.",
+        "where": "A SQL WHERE clause on the layer’s fields; 1=1 for all.",
+        "outFields": "Fields to return, comma-separated, or *."
+      },
+      "fixed": {
+        "f": "json"
+      }
+    }
+  ]
+}

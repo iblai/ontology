@@ -159,8 +159,15 @@ Watch: [Connect the data source, create an MCP, and connect to an agent in 3 min
    the secret into `$ONTOLOGY_HOME/platforms/<platform>/env` and keeps `${NAME}` in its place. You
    may write `${NAME}` yourself for a secret already in `env`.
 
-   **OAuth 2.0**, for an API that issues short-lived tokens: switch the field to **OAuth 2.0** and
-   enter the **Token URL** (or its path, when it is on the base URL's address), the **Client ID**
+   **Query**, for an API that reads its key from the query string (Moodle's `wstoken`): switch the
+   field to **Query** and write `name=<secret>`. The secret goes into `env` as a header's does,
+   and the runtime adds it to every call; it is never a tool parameter, so an agent neither sees
+   nor sends it. An endpoint may also carry **fixed** query values (`wsfunction`), sent on every
+   call and hidden from the agent; ready-made tiles fill them in.
+
+   **OAuth**, for an API that issues short-lived tokens: switch the field to **OAuth**, pick the
+   **Sign-in**, and enter the **Token URL** (its path when it is on the base URL's address, or
+   `./token` for one under the base URL itself), the **Client ID**
    and the **Client Secret**, and a **Scope** if the API wants one. With a **Refresh Token** the
    host renews from that; without one it signs in with the client ID and secret alone. Tick
    **Credentials in the body** for a token URL that takes no Basic header. The host signs in once
@@ -176,6 +183,19 @@ Watch: [Connect the data source, create an MCP, and connect to an agent in 3 min
    lasts five minutes. Their tiles ask for the **API Key** alone. The key goes into `env` where a
    client secret would; the host trades it as you save, keeps the token in memory and trades again
    before it ends.
+
+   **A password grant.** Skyward's API takes its key and secret as a username and password at
+   `{API URL}/token`; its tile asks for them as **Username** and **Password** and sends them in
+   the form, with no client header.
+
+   **OAuth 1.0a.** Schoology asks for no token: every call carries a header signed with the
+   consumer key and secret (PLAINTEXT), with a fresh nonce and timestamp. The gateway makes it on
+   each call; the secret goes into `env`, and nothing is asked for as you save, so a wrong secret
+   shows on the first call.
+
+   **A second key beside the token.** Blackbaud's SKY API wants `Bb-Api-Subscription-Key` on every
+   call as well as the bearer token. Write it under **Second Key Header**; its secret goes into
+   `env` as an auth header's does. It may be any header but `Authorization`, which the gateway sets.
 
 4. Tick the **Endpoints to Wrap**, or name them by hand. Each becomes an `http` tool. `GET`
    endpoints go in the toolset `<api>-reads`; the rest go in `<api>-writes`, which is reached

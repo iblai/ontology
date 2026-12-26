@@ -1,0 +1,224 @@
+{
+  "id": "stripe",
+  "name": "Stripe",
+  "abbr": "St",
+  "color": "#635BFF",
+  "baseUrl": "https://api.stripe.com",
+  "example": "https://api.stripe.com",
+  "hint": "A restricted API key (rk_live_…) with Read access to the resources below, from Developers, API keys in the Stripe Dashboard.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json",
+      "version": "2026-09-30.endive"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "get_balance",
+      "method": "GET",
+      "path": "/v1/balance",
+      "description": "Returns the account’s balance: what is available and what is pending, by currency.",
+      "query": []
+    },
+    {
+      "name": "list_balance_transactions",
+      "method": "GET",
+      "path": "/v1/balance_transactions",
+      "description": "Lists the movements in the account’s balance, newest first: charges, refunds, fees, payouts; payout narrows to the ones a payout settled.",
+      "query": ["type", "currency", "payout", "source", "limit", "starting_after", "ending_before"],
+      "notes": {
+        "type": "Only returns transactions of the given type. One of: `tax_fund`, `adjustment`, `advance`, `advance_funding`, `anticipation_repayment`, `application_fee`, `application_fee_refund`, `charge`, `climate_order_purchase`, `climate_order_refund`, `connect_collection_transfer`, `contribution`, `inbound_tran",
+        "currency": "Only return transactions in a certain currency. Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).",
+        "payout": "For automatic Stripe payouts only, only returns transactions that were paid out on the specified payout ID.",
+        "source": "Only returns transactions associated with the given object.",
+        "limit": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+        "starting_after": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list.",
+        "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list."
+      }
+    },
+    {
+      "name": "list_charges",
+      "method": "GET",
+      "path": "/v1/charges",
+      "description": "Lists charges, newest first.",
+      "query": ["customer", "payment_intent", "limit", "starting_after", "ending_before"],
+      "notes": {
+        "customer": "Only return charges for the customer specified by this customer ID.",
+        "payment_intent": "Only return charges that were created by the PaymentIntent specified by this PaymentIntent ID.",
+        "limit": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+        "starting_after": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list.",
+        "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list."
+      }
+    },
+    {
+      "name": "search_charges",
+      "method": "GET",
+      "path": "/v1/charges/search",
+      "description": "Searches charges with Stripe’s search syntax, e.g. status:'failed' AND created>1735689600; page takes the next_page of the answer before.",
+      "query": ["query", "limit", "page"],
+      "notes": {
+        "query": "The search query string. See [search query language](https://docs.stripe.com/search#search-query-language) and the list of supported [query fields for charges](https://docs.stripe.com/search#query-fields-for-charges).",
+        "limit": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+        "page": "A cursor for pagination across multiple pages of results. Don't include this parameter on the first call. Use the next_page value returned in a previous response to request subsequent results."
+      }
+    },
+    {
+      "name": "get_charge",
+      "method": "GET",
+      "path": "/v1/charges/{charge}",
+      "description": "Returns one charge.",
+      "query": []
+    },
+    {
+      "name": "list_customers",
+      "method": "GET",
+      "path": "/v1/customers",
+      "description": "Lists customers, newest first; email matches one address exactly.",
+      "query": ["email", "limit", "starting_after", "ending_before"],
+      "notes": {
+        "email": "A case-sensitive filter on the list based on the customer's `email` field. The value must be a string.",
+        "limit": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+        "starting_after": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list.",
+        "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list."
+      }
+    },
+    {
+      "name": "search_customers",
+      "method": "GET",
+      "path": "/v1/customers/search",
+      "description": "Searches customers with Stripe’s search syntax, e.g. name~'Rivera' or email:'ana@example.com'; page takes the next_page of the answer before.",
+      "query": ["query", "limit", "page"],
+      "notes": {
+        "query": "The search query string. See [search query language](https://docs.stripe.com/search#search-query-language) and the list of supported [query fields for customers](https://docs.stripe.com/search#query-fields-for-customers).",
+        "limit": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+        "page": "A cursor for pagination across multiple pages of results. Don't include this parameter on the first call. Use the next_page value returned in a previous response to request subsequent results."
+      }
+    },
+    {
+      "name": "get_customer",
+      "method": "GET",
+      "path": "/v1/customers/{customer}",
+      "description": "Returns one customer.",
+      "query": []
+    },
+    {
+      "name": "list_invoices",
+      "method": "GET",
+      "path": "/v1/invoices",
+      "description": "Lists invoices, newest first; status is draft, open, paid, uncollectible or void.",
+      "query": [
+        "customer",
+        "status",
+        "subscription",
+        "collection_method",
+        "limit",
+        "starting_after",
+        "ending_before"
+      ],
+      "notes": {
+        "customer": "Only return invoices for the customer specified by this customer ID.",
+        "status": "The status of the invoice, one of `draft`, `open`, `paid`, `uncollectible`, or `void`. [Learn more](https://docs.stripe.com/billing/invoices/workflow#workflow-overview)",
+        "subscription": "Only return invoices for the subscription specified by this subscription ID.",
+        "collection_method": "The collection method of the invoice to retrieve. Either `charge_automatically` or `send_invoice`.",
+        "limit": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+        "starting_after": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list.",
+        "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list."
+      }
+    },
+    {
+      "name": "search_invoices",
+      "method": "GET",
+      "path": "/v1/invoices/search",
+      "description": "Searches invoices with Stripe’s search syntax, e.g. status:'open' AND total>100000; page takes the next_page of the answer before.",
+      "query": ["query", "limit", "page"],
+      "notes": {
+        "query": "The search query string. See [search query language](https://docs.stripe.com/search#search-query-language) and the list of supported [query fields for invoices](https://docs.stripe.com/search#query-fields-for-invoices).",
+        "limit": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+        "page": "A cursor for pagination across multiple pages of results. Don't include this parameter on the first call. Use the next_page value returned in a previous response to request subsequent results."
+      }
+    },
+    {
+      "name": "get_invoice",
+      "method": "GET",
+      "path": "/v1/invoices/{invoice}",
+      "description": "Returns one invoice.",
+      "query": []
+    },
+    {
+      "name": "list_subscriptions",
+      "method": "GET",
+      "path": "/v1/subscriptions",
+      "description": "Lists subscriptions; without status it leaves out canceled ones, and status=all returns every one.",
+      "query": [
+        "customer",
+        "status",
+        "price",
+        "collection_method",
+        "limit",
+        "starting_after",
+        "ending_before"
+      ],
+      "notes": {
+        "customer": "The ID of the customer whose subscriptions you're retrieving.",
+        "status": "The status of the subscriptions to retrieve. Passing in a value of `canceled` will return all canceled subscriptions, including those belonging to deleted customers. Pass `ended` to find subscriptions that are canceled and subscriptions that are expired due to [incomplete payment](https://docs.strip",
+        "price": "Filter for subscriptions that contain this recurring price ID.",
+        "collection_method": "The collection method of the subscriptions to retrieve. Either `charge_automatically` or `send_invoice`.",
+        "limit": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+        "starting_after": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list.",
+        "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list."
+      }
+    },
+    {
+      "name": "list_payouts",
+      "method": "GET",
+      "path": "/v1/payouts",
+      "description": "Lists payouts to the account’s bank accounts and cards, newest first.",
+      "query": ["status", "destination", "limit", "starting_after", "ending_before"],
+      "notes": {
+        "status": "Only return payouts that have the given status: `pending`, `paid`, `failed`, or `canceled`.",
+        "destination": "The ID of an external account - only return payouts sent to this external account.",
+        "limit": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+        "starting_after": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list.",
+        "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list."
+      }
+    },
+    {
+      "name": "get_payout",
+      "method": "GET",
+      "path": "/v1/payouts/{payout}",
+      "description": "Returns one payout.",
+      "query": []
+    },
+    {
+      "name": "list_refunds",
+      "method": "GET",
+      "path": "/v1/refunds",
+      "description": "Lists refunds, newest first.",
+      "query": ["charge", "payment_intent", "limit", "starting_after", "ending_before"],
+      "notes": {
+        "charge": "Only return refunds for the charge specified by this charge ID.",
+        "payment_intent": "Only return refunds for the PaymentIntent specified by this ID.",
+        "limit": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+        "starting_after": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list.",
+        "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list."
+      }
+    },
+    {
+      "name": "list_disputes",
+      "method": "GET",
+      "path": "/v1/disputes",
+      "description": "Lists disputes (chargebacks), newest first.",
+      "query": ["charge", "payment_intent", "limit", "starting_after", "ending_before"],
+      "notes": {
+        "charge": "Only return disputes associated to the charge specified by this charge ID.",
+        "payment_intent": "Only return disputes associated to the PaymentIntent specified by this PaymentIntent ID.",
+        "limit": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+        "starting_after": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list.",
+        "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list."
+      }
+    }
+  ]
+}

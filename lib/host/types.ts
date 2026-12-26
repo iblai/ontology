@@ -110,14 +110,21 @@ export type HostApiEndpoint = {
   description: string;
   query: string[]; // query parameter names
   notes?: Record<string, string>; // what a path or query parameter means, by its name
+  // Query values sent on every call and never a parameter the agent sees: Moodle's wsfunction.
+  fixed?: Record<string, string>;
 };
 
 /** How the host signs in to an API for a token, in place of an auth header. */
 export type HostApiOAuth = {
   // api_key: an API key traded for a short-lived token, as Ellucian Ethos does; the key is kept
   // where a client secret is, and there is no client ID.
-  grant: "client_credentials" | "refresh_token" | "api_key";
-  tokenUrl: string; // an address, or a path on the base URL's origin
+  // password: the resource-owner password grant, the client ID and secret sent as username and
+  // password in the form, with no client header (Skyward's key and secret).
+  // oauth1: no token at all: two-legged OAuth 1.0a, PLAINTEXT, a header the gateway makes on
+  // every call from the client ID (the consumer key) and secret; tokenUrl is "".
+  grant: "client_credentials" | "refresh_token" | "api_key" | "password" | "oauth1";
+  // an address, a path on the base URL's origin ("/token"), or one under the base URL ("./token")
+  tokenUrl: string;
   clientId: string;
   clientAuth: "basic" | "body"; // where the client ID and secret go
   scope: string; // may be empty
@@ -129,15 +136,21 @@ export type HostApiOAuthInput = HostApiOAuth & { clientSecret: string; refreshTo
 export type HostApiInput = {
   name: string;
   baseUrl: string;
-  authHeader: string; // "Authorization: Bearer <secret>" or "… ${NAME}"; may be empty
+  // "Authorization: Bearer <secret>" or "… ${NAME}"; may be empty. With oauth, a second key sent
+  // beside the token on every call, in any header but Authorization (Bb-Api-Subscription-Key).
+  authHeader: string;
+  // "wstoken=<secret>" or "wstoken=${NAME}": the key as a query parameter on every call, in place
+  // of a header and of OAuth (Moodle). Never a parameter the agent sees.
+  authQuery?: string;
   endpoints: HostApiEndpoint[];
-  oauth?: HostApiOAuthInput; // with it, authHeader is empty
+  oauth?: HostApiOAuthInput;
 };
 
 export type HostApi = {
   name: string;
   baseUrl: string;
   authHeader: string; // with ${NAME} where the secret was
+  authQuery?: string; // the same: "wstoken=${NAME}"
   endpoints: HostApiEndpoint[];
   tools: number;
   oauth?: HostApiOAuth;
