@@ -1,0 +1,131 @@
+{
+  "id": "rapid7",
+  "name": "Rapid7 InsightVM",
+  "abbr": "R7",
+  "color": "#E95F26",
+  "baseUrl": "",
+  "example": "https://us.api.insight.rapid7.com/vm",
+  "hint": "Your Insight Platform region's address (https://<region>.api.insight.rapid7.com/vm, region us, us2, us3, eu, ca, au, ap, aps2 or me1) and a user API key made in the Rapid7 platform under Administration > User API Keys by a user whose permissions are what the agent may see; it inherits that user's access.",
+  "auth": {
+    "header": "X-Api-Key: "
+  },
+  "ask": ["search_assets", "search_vulnerabilities", "list_sites"],
+  "sources": [
+    {
+      "url": "https://help.rapid7.com/insightvm/en-us/api/insightvm-api-v4.json",
+      "version": "PUBLIC_V4"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "search_assets",
+      "method": "POST",
+      "path": "/v4/integration/assets",
+      "description": "Returns a page of assets the key may see, with inventory, assessment and summary details and their vulnerability findings; it changes nothing. Body: {\"asset\": \"last_scan_end >= '2025-09-13T00:02:01Z' && cvss_score >= 9\", \"vulnerability\": \"cvss_score >= 9\"}, both optional: asset picks the assets, vulnerability filters the findings shown for each.",
+      "query": [
+        "cursor",
+        "page",
+        "size",
+        "sort",
+        "currentTime",
+        "comparisonTime",
+        "includeSame",
+        "includeUniqueIdentifiers"
+      ],
+      "notes": {
+        "cursor": "Use the cursor from the previous response to retrieve the next page.",
+        "page": "The index of the page (zero-based) to retrieve.",
+        "size": "The number of records per page to retrieve.",
+        "sort": "The criteria to sort the records by, in the format: `<property>[,ASC|DESC]`. The default sort order is ascending. Multiple sort criteria can be specified using multiple sort query parameters.",
+        "currentTime": "The current date and time to compare against the asset state to detect changes. If specified, changes in vulnerabilities from this timestamp since the comparison time are calculated and output in the response. If not provided, defaults to the time of request.",
+        "comparisonTime": "The date and time to compare the asset current state against to detect changes. If specified, changes in vulnerabilities from this timestamp to the current time are calculated and output in the response. If not provided, defaults to the current time value.",
+        "includeSame": "Whether the response should include the list of already-existing vulnerabilities on an asset.",
+        "includeUniqueIdentifiers": "Whether the response should include unique identifiers."
+      }
+    },
+    {
+      "name": "get_asset",
+      "method": "GET",
+      "path": "/v4/integration/assets/{id}",
+      "description": "Returns one asset's details and assessment; with comparisonTime (and currentTime), also the vulnerabilities that changed between the two times.",
+      "query": ["currentTime", "comparisonTime", "includeSame", "includeUniqueIdentifiers"],
+      "notes": {
+        "id": "The identifier of the asset to retrieve the details for.",
+        "currentTime": "The current date and time to compare the asset state against to detect changes. If specified, changes in vulnerabilities from this timestamp since the comparison time are calculated and output in the response. If not provided, defaults to the time of request.",
+        "comparisonTime": "The date and time to compare the current asset state against to detect changes. If specified, changes in vulnerabilities from this timestamp to the current time are calculated and output in the response. If not provided, defaults to the current time value.",
+        "includeSame": "Whether the response should include the list of already-existing vulnerabilities on an asset.",
+        "includeUniqueIdentifiers": "Whether the response should include asset unique identifiers in the response."
+      }
+    },
+    {
+      "name": "search_vulnerabilities",
+      "method": "POST",
+      "path": "/v4/integration/vulnerabilities",
+      "description": "Returns a page of the vulnerabilities InsightVM can assess, matched by a search expression; it changes nothing. Body: {\"vulnerability\": \"cvss_score >= 9\"}.",
+      "query": ["cursor", "page", "size", "sort"],
+      "notes": {
+        "cursor": "The stateless cursor to retrieve the next page of resources.",
+        "page": "The index of the page (zero-based) to retrieve.",
+        "size": "The number of records per page to retrieve.",
+        "sort": "The criteria to sort the records by, in the format: `<property>[,ASC|DESC]`. The default sort order is ascending. Multiple sort criteria can be specified using multiple sort query parameters."
+      }
+    },
+    {
+      "name": "list_sites",
+      "method": "POST",
+      "path": "/v4/integration/sites",
+      "description": "Returns a page of sites with their name and type; it changes nothing. Body: {} (none needed).",
+      "query": ["cursor", "page", "size", "sort"],
+      "notes": {
+        "cursor": "The stateless cursor to retrieve the next page of resources.",
+        "page": "The index of the page (zero-based) to retrieve.",
+        "size": "The number of records per page to retrieve.",
+        "sort": "The criteria to sort the records by, in the format: `<property>[,ASC|DESC]`. The default sort order is ascending. Multiple sort criteria can be specified using multiple sort query parameters."
+      }
+    },
+    {
+      "name": "list_scans",
+      "method": "GET",
+      "path": "/v4/integration/scan",
+      "description": "Returns a page of scans with each one's name, status, engine, assets and start and finish times; includeDetails=true adds details.",
+      "query": ["includeDetails", "page", "size"],
+      "notes": {
+        "includeDetails": "Whether the response should include additional details about scans.",
+        "page": "The index of the page (zero-based) to retrieve.",
+        "size": "The number of records per page to retrieve."
+      }
+    },
+    {
+      "name": "get_scan",
+      "method": "GET",
+      "path": "/v4/integration/scan/{id}",
+      "description": "Returns one scan's name, status, engine, assets and start and finish times; includeDetails=true adds details.",
+      "query": ["includeDetails"],
+      "notes": {
+        "id": "The identifier of the scan to retrieve.",
+        "includeDetails": "Whether the response should include additional details about the scan."
+      }
+    },
+    {
+      "name": "list_scan_engines",
+      "method": "GET",
+      "path": "/v4/integration/scan/engine",
+      "description": "Returns a page of scan engines with each one's name, host name, status, profile and when it registered and was last seen.",
+      "query": ["page", "size"],
+      "notes": {
+        "page": "The index of the page (zero-based) to retrieve.",
+        "size": "The number of records per page to retrieve."
+      }
+    },
+    {
+      "name": "get_scan_engine",
+      "method": "GET",
+      "path": "/v4/integration/scan/engine/{id}",
+      "description": "Returns one scan engine's details.",
+      "query": [],
+      "notes": {
+        "id": "The identifier of the scan engine to retrieve."
+      }
+    }
+  ]
+}

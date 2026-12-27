@@ -15,6 +15,9 @@
       "scope": "system/Patient.read system/Encounter.read system/Observation.read system/Condition.read system/MedicationRequest.read system/AllergyIntolerance.read system/Appointment.read system/Practitioner.read"
     }
   },
+  "headers": {
+    "Accept": "application/fhir+json"
+  },
   "sources": [],
   "pick": [],
   "extra": [

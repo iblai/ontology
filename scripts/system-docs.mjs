@@ -397,6 +397,11 @@ export function pageOf(id, api, notes, shots = {}) {
         e.description,
         "",
       );
+      // Fixed headers are part of the request too: plain values the definition sets, never a key.
+      const sent = Object.entries(e.headers ?? {})
+        .map(([k, v]) => `\`${k}: ${v}\``)
+        .join(", ");
+      if (sent) out.push(`Sent on every call: ${sent}.`, "");
       const params = paramsOf(e);
       if (!params.length) {
         out.push("It takes no parameters.", "");

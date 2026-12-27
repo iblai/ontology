@@ -1,0 +1,267 @@
+{
+  "id": "athenahealth",
+  "name": "athenahealth athenaOne",
+  "abbr": "at",
+  "color": "#5F2D91",
+  "baseUrl": "https://api.platform.athenahealth.com",
+  "example": "https://api.platform.athenahealth.com",
+  "hint": "A 2-legged (system) app's client ID and secret from the athenahealth Developer Portal, with system read scopes for these FHIR R4 resources and access to the practice; for the Preview (sandbox) environment use https://api.preview.platform.athenahealth.com instead.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "/oauth2/v1/token",
+      "clientAuth": "basic",
+      "scope": "system/Patient.read system/Encounter.read system/Observation.read system/Condition.read system/MedicationRequest.read system/AllergyIntolerance.read system/Appointment.read system/Immunization.read system/Procedure.read system/DiagnosticReport.read system/DocumentReference.read system/Practitioner.read"
+    }
+  },
+  "headers": {
+    "Accept": "application/fhir+json"
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "get_capability_statement",
+      "method": "GET",
+      "path": "/fhir/r4/metadata",
+      "description": "Returns athenahealth's FHIR R4 CapabilityStatement: the resources it serves, the search parameters each takes and its OAuth endpoints.",
+      "query": [],
+      "notes": {}
+    },
+    {
+      "name": "search_patients",
+      "method": "GET",
+      "path": "/fhir/r4/Patient",
+      "description": "Searches patients in a practice by name, birth date, gender, identifier or department; returns a Bundle of Patient resources.",
+      "query": [
+        "ah-practice",
+        "identifier",
+        "name",
+        "family",
+        "given",
+        "birthdate",
+        "gender",
+        "ah-department",
+        "cursor"
+      ],
+      "notes": {
+        "ah-practice": "The athenaOne practice, as Organization/a-1.Practice-<practice ID>, e.g. Organization/a-1.Practice-195000.",
+        "identifier": "A patient identifier, as system|value or value.",
+        "name": "Text matched against any part of the name.",
+        "family": "A portion of the family name.",
+        "given": "A given name.",
+        "birthdate": "A date, e.g. 1970-01-01.",
+        "gender": "male, female, other or unknown.",
+        "ah-department": "A department, as Organization/a-<practice ID>.Department-<department ID>, e.g. Organization/a-195000.Department-1.",
+        "cursor": "Where the next page starts, as the previous Bundle's next link gives it."
+      }
+    },
+    {
+      "name": "get_patient",
+      "method": "GET",
+      "path": "/fhir/r4/Patient/{id}",
+      "description": "Returns one patient: names, identifiers, birth date, gender, addresses and contacts.",
+      "query": [],
+      "notes": {
+        "id": "The Patient's FHIR ID, as a search returns it in entry[].resource.id."
+      }
+    },
+    {
+      "name": "search_encounters",
+      "method": "GET",
+      "path": "/fhir/r4/Encounter",
+      "description": "Searches a patient's encounters by date, location, practitioner or service provider.",
+      "query": [
+        "ah-practice",
+        "patient",
+        "date",
+        "location",
+        "practitioner",
+        "service-provider",
+        "cursor"
+      ],
+      "notes": {
+        "ah-practice": "The athenaOne practice, as Organization/a-1.Practice-<practice ID>, e.g. Organization/a-1.Practice-195000.",
+        "patient": "The patient's FHIR ID, as Patient/<id> or <id>, from search_patients.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "location": "A location, e.g. Location/<FHIR ID>.",
+        "practitioner": "A practitioner, e.g. Practitioner/<FHIR ID>.",
+        "service-provider": "An organization, e.g. Organization/<FHIR ID>.",
+        "cursor": "Where the next page starts, as the previous Bundle's next link gives it."
+      }
+    },
+    {
+      "name": "get_encounter",
+      "method": "GET",
+      "path": "/fhir/r4/Encounter/{id}",
+      "description": "Returns one encounter: class, type, status, period, participants, reasons and location.",
+      "query": [],
+      "notes": {
+        "id": "The Encounter's FHIR ID, as a search returns it in entry[].resource.id."
+      }
+    },
+    {
+      "name": "search_observations",
+      "method": "GET",
+      "path": "/fhir/r4/Observation",
+      "description": "Searches a patient's observations, such as vital signs, lab results and social history, by category, code and issued date.",
+      "query": ["ah-practice", "patient", "category", "code", "date", "encounter", "cursor"],
+      "notes": {
+        "ah-practice": "The athenaOne practice, as Organization/a-1.Practice-<practice ID>, e.g. Organization/a-1.Practice-195000.",
+        "patient": "The patient's FHIR ID, as Patient/<id> or <id>, from search_patients.",
+        "category": "vital-signs, laboratory, social-history or another category code.",
+        "code": "A token: code, or system|code, e.g. http://loinc.org|8867-4.",
+        "date": "When the observation was issued, with an optional prefix, e.g. ge2024-01-01.",
+        "encounter": "An encounter, e.g. Encounter/<FHIR ID>.",
+        "cursor": "Where the next page starts, as the previous Bundle's next link gives it."
+      }
+    },
+    {
+      "name": "get_observation",
+      "method": "GET",
+      "path": "/fhir/r4/Observation/{id}",
+      "description": "Returns one observation: code, value, units, reference range, interpretation and effective time.",
+      "query": [],
+      "notes": {
+        "id": "The Observation's FHIR ID, as a search returns it in entry[].resource.id."
+      }
+    },
+    {
+      "name": "search_conditions",
+      "method": "GET",
+      "path": "/fhir/r4/Condition",
+      "description": "Searches a patient's conditions (problem list items, encounter diagnoses, health concerns) by category, code or encounter.",
+      "query": ["ah-practice", "patient", "category", "code", "encounter", "cursor"],
+      "notes": {
+        "ah-practice": "The athenaOne practice, as Organization/a-1.Practice-<practice ID>, e.g. Organization/a-1.Practice-195000.",
+        "patient": "The patient's FHIR ID, as Patient/<id> or <id>, from search_patients.",
+        "category": "problem-list-item, encounter-diagnosis or health-concern.",
+        "code": "A condition code as system|code, e.g. ICD-10-CM or SNOMED CT.",
+        "encounter": "An encounter, e.g. Encounter/<FHIR ID>.",
+        "cursor": "Where the next page starts, as the previous Bundle's next link gives it."
+      }
+    },
+    {
+      "name": "search_medication_requests",
+      "method": "GET",
+      "path": "/fhir/r4/MedicationRequest",
+      "description": "Searches a patient's medication orders by status, intent, code or date written.",
+      "query": [
+        "ah-practice",
+        "patient",
+        "status",
+        "intent",
+        "code",
+        "authoredon",
+        "encounter",
+        "cursor"
+      ],
+      "notes": {
+        "ah-practice": "The athenaOne practice, as Organization/a-1.Practice-<practice ID>, e.g. Organization/a-1.Practice-195000.",
+        "patient": "The patient's FHIR ID, as Patient/<id> or <id>, from search_patients.",
+        "status": "active, on-hold, cancelled, completed, stopped, draft or unknown.",
+        "intent": "proposal, plan, order or another intent code.",
+        "code": "The medication's code, e.g. an RxNorm code as system|code.",
+        "authoredon": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "encounter": "An encounter, e.g. Encounter/<FHIR ID>.",
+        "cursor": "Where the next page starts, as the previous Bundle's next link gives it."
+      }
+    },
+    {
+      "name": "search_allergy_intolerances",
+      "method": "GET",
+      "path": "/fhir/r4/AllergyIntolerance",
+      "description": "Searches a patient's allergies and intolerances, optionally by substance code.",
+      "query": ["ah-practice", "patient", "code", "cursor"],
+      "notes": {
+        "ah-practice": "The athenaOne practice, as Organization/a-1.Practice-<practice ID>, e.g. Organization/a-1.Practice-195000.",
+        "patient": "The patient's FHIR ID, as Patient/<id> or <id>, from search_patients.",
+        "code": "The substance's code as system|code.",
+        "cursor": "Where the next page starts, as the previous Bundle's next link gives it."
+      }
+    },
+    {
+      "name": "get_appointment",
+      "method": "GET",
+      "path": "/fhir/r4/Appointment/{id}",
+      "description": "Returns one appointment: status, start and end, the patient, practitioner and location taking part, and the appointment type.",
+      "query": [],
+      "notes": {
+        "id": "The Appointment's FHIR ID, as a search returns it in entry[].resource.id."
+      }
+    },
+    {
+      "name": "search_immunizations",
+      "method": "GET",
+      "path": "/fhir/r4/Immunization",
+      "description": "Searches a patient's immunization records by date, status or vaccine code.",
+      "query": ["ah-practice", "patient", "date", "status", "vaccine-code", "encounter", "cursor"],
+      "notes": {
+        "ah-practice": "The athenaOne practice, as Organization/a-1.Practice-<practice ID>, e.g. Organization/a-1.Practice-195000.",
+        "patient": "The patient's FHIR ID, as Patient/<id> or <id>, from search_patients.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "status": "completed, entered-in-error or not-done.",
+        "vaccine-code": "A CVX code as system|code, e.g. http://hl7.org/fhir/sid/cvx|208.",
+        "encounter": "An encounter, e.g. Encounter/<FHIR ID>.",
+        "cursor": "Where the next page starts, as the previous Bundle's next link gives it."
+      }
+    },
+    {
+      "name": "search_procedures",
+      "method": "GET",
+      "path": "/fhir/r4/Procedure",
+      "description": "Searches a patient's procedures by date, encounter or performer.",
+      "query": ["ah-practice", "patient", "date", "encounter", "performer", "cursor"],
+      "notes": {
+        "ah-practice": "The athenaOne practice, as Organization/a-1.Practice-<practice ID>, e.g. Organization/a-1.Practice-195000.",
+        "patient": "The patient's FHIR ID, as Patient/<id> or <id>, from search_patients.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "encounter": "An encounter, e.g. Encounter/<FHIR ID>.",
+        "performer": "Who performed it, e.g. Practitioner/<FHIR ID>.",
+        "cursor": "Where the next page starts, as the previous Bundle's next link gives it."
+      }
+    },
+    {
+      "name": "search_diagnostic_reports",
+      "method": "GET",
+      "path": "/fhir/r4/DiagnosticReport",
+      "description": "Searches a patient's diagnostic reports (lab and imaging results) by category, code, date or encounter.",
+      "query": ["ah-practice", "patient", "category", "code", "date", "encounter", "cursor"],
+      "notes": {
+        "ah-practice": "The athenaOne practice, as Organization/a-1.Practice-<practice ID>, e.g. Organization/a-1.Practice-195000.",
+        "patient": "The patient's FHIR ID, as Patient/<id> or <id>, from search_patients.",
+        "category": "A category code, e.g. LAB.",
+        "code": "A token: code, or system|code, e.g. http://loinc.org|8867-4.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "encounter": "An encounter, e.g. Encounter/<FHIR ID>.",
+        "cursor": "Where the next page starts, as the previous Bundle's next link gives it."
+      }
+    },
+    {
+      "name": "search_document_references",
+      "method": "GET",
+      "path": "/fhir/r4/DocumentReference",
+      "description": "Searches a patient's documents, such as clinical notes, by category, type, date or encounter; each entry links to its content.",
+      "query": ["ah-practice", "patient", "category", "type", "date", "encounter", "cursor"],
+      "notes": {
+        "ah-practice": "The athenaOne practice, as Organization/a-1.Practice-<practice ID>, e.g. Organization/a-1.Practice-195000.",
+        "patient": "The patient's FHIR ID, as Patient/<id> or <id>, from search_patients.",
+        "category": "A category code, e.g. clinical-note.",
+        "type": "A LOINC document type as system|code, e.g. http://loinc.org|11506-3.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "encounter": "An encounter, e.g. Encounter/<FHIR ID>.",
+        "cursor": "Where the next page starts, as the previous Bundle's next link gives it."
+      }
+    },
+    {
+      "name": "get_practitioner",
+      "method": "GET",
+      "path": "/fhir/r4/Practitioner/{id}",
+      "description": "Returns one practitioner: names, identifiers such as the NPI, and contact details.",
+      "query": [],
+      "notes": {
+        "id": "The Practitioner's FHIR ID, as a search returns it in entry[].resource.id."
+      }
+    }
+  ]
+}

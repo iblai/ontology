@@ -91,7 +91,7 @@ describe("seedAtStart", () => {
     engine.down = 1; // the engine is still starting: the server's save is tried again
     const { lines, reports } = await run({ ONTOLOGY_SEED_SECTORS: "government, nowhere" });
     expect(lines).toContain(
-      "nowhere: no such sector (there are cybersecurity, enterprise, government, healthcare-life-sciences, higher-education, k-12, small-business).",
+      "nowhere: no such sector (there are cybersecurity, enterprise, financial-services, government, healthcare-life-sciences, higher-education, k-12, legal, manufacturing, nonprofit, small-business).",
     );
     expect(lines).toContain("government: sam-gov skipped (set SAM_GOV_KEY).");
     expect(reports).toEqual([
@@ -103,6 +103,7 @@ describe("seedAtStart", () => {
           "sam-gov: set SAM_GOV_KEY",
           "socrata: set SOCRATA_BASE_URL, SOCRATA_KEY",
           "esri-arcgis: set ESRI_ARCGIS_BASE_URL, ESRI_ARCGIS_KEY",
+          "granicus: set GRANICUS_BASE_URL, GRANICUS_KEY",
         ],
         server: "deployed",
       },

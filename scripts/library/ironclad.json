@@ -1,0 +1,95 @@
+{
+  "id": "ironclad",
+  "name": "Ironclad",
+  "abbr": "Ic",
+  "color": "#1A1A1A",
+  "baseUrl": "",
+  "example": "https://ironcladapp.com/public/api/v1",
+  "hint": "Your environment's API address (ironcladapp.com, eu1.ironcladapp.com or demo.ironcladapp.com, then /public/api/v1), the client ID and secret of an app made under Company Settings > API with the Client Credentials grant and the scopes below, and the email of the Ironclad user the agent acts as, whose permissions limit what it sees.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "/oauth/token",
+      "clientAuth": "basic",
+      "scope": "public.records.readRecords public.records.readSchemas public.workflows.readWorkflows public.workflows.readSchemas public.workflows.readApprovals public.workflows.readParticipants public.workflows.readComments public.workflows.readDocuments public.workflows.createComments public.obligations.readObligations public.entities.readEntities",
+      "header": "x-as-user-email: "
+    }
+  },
+  "sources": [
+    {
+      "url": "https://developer.ironcladapp.com/openapi/ironclad-public-api.json"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /records",
+      "name": "list_records",
+      "says": "Lists contract records, filtered by type, last update, a filter expression or a search term, a page at a time."
+    },
+    {
+      "op": "GET /records/{id}",
+      "name": "get_record",
+      "says": "Returns one contract record: its type, name, status, properties, attachments, links, amendments and parent and child records."
+    },
+    {
+      "op": "GET /records/metadata",
+      "name": "get_records_schema",
+      "says": "Returns the schema of contract records: the record types and the metadata properties each may have."
+    },
+    {
+      "op": "GET /workflows",
+      "name": "list_workflows",
+      "says": "Lists workflows, filtered by status, template, last update, a filter expression or a search term, a page at a time."
+    },
+    {
+      "op": "GET /workflows/{id}",
+      "name": "get_workflow",
+      "says": "Returns one workflow: its title, template, step, status, attributes, roles, approvals, signatures and linked records."
+    },
+    {
+      "op": "GET /workflow-schemas",
+      "name": "list_workflow_schemas",
+      "says": "Lists the workflow templates' schemas, each the fields of a workflow's launch form."
+    },
+    {
+      "op": "GET /workflows/{id}/approvals",
+      "name": "list_workflow_approvals",
+      "says": "Lists a workflow's approvals; only approvals that have been triggered are shown."
+    },
+    {
+      "op": "GET /me/approvals",
+      "name": "list_my_approvals",
+      "says": "Lists the pending approvals of the user the agent acts as, across all active workflows, oldest first."
+    },
+    {
+      "op": "GET /workflows/{id}/participants",
+      "name": "list_workflow_participants",
+      "says": "Lists a workflow's participants."
+    },
+    {
+      "op": "GET /workflows/{id}/comments",
+      "name": "list_workflow_comments",
+      "says": "Lists the comments in a workflow's activity feed."
+    },
+    {
+      "op": "GET /workflows/{id}/documents",
+      "name": "list_workflow_documents",
+      "says": "Lists a workflow's documents, those included in and excluded from the signature packet."
+    },
+    {
+      "op": "GET /obligations",
+      "name": "list_obligations",
+      "says": "Lists source obligations taken from contracts, with filtering; include=occurrences also returns each one's first occurrences."
+    },
+    {
+      "op": "GET /entities",
+      "name": "list_entities",
+      "says": "Lists the company's entities, with filtering by a filter expression or a search term."
+    },
+    {
+      "op": "POST /workflows/{id}/comments",
+      "name": "add_workflow_comment",
+      "says": "Adds a comment to a workflow's activity feed as the user the agent acts as. Body: {\"comment\": \"Text, with <@jane.doe@example.com> to mention someone\"}."
+    }
+  ]
+}

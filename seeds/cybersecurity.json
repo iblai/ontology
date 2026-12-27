@@ -1,7 +1,7 @@
 {
   "sector": "cybersecurity",
   "name": "Cybersecurity",
-  "summary": "Security teams: endpoint detections, the SIEM, Microsoft's security stack, on-call and identity.",
+  "summary": "Security teams: endpoint detections, the SIEM, vulnerability scanners, Microsoft's security stack, on-call and identity.",
   "systems": [
     {
       "system": "crowdstrike-falcon",
@@ -28,6 +28,32 @@
       "system": "okta",
       "baseUrl": "${OKTA_BASE_URL}",
       "key": "${OKTA_KEY}"
+    },
+    {
+      "system": "microsoft-sentinel",
+      "baseUrl": "${MICROSOFT_SENTINEL_BASE_URL}",
+      "tokenUrl": "${MICROSOFT_SENTINEL_TOKEN_URL}",
+      "clientId": "${MICROSOFT_SENTINEL_CLIENT_ID}",
+      "clientSecret": "${MICROSOFT_SENTINEL_SECRET}"
+    },
+    {
+      "system": "elastic-security",
+      "baseUrl": "${ELASTIC_SECURITY_BASE_URL}",
+      "key": "${ELASTIC_SECURITY_KEY}"
+    },
+    {
+      "system": "tenable",
+      "key": "${TENABLE_KEY}"
+    },
+    {
+      "system": "qualys",
+      "baseUrl": "${QUALYS_BASE_URL}",
+      "key": "${QUALYS_KEY}"
+    },
+    {
+      "system": "rapid7",
+      "baseUrl": "${RAPID7_BASE_URL}",
+      "key": "${RAPID7_KEY}"
     }
   ]
 }

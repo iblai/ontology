@@ -8,6 +8,9 @@
 //                        what an OAuth sign-in needs (the token address only to override)
 //   LIVE_KEY             the key of a header or query sign-in
 //   LIVE_SECOND_KEY      the second key an OAuth system sends in a header of its own
+//   LIVE_OPEN            1 for a vendor's open sandbox: the system is saved with no sign-in, so
+//                        its paths, parameters and fixed headers are proved without an account
+//                        (Oracle Health's fhir-open.cerner.com)
 //   LIVE_SHOW            record fields to print from each answer, e.g. Name,Industry
 //   LIVE_ARGS            a JSON file: short tool name -> its arguments; a tool absent from it is
 //                        not called; a list of argument sets calls it once with each. A string
@@ -140,17 +143,23 @@ describe.skipIf(!installed || !SYSTEM)(`${SYSTEM || "a system"} against its live
         if (!Object.hasOwn(load, SYSTEM))
           throw new Error(`${SYSTEM}: no such system in lib/library/.`);
         const ready: ReadyApi = await load[SYSTEM]();
+        const open = env.LIVE_OPEN === "1";
         const item = {
           system: SYSTEM,
           baseUrl: env.LIVE_BASE_URL || undefined,
-          clientId: env.LIVE_CLIENT_ID,
-          clientSecret: env.LIVE_CLIENT_SECRET,
+          clientId: open ? "open" : env.LIVE_CLIENT_ID,
+          clientSecret: open ? "open-sandbox" : env.LIVE_CLIENT_SECRET,
           refreshToken: env.LIVE_REFRESH_TOKEN,
-          tokenUrl: env.LIVE_TOKEN_URL || undefined,
+          tokenUrl: env.LIVE_TOKEN_URL || (open ? "https://open.invalid/token" : undefined),
           scope: env.LIVE_SCOPE || undefined,
           key: env.LIVE_KEY || env.LIVE_SECOND_KEY,
         };
         const body = requestOf(item, ready, {}) as HostApiInput;
+        // An open sandbox asks for no token: the same endpoints, saved with no sign-in.
+        if (open) {
+          delete body.oauth;
+          body.authHeader = "";
+        }
         await saveApi(body);
         const sides = [
           ...(body.endpoints.some((ep) => ep.method === "GET") ? [`${SYSTEM}-reads`] : []),

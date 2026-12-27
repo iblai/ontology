@@ -1,0 +1,278 @@
+{
+  "id": "oracle-health",
+  "name": "Oracle Health Millennium",
+  "abbr": "OH",
+  "color": "#C74634",
+  "baseUrl": "",
+  "example": "https://fhir-ehr-code.cerner.com/r4/ec2458f2-1e24-41c8-b71b-0e701af7583d",
+  "hint": "The organization's Millennium FHIR R4 base URL (ending /r4/<tenant ID>) and its token URL (the token entry of the CapabilityStatement's oauth-uris, e.g. https://authorization.cerner.com/tenants/<tenant ID>/protocols/oauth2/profiles/smart-v1/token), with a system account's client ID and secret from Cerner Central System Account Management, created when the app is registered in Oracle Health's code Console and granted system read scopes by the organization.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "",
+      "tokenExample": "https://authorization.cerner.com/tenants/ec2458f2-1e24-41c8-b71b-0e701af7583d/protocols/oauth2/profiles/smart-v1/token",
+      "clientAuth": "basic",
+      "scope": "system/Patient.read system/Encounter.read system/Observation.read system/Condition.read system/MedicationRequest.read system/AllergyIntolerance.read system/Appointment.read system/Immunization.read system/Procedure.read system/DiagnosticReport.read system/DocumentReference.read system/Practitioner.read"
+    }
+  },
+  "sources": [
+    {
+      "url": "https://docs.oracle.com/en/industries/health/millennium-platform-apis/mfrap/swagger.json",
+      "version": "2026.04.23"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "get_capability_statement",
+      "method": "GET",
+      "path": "/metadata",
+      "description": "Returns the server's CapabilityStatement: the resources and interactions it serves, the search parameters each takes and its OAuth endpoints.",
+      "query": [],
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "search_patients",
+      "method": "GET",
+      "path": "/Patient",
+      "description": "Searches patients by identifier (e.g. MRN), name, birth date, gender, postal code, phone or email; returns a Bundle of Patient resources. More than 1000 matches answers 422.",
+      "query": [
+        "identifier",
+        "family",
+        "given",
+        "name",
+        "birthdate",
+        "gender",
+        "address-postalcode",
+        "phone",
+        "email"
+      ],
+      "notes": {
+        "identifier": "<p>A patient identifier.</p> <ul> <li>May be provided once with a single value.</li> <li>Requires a code, but the system is optional. If the system is not provided, the search is performed across all systems supported by the Patient resource.</li> <li>Searches against the specific system, if it is p",
+        "family": "<p>The start of the family name of the patient. May be provided once with a single value.</p> <p>The <code>:exact</code> modifier is supported and searches for current names based on the name's <code>period</code>.</p> <p>Example: <code>family=Smith</code></p>",
+        "given": "<p>The start of the given name of the patient. May be provided once with a single value.</p> <p>The <code>:exact</code> modifier is supported and searches for current names based on the name's <code>period</code>.</p> <p>Searching by the given name requires the <code>family</code> parameter.</p> <p>",
+        "name": "<p>The start of the given name or the family name of the patient. May be provided once with a single value.</p> <p>The <code>:exact</code> modifier is supported and searches for current names based on the name's <code>period</code>.</p> <p>Example: <code>name=Riley</code></p>",
+        "birthdate": "<p>The patient's date of birth.</p> <ul> <li>May be provided once using one of the following prefixes to imply a date range: <code>ge</code>, <code>le</code>, <code>gt</code>, <code>lt</code>, or <code>eq</code>.</li> <li>May be provided twice to indicate a date range and must contain one prefix eac",
+        "gender": "<p>The patient's gender. May be provided once with a single value.</p>",
+        "address-postalcode": "<p>The postal code in the address details of the patient. May be provided once with a single value.</p> <p>Example: <code>address-postalcode=12345</code></p>",
+        "phone": "<p>The patient's phone number. May be provided once with a single value.</p> <p>Example: <code>phone=1234567891</code></p>",
+        "email": "<p>The patient's email. May be provided once with a single value.</p> <p>Example: <code>email=example@example.com</code></p>"
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "search_encounters",
+      "method": "GET",
+      "path": "/Encounter",
+      "description": "Searches a patient's encounters by date or status; returns a Bundle of Encounter resources.",
+      "query": ["patient", "date", "status", "identifier", "account"],
+      "notes": {
+        "patient": "The patient present at the encounter. <ul> <li>This parameter is required if <code>subject</code>, <code>account</code>, <code>_id</code>, or <code>identifier</code> is not used.</li> <li><code>_count</code> and <code>status</code> must be provided with this parameter.</li> </ul> Example: <code>1234",
+        "date": "The date and time range that the encounter falls within. <ul> <li>Must be prefixed by <code>ge</code>, <code>gt</code>, <code>le</code>, or <code>lt</code>.</li> <li>May be provided: <ul> <li>Once with an appropriate prefix representing the earliest date and time or latest date and time. Examples: <",
+        "status": "token: The status of the encounter. Valid statuses are <code>planned</code>, <code>in-progress</code>, <code>finished</code>, and <code>cancelled</code>.<br> Example: <code>planned</code>",
+        "identifier": "An encounter's identifier. <ul> <li>This parameter is required if <code>patient</code>, <code>subject</code>, <code>account</code>, or <code>_id</code> is not used.</li> <li>Code details are required. System is optional. If a system is not provided, the search is performed across all systems support",
+        "account": "<ul> <li>The account associated with the encounters. This parameter is required if <code>patient</code>, <code>subject</code>, <code>_id</code>, or <code>identifier</code> is not used.</li> <li>The <code>account</code> query parameter is only supported for provider and system personas and is not ava"
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "get_encounter",
+      "method": "GET",
+      "path": "/Encounter/{ID}",
+      "description": "Returns one encounter: class, type, status, period, participants, reasons, diagnoses and location.",
+      "query": [],
+      "notes": {
+        "ID": "The logical resource ID."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "search_observations",
+      "method": "GET",
+      "path": "/Observation",
+      "description": "Searches a patient's observations, such as vital signs, labs and social history, by category, code and date.",
+      "query": ["patient", "category", "code", "date"],
+      "notes": {
+        "patient": "The subject (patient) that the observation is about. This parameter is required if <code>_id</code> or <code>subject</code> is not used.<br> Example: <code>patient=12345</code>",
+        "category": "The category of observations.<br> When included through the search parameter or a granular scope, the <code>code</code> parameter is ignored. <br> Example: <code>category=laboratory</code>",
+        "code": "The code or component-code of the observation type. <ul> <li>May be a list of comma-separated values.</li> <li>Searches only <code>Observation.code</code>. For example, when fetching blood pressures, the resource is only returned when the search is based on <code>85354-9 (Systolic and Diastolic BP)<",
+        "date": "The date range into which the observation falls. <ul> <li>May be provided up to two times, and must use the <code>eq</code>, <code>ge</code>, <code>gt</code>, <code>le</code>, or <code>lt</code> prefixes.</li> <li>When a value is provided without a prefix, an implied <code>eq</code> prefix is used.<"
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "get_observation",
+      "method": "GET",
+      "path": "/Observation/{ID}",
+      "description": "Returns one observation: code, value, units, reference range, interpretation and effective time.",
+      "query": [],
+      "notes": {
+        "ID": "The logical resource ID."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "search_conditions",
+      "method": "GET",
+      "path": "/Condition",
+      "description": "Searches a patient's conditions (problems, diagnoses, health concerns) by clinical status, category or encounter.",
+      "query": ["patient", "clinical-status", "category", "encounter"],
+      "notes": {
+        "patient": "Who the condition is for. This parameter is required if <code>_id</code> or <code>subject</code> is not used.<br>Example: <code>12345</code>",
+        "clinical-status": "The clinical status of the condition. <br>Example: <code>active</code>, <code>inactive</code>, <code>resolved</code>",
+        "category": "The category of the condition. Currently, the <code>problem-list-item</code>, <code>encounter-diagnosis</code>, <code>health-concern</code>, and <code>sdoh</code> categories are supported.<br>Example: <code>problem-list-item</code>, <code>encounter-diagnosis</code>, <code>health-concern</code>, <cod",
+        "encounter": "The encounter IDs for the patient. Encounter-diagnosis conditions that match the encounter IDs and all problem-list-item conditions of the patient are returned. <br>Example: <code>encounter=97733489</code>"
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "search_medication_requests",
+      "method": "GET",
+      "path": "/MedicationRequest",
+      "description": "Searches a patient's medication orders and prescriptions by status or intent.",
+      "query": ["patient", "status", "intent"],
+      "notes": {
+        "patient": "The specific patient to return medication requests for. This parameter is required if the <code>_id</code> parameter is not used.<br> Example:<code>patient=5678</code>",
+        "status": "The <a href=\"https://www.hl7.org/fhir/r4/valueset-medicationrequest-status.html\">status</a> of the medication. May be a list separated by commas.<br> Example: <code>status=active,completed</code>",
+        "intent": "Whether the medication is an authorization or a medication reported by a patient.<br> Example: <code>intent=order,plan</code>"
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "search_allergy_intolerances",
+      "method": "GET",
+      "path": "/AllergyIntolerance",
+      "description": "Searches a patient's allergies and intolerances, optionally by clinical status.",
+      "query": ["patient", "clinical-status"],
+      "notes": {
+        "patient": "Who the sensitivity is for. This parameter is required if the <code>_id</code> parameter is not used. <br>Example: <code>patient=12345</code>",
+        "clinical-status": "The clinical status of the allergy or intolerance. <br>Example: <code>active</code>, <code>inactive</code>, <code>resolved</code>"
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "search_appointments",
+      "method": "GET",
+      "path": "/Appointment",
+      "description": "Searches appointments by patient, practitioner or location within a date range, or by status.",
+      "query": ["patient", "practitioner", "location", "date", "status"],
+      "notes": {
+        "patient": "<p>The logical resource ID of the patient associated with the appointment. This parameter is required if the <code>_id</code>, <code>practitioner</code>, and <code>location</code> parameters are not used.</p> <p>Example: <code>patient=12724066</code></p>",
+        "practitioner": "<p>The logical resource ID of the practitioner associated with the appointment. This parameter is required if the <code>_id</code>, <code>patient</code>, and <code>location</code> parameters are not used.</p> <p>Example: <code>practitioner=593923</code></p>",
+        "location": "<p>The logical resource ID of the location associated with the appointment. This parameter is required if the <code>_id</code>, <code>patient</code>, and <code>practitioner</code> parameters are not used.</p> <p>Example: <code>location=21304876</code></p>",
+        "date": "<p>The appointment start date and time with offset. This parameter or <code>-date-or-req-period</code> is required if the <code>patient</code>, <code>practitioner</code>, or <code>location</code> parameters are used.</p> <p>This parameter returns appointments with a status other than <code>proposed<",
+        "status": "<p>The status of the appointment. See the AppointmentStatus definition for more details.</p> <p>Example: <code>status=arrived</code></p>"
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "search_immunizations",
+      "method": "GET",
+      "path": "/Immunization",
+      "description": "Searches a patient's immunization records by date or target disease.",
+      "query": ["patient", "date", "target-disease"],
+      "notes": {
+        "patient": "The patient for the vaccination record. <ul> <li>This parameter is required if the <code>_id</code> parameter is not used.</li> <li>May be provided with only a single reference. A comma-separated list is not supported.</li> </ul> Example: <code>12345</code>",
+        "date": "The date range for the immunization administration or administrations. <ul> <li>For a single <code>date</code> occurrence:</li> <ul> <li>Must be provided with the <code>le</code> or <code>ge</code> prefix to search for vaccination record administrations earlier or later than the given date.</li> <li",
+        "target-disease": "The target disease that the dose is being administered against. Searching by Millennium proprietary codes is not supported.<br> Example: <pre><code>http://hl7.org/fhir/sid/cvx|213</code></pre>"
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "search_procedures",
+      "method": "GET",
+      "path": "/Procedure",
+      "description": "Searches a patient's procedures, optionally by date.",
+      "query": ["patient", "date"],
+      "notes": {
+        "patient": "Who the procedure is for. This parameter is required if <code>_id</code> or <code>subject</code> is not used.<br> Example: <code>12345</code>",
+        "date": "The date range that the procedure's <code>performedPeriod</code> or <code>performedDateTime</code> falls within.<br> <ul> <li>May be provided once with a prefix and time component to imply a date range.<br> Example: <code>date=gt2015-09-24T00:00:00.000Z</code></li> <li>May otherwise be provided twic"
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "search_diagnostic_reports",
+      "method": "GET",
+      "path": "/DiagnosticReport",
+      "description": "Searches a patient's diagnostic reports (labs, radiology, pathology) by category, code, date or encounter.",
+      "query": ["patient", "category", "code", "date", "encounter"],
+      "notes": {
+        "patient": "The subject of the report if a patient. This parameter is required if the <code>_id</code> parameter is not used.<br> Example: <code>patient=67890</code>",
+        "category": "The diagnostic discipline or department that created the report.<br> Example: <pre><code>category=http://terminology.hl7.org/CodeSystem/v2-0074|LAB</code></pre> or <pre><code>category=http://loinc.org|LP29684-5</code></pre>",
+        "code": "The specific code for describing the report.<br> Example: <pre><code>code=http://loinc.org|24323-8</code></pre>",
+        "date": "The date range that the diagnostic report falls within (effectiveDateTime). <ul> <li>May provide one or two dates and times.</li> <li>For a single <code>date</code> occurrence:</li> <ul> <li>May be provided with a prefix to imply a date range or without a prefix to search for reports last updated at",
+        "encounter": "The encounter when the order was made. <ul> <li>Must represent an Encounter resource.</li> <li>Patient-level documents are filtered out from responses when the encounter ID is zero or blank.</li> <li>May include a single value or comma-separated list of references. Example: <code>encounter=12345,678"
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "search_document_references",
+      "method": "GET",
+      "path": "/DocumentReference",
+      "description": "Searches a patient's documents, such as clinical notes, by category, type, date, period or encounter; each entry links to its content.",
+      "query": ["patient", "category", "type", "date", "period", "encounter"],
+      "notes": {
+        "patient": "The specific patient to return documents for. This parameter is required if the <code>_id</code> parameter is not used.<br> Example: <code>12345</code>",
+        "category": "The categorization of the document.<br> Example: <pre><code>http://loinc.org|11488-4</code></pre>",
+        "type": "The type of document. May be a list separated by commas.<br> Example: <pre><code>http://loinc.org|11488-4</code></pre>",
+        "date": "When this document reference was created. <ul> <li>For a single <code>date</code> occurrence:</li> <ul> <li>May be provided with a prefix to imply a date range or without a prefix to search for documents last updated at a specific date and time.</li> <li>The <code>time</code> component is optional.<",
+        "period": "The time of service that is being documented. <ul> <li>Must be provided twice, once with the <code>ge</code> prefix, and once with the <code>lt</code> prefix.</li> <li>Date precision must be consistent.</li> <li>The <code>period</code> parameter may not be provided at the same time as either of the ",
+        "encounter": "The encounters in which the document was created. <ul> <li>Patient-level documents are filtered out from responses when the encounter ID is blank.</li> <li>May be provided with a single reference or a comma-separated list of references. Example: <code>encounter=1234</code> or <code>encounter=1234,56"
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "get_practitioner",
+      "method": "GET",
+      "path": "/Practitioner/{id}",
+      "description": "Returns one practitioner: names, identifiers such as the NPI, and contact details.",
+      "query": [],
+      "notes": {
+        "id": "<p>The logical resource ID.</p>"
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    },
+    {
+      "name": "get_patient",
+      "method": "GET",
+      "path": "/Patient/{id}",
+      "description": "Returns one patient: names, identifiers, birth date, gender, addresses, contacts and links to merged records.",
+      "query": [],
+      "notes": {
+        "id": "The Patient's ID, as a search returns it in entry[].resource.id, e.g. 12724067."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
+    }
+  ]
+}

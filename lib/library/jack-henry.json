@@ -1,0 +1,176 @@
+{
+  "id": "jack-henry",
+  "name": "Jack Henry Banno",
+  "abbr": "JH",
+  "color": "#00A1DE",
+  "baseUrl": "",
+  "example": "https://digital.garden-fi.com",
+  "hint": "Your institution's Banno address (its Consumer API environment, or https://api.banno.com without Banno Online), an External Application's client ID and secret from the Banno Back Office, and a refresh token from one sign-in with the offline_access scope.",
+  "auth": {
+    "oauth": {
+      "grant": "refresh_token",
+      "tokenUrl": "/a/consumer/api/v0/oidc/token",
+      "clientAuth": "body",
+      "scope": ""
+    }
+  },
+  "sources": [
+    {
+      "url": "https://jackhenry.dev/open-api-docs/consumer-api/api-reference/v0/accounts/details/accounts.swagger.yaml",
+      "version": "0.0"
+    },
+    {
+      "url": "https://jackhenry.dev/open-api-docs/consumer-api/api-reference/v0/transactions/details/details.swagger.yaml",
+      "version": "0.0"
+    },
+    {
+      "url": "https://jackhenry.dev/open-api-docs/consumer-api/api-reference/v0/user/details/details.swagger.yaml",
+      "version": "1.0.0"
+    },
+    {
+      "url": "https://jackhenry.dev/open-api-docs/consumer-api/api-reference/v0/messages/details/details.swagger.yaml",
+      "version": "1.0.0"
+    },
+    {
+      "url": "https://jackhenry.dev/open-api-docs/consumer-api/api-reference/v0/documents/details/documents.swagger.yaml",
+      "version": "0.0"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "get_user",
+      "method": "GET",
+      "path": "/a/consumer/api/v0/users/{userId}",
+      "description": "Returns the signed-in user's profile: name, user name, email, phone, address and preferences; userId is the sub of the user's identity token.",
+      "query": [],
+      "notes": {
+        "userId": "ID of the desired user"
+      }
+    },
+    {
+      "name": "list_accounts",
+      "method": "GET",
+      "path": "/a/consumer/api/v0/users/{userId}/accounts",
+      "description": "Lists the user's accounts with their type, masked number, balances and status; active=true keeps only open accounts.",
+      "query": ["active"],
+      "notes": {
+        "userId": "ID of the desired user",
+        "active": "DEPRECATED - If true, only return non-hidden accounts"
+      }
+    },
+    {
+      "name": "get_account",
+      "method": "GET",
+      "path": "/a/consumer/api/v0/users/{userId}/accounts/{accountId}",
+      "description": "Returns one of the user's accounts: name, type, masked number, available and current balance, interest and status.",
+      "query": [],
+      "notes": {
+        "userId": "ID of the desired user",
+        "accountId": "ID of the desired account"
+      }
+    },
+    {
+      "name": "get_account_entitlements",
+      "method": "GET",
+      "path": "/a/consumer/api/v0/users/{userId}/accounts/entitlements",
+      "description": "Returns what the user may do with each account (view, transfer, pay bills and so on).",
+      "query": [],
+      "notes": {
+        "userId": "ID of the desired user"
+      }
+    },
+    {
+      "name": "list_transactions",
+      "method": "GET",
+      "path": "/a/consumer/api/v0/users/{userId}/accounts/{accountId}/transactions",
+      "description": "Lists an account's transactions, newest first; since and until bound the dates, updatedSince returns only changed ones, offset and limit page.",
+      "query": ["since", "until", "updatedSince", "offset", "limit"],
+      "notes": {
+        "userId": "ID of the desired user",
+        "accountId": "ID of the user's account",
+        "since": "inclusive `ISO-8601 instant` (with date and time) to start at (posted date). Cannot be combined with `updatedSince`. Limited based on when the institution went live with Banno.",
+        "until": "inclusive `ISO-8601 instant` (with date and time) to end at (posted date). Cannot be combined with `updatedSince`",
+        "updatedSince": "transactions changed since the `ISO-8601 instant` (with date and time) is provided (inclusive, posted date). Cannot be combined with `since` and `until`. Limited based on when the institution went live with Banno.",
+        "offset": "Index of the first transaction to be returned from a sequential list of transactions. This index is 0 based and inclusive of the index given.",
+        "limit": "Maximum number of elements to be returned. This value is limited to 500."
+      }
+    },
+    {
+      "name": "get_transaction",
+      "method": "GET",
+      "path": "/a/consumer/api/v0/users/{userId}/accounts/{accountId}/transactions/{transactionId}",
+      "description": "Returns one transaction in more detail: amount, dates, memo, check number, category and enrichment.",
+      "query": [],
+      "notes": {
+        "userId": "ID of the desired user",
+        "accountId": "ID of the user's account",
+        "transactionId": "ID of a specific transaction"
+      }
+    },
+    {
+      "name": "list_transaction_categories",
+      "method": "GET",
+      "path": "/a/consumer/api/v0/users/{userId}/transactions/enrichments/categories",
+      "description": "Lists the transaction enrichment categories the institution uses.",
+      "query": [],
+      "notes": {
+        "userId": "ID of the desired user"
+      }
+    },
+    {
+      "name": "list_messages",
+      "method": "GET",
+      "path": "/a/consumer/api/v0/messages/{userId}",
+      "description": "Lists the institution's secure messages to the user, with unsafe HTML removed from each message body.",
+      "query": [],
+      "notes": {
+        "userId": "ID of the desired user"
+      }
+    },
+    {
+      "name": "get_message",
+      "method": "GET",
+      "path": "/a/consumer/api/v0/messages/{userId}/{messageId}",
+      "description": "Returns one secure message to the user, with unsafe HTML removed.",
+      "query": [],
+      "notes": {
+        "userId": "ID of the desired user",
+        "messageId": "ID of the message"
+      }
+    },
+    {
+      "name": "mark_message_read",
+      "method": "PUT",
+      "path": "/a/consumer/api/v0/users/{userId}/messages/{messageId}",
+      "description": "Sets whether a message has been read; body {\"read\": true}.",
+      "query": [],
+      "notes": {
+        "userId": "ID of the desired user",
+        "messageId": "ID of the message"
+      }
+    },
+    {
+      "name": "list_documents",
+      "method": "GET",
+      "path": "/a/consumer/api/v0/users/{userId}/documents/all",
+      "description": "Lists metadata of the user's documents (statements, notices, tax forms) across accounts between startDate and endDate; accountId narrows to one account.",
+      "query": ["startDate", "endDate", "accountId"],
+      "notes": {
+        "userId": "id of the user",
+        "startDate": "Inclusive date to list documents from. Uses yyyy-mm-dd format.",
+        "endDate": "Inclusive date to list documents to. Defaults to now. Uses yyyy-mm-dd format.",
+        "accountId": "Filter used to only return a subset of account documents."
+      }
+    },
+    {
+      "name": "get_current_disclosure",
+      "method": "GET",
+      "path": "/a/consumer/api/v0/users/{userId}/documents/disclosures/current",
+      "description": "Returns the institution's current electronic documents disclosure.",
+      "query": [],
+      "notes": {
+        "userId": "Id of the user."
+      }
+    }
+  ]
+}

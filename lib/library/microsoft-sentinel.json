@@ -1,0 +1,215 @@
+{
+  "id": "microsoft-sentinel",
+  "name": "Microsoft Sentinel",
+  "abbr": "Se",
+  "color": "#0078D4",
+  "baseUrl": "",
+  "example": "https://management.azure.com/subscriptions/your-subscription-id/resourceGroups/your-resource-group/providers/Microsoft.OperationalInsights/workspaces/your-workspace-name/providers/Microsoft.SecurityInsights",
+  "hint": "An app registration in Microsoft Entra with a client secret, given the Microsoft Sentinel Reader role (Microsoft Sentinel Responder for the comment tool) on the workspace's resource group; the address holds your subscription ID, resource group and workspace name, and the token address your directory ID.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "",
+      "tokenExample": "https://login.microsoftonline.com/your-directory-id/oauth2/v2.0/token",
+      "clientAuth": "body",
+      "scope": "https://management.azure.com/.default"
+    }
+  },
+  "ask": ["list_incident_alerts", "list_incident_entities", "query_threat_indicators"],
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/Azure/azure-rest-api-specs/main/specification/securityinsights/resource-manager/Microsoft.SecurityInsights/SecurityInsights/stable/2025-09-01/openapi.json",
+      "version": "2025-09-01"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "list_incidents",
+      "method": "GET",
+      "path": "/incidents",
+      "description": "Lists the workspace's Microsoft Sentinel incidents with title, severity, status, owner, classification, labels and alert and comment counts; filter and sort with OData on properties, e.g. properties/severity eq 'High'.",
+      "query": ["$filter", "$orderby", "$top", "$skipToken"],
+      "notes": {
+        "$filter": "An OData filter, e.g. properties/status eq 'New' and properties/severity eq 'High'.",
+        "$orderby": "e.g. properties/createdTimeUtc desc.",
+        "$top": "The most incidents to return.",
+        "$skipToken": "The skipToken from the previous page's nextLink."
+      },
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    },
+    {
+      "name": "get_incident",
+      "method": "GET",
+      "path": "/incidents/{incidentId}",
+      "description": "Returns one incident: title, description, severity, status, owner, classification, labels, tactics, related analytic rules and its link in the portal.",
+      "query": [],
+      "notes": {
+        "incidentId": "The incident's ID, the GUID in the name field list_incidents returns (not its incidentNumber)."
+      },
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    },
+    {
+      "name": "list_incident_alerts",
+      "method": "POST",
+      "path": "/incidents/{incidentId}/alerts",
+      "description": "Returns the security alerts grouped into an incident, each with its product, severity, tactics and time; it changes nothing. Body: {} (none needed).",
+      "query": [],
+      "notes": {
+        "incidentId": "The incident's ID, the GUID in the name field list_incidents returns (not its incidentNumber)."
+      },
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    },
+    {
+      "name": "list_incident_entities",
+      "method": "POST",
+      "path": "/incidents/{incidentId}/entities",
+      "description": "Returns the entities of an incident (accounts, hosts, IPs, files, URLs and others) with their properties; it changes nothing. Body: {} (none needed).",
+      "query": [],
+      "notes": {
+        "incidentId": "The incident's ID, the GUID in the name field list_incidents returns (not its incidentNumber)."
+      },
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    },
+    {
+      "name": "list_incident_comments",
+      "method": "GET",
+      "path": "/incidents/{incidentId}/comments",
+      "description": "Lists the comments on an incident, with author, message and time.",
+      "query": ["$filter", "$orderby", "$top", "$skipToken"],
+      "notes": {
+        "incidentId": "The incident's ID, the GUID in the name field list_incidents returns (not its incidentNumber).",
+        "$orderby": "e.g. properties/createdTimeUtc desc.",
+        "$top": "The most comments to return.",
+        "$skipToken": "The skipToken from the previous page's nextLink."
+      },
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    },
+    {
+      "name": "list_incident_tasks",
+      "method": "GET",
+      "path": "/incidents/{incidentId}/tasks",
+      "description": "Lists the tasks on an incident (title, description, status New or Completed, who created and last changed each).",
+      "query": [],
+      "notes": {
+        "incidentId": "The incident's ID, the GUID in the name field list_incidents returns (not its incidentNumber)."
+      },
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    },
+    {
+      "name": "list_alert_rules",
+      "method": "GET",
+      "path": "/alertRules",
+      "description": "Lists the workspace's analytics (alert) rules: kind (Scheduled, NRT, Fusion, MicrosoftSecurityIncidentCreation and others), name, enabled state, severity, KQL query and schedule.",
+      "query": [],
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    },
+    {
+      "name": "get_alert_rule",
+      "method": "GET",
+      "path": "/alertRules/{ruleId}",
+      "description": "Returns one analytics rule with its query, schedule, thresholds, entity mappings and incident settings.",
+      "query": [],
+      "notes": {
+        "ruleId": "The rule's ID, the name field list_alert_rules returns."
+      },
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    },
+    {
+      "name": "list_automation_rules",
+      "method": "GET",
+      "path": "/automationRules",
+      "description": "Lists the automation rules: their trigger, conditions, order, actions (change status, assign owner, add tags, run playbook) and expiry.",
+      "query": [],
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    },
+    {
+      "name": "list_watchlists",
+      "method": "GET",
+      "path": "/watchlists",
+      "description": "Lists the workspace's watchlists (without their items): alias, display name, provider, search key and item count.",
+      "query": ["$skipToken"],
+      "notes": {
+        "$skipToken": "The skipToken from the previous page's nextLink."
+      },
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    },
+    {
+      "name": "list_watchlist_items",
+      "method": "GET",
+      "path": "/watchlists/{watchlistAlias}/watchlistItems",
+      "description": "Lists the rows of a watchlist, each as its key-value pairs.",
+      "query": ["$skipToken"],
+      "notes": {
+        "watchlistAlias": "The watchlist's alias, as list_watchlists returns it.",
+        "$skipToken": "The skipToken from the previous page's nextLink."
+      },
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    },
+    {
+      "name": "query_threat_indicators",
+      "method": "POST",
+      "path": "/threatIntelligence/main/queryIndicators",
+      "description": "Searches the workspace's threat intelligence indicators by keywords, confidence, validity, source, pattern or threat type; it changes nothing. Body: {\"keywords\": [\"evil.example.com\"], \"minConfidence\": 50, \"sources\": [\"Microsoft Threat Intelligence\"], \"pageSize\": 100, \"sortBy\": [{\"itemKey\": \"lastUpdatedTimeUtc\", \"sortOrder\": \"descending\"}], \"skipToken\"}.",
+      "query": [],
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    },
+    {
+      "name": "list_data_connectors",
+      "method": "GET",
+      "path": "/dataConnectors",
+      "description": "Lists the workspace's data connectors, each with its kind (e.g. AzureActiveDirectory, Office365, MicrosoftDefenderAdvancedThreatProtection) and the data types it ingests.",
+      "query": [],
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    },
+    {
+      "name": "list_bookmarks",
+      "method": "GET",
+      "path": "/bookmarks",
+      "description": "Lists hunting bookmarks: name, the saved query and its result, notes, labels, created by and the incident a bookmark is linked to.",
+      "query": [],
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    },
+    {
+      "name": "add_incident_comment",
+      "method": "PUT",
+      "path": "/incidents/{incidentId}/comments/{incidentCommentId}",
+      "description": "Adds a comment to an incident, under a new GUID the caller makes up for incidentCommentId (the same GUID again would edit that comment). Body: {\"properties\": {\"message\": \"Checked the host; no further activity.\"}}.",
+      "query": [],
+      "notes": {
+        "incidentId": "The incident's ID, the GUID in the name field list_incidents returns (not its incidentNumber).",
+        "incidentCommentId": "A new GUID for this comment, e.g. 4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014."
+      },
+      "fixed": {
+        "api-version": "2025-09-01"
+      }
+    }
+  ]
+}

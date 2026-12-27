@@ -1,0 +1,31 @@
+{
+  "sector": "financial-services",
+  "name": "Financial services",
+  "summary": "Banks, credit unions and investment firms: market and company data, digital banking, the CRM and signatures.",
+  "systems": [
+    {
+      "system": "factset",
+      "key": "${FACTSET_KEY}"
+    },
+    {
+      "system": "jack-henry",
+      "baseUrl": "${JACK_HENRY_BASE_URL}",
+      "clientId": "${JACK_HENRY_CLIENT_ID}",
+      "clientSecret": "${JACK_HENRY_SECRET}",
+      "refreshToken": "${JACK_HENRY_REFRESH_TOKEN}"
+    },
+    {
+      "system": "salesforce",
+      "baseUrl": "${SALESFORCE_BASE_URL}",
+      "clientId": "${SALESFORCE_CLIENT_ID}",
+      "clientSecret": "${SALESFORCE_SECRET}"
+    },
+    {
+      "system": "docusign",
+      "baseUrl": "${DOCUSIGN_BASE_URL}",
+      "clientId": "${DOCUSIGN_CLIENT_ID}",
+      "clientSecret": "${DOCUSIGN_SECRET}",
+      "refreshToken": "${DOCUSIGN_REFRESH_TOKEN}"
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "id": "elastic-security",
+  "name": "Elastic Security",
+  "abbr": "El",
+  "color": "#00BFB3",
+  "baseUrl": "",
+  "example": "https://my-deployment.kb.us-east-1.aws.elastic.cloud",
+  "hint": "Your Kibana address (add /s/your-space for a space other than Default) and a base64 API key made in Kibana under Stack Management > API keys for a user or role with read access to Security (rules, alerts, cases); Elastic Defend endpoint reads also need its endpoint privileges.",
+  "auth": {
+    "header": "Authorization: ApiKey "
+  },
+  "ask": ["search_alerts"],
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/elastic/kibana/9.5/oas_docs/output/kibana.yaml",
+      "version": ""
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "search_alerts",
+      "method": "POST",
+      "path": "/api/detection_engine/signals/search",
+      "description": "Finds or aggregates detection alerts with an Elasticsearch query; it changes nothing. Body: {\"query\": {\"bool\": {\"filter\": [{\"match_phrase\": {\"kibana.alert.workflow_status\": \"open\"}}, {\"range\": {\"@timestamp\": {\"gte\": \"now-24h\"}}}]}}, \"size\": 50, \"sort\": [{\"@timestamp\": \"desc\"}], \"aggs\"}.",
+      "query": [],
+      "headers": {
+        "kbn-xsrf": "true"
+      }
+    },
+    {
+      "name": "find_rules",
+      "method": "GET",
+      "path": "/api/detection_engine/rules/_find",
+      "description": "Lists detection rules, 20 a page by default; filter with alert.attributes.<field>:<value> on name, enabled, tags, createdBy, interval or updatedBy, e.g. alert.attributes.enabled: true.",
+      "query": ["filter", "sort_field", "sort_order", "page", "per_page"],
+      "notes": {
+        "filter": "Search query Filters the returned results according to the value of the specified field, using the alert.attributes.<field name>:<field value> syntax, where <field name> can be: - name - enabled - tags - createdBy - interval - updatedBy > info > Even though the JSON rule object uses created_by and u",
+        "sort_field": "Field to sort by",
+        "sort_order": "Sort order",
+        "page": "Page number",
+        "per_page": "Rules per page"
+      }
+    },
+    {
+      "name": "get_rule",
+      "method": "GET",
+      "path": "/api/detection_engine/rules",
+      "description": "Returns one detection rule by its object id or its rule_id: query, type, severity, risk score, schedule, MITRE threat mapping, actions and execution status.",
+      "query": ["id", "rule_id"],
+      "notes": {
+        "id": "The rule's `id` value.",
+        "rule_id": "The rule's `rule_id` value."
+      }
+    },
+    {
+      "name": "list_rule_tags",
+      "method": "GET",
+      "path": "/api/detection_engine/tags",
+      "description": "Lists every tag used on detection rules.",
+      "query": []
+    },
+    {
+      "name": "find_cases",
+      "method": "GET",
+      "path": "/api/cases/_find",
+      "description": "Searches cases by text, status (open, in-progress, closed), severity, tags, assignees, reporters and date, newest first by default; owner=securitySolution keeps Security's cases.",
+      "query": [
+        "search",
+        "status",
+        "severity",
+        "tags",
+        "assignees",
+        "reporters",
+        "owner",
+        "from",
+        "to",
+        "sortField",
+        "sortOrder",
+        "page",
+        "perPage"
+      ],
+      "notes": {
+        "search": "An Elasticsearch simple_query_string query that filters the objects in the response.",
+        "status": "Filters the returned cases by state.",
+        "severity": "The severity of the case.",
+        "tags": "Filters the returned cases by tags.",
+        "assignees": "Filters the returned cases by assignees. Valid values are `none` or unique identifiers for the user profiles. These identifiers can be found by using the suggest user profile API.",
+        "reporters": "Filters the returned cases by the user name of the reporter.",
+        "owner": "A filter to limit the response to a specific set of applications. If this parameter is omitted, the response contains information about all the cases that the user has access to read.",
+        "from": "Returns only cases that were created after a specific date. The date must be specified as a KQL data range or date match expression.",
+        "to": "Returns only cases that were created before a specific date. The date must be specified as a KQL data range or date match expression.",
+        "sortField": "Determines which field is used to sort the results.",
+        "sortOrder": "Determines the sort order.",
+        "page": "The page number to return.",
+        "perPage": "The number of items to return. Limited to 100 items."
+      }
+    },
+    {
+      "name": "get_case",
+      "method": "GET",
+      "path": "/api/cases/{caseId}",
+      "description": "Returns one case: title, description, status, severity, assignees, tags, connector, and comment and alert counts.",
+      "query": [],
+      "notes": {
+        "caseId": "The identifier for the case. To retrieve case IDs, use the search cases (`_find)` API. All non-ASCII characters must be URL encoded."
+      }
+    },
+    {
+      "name": "list_case_alerts",
+      "method": "GET",
+      "path": "/api/cases/{caseId}/alerts",
+      "description": "Lists the alerts attached to a case, each with its ID, index and when it was attached.",
+      "query": [],
+      "notes": {
+        "caseId": "The identifier for the case. To retrieve case IDs, use the search cases (`_find)` API. All non-ASCII characters must be URL encoded."
+      }
+    },
+    {
+      "name": "list_case_comments",
+      "method": "GET",
+      "path": "/api/cases/{caseId}/comments/_find",
+      "description": "Lists a case's comments, a page at a time.",
+      "query": ["page", "perPage", "sortOrder"],
+      "notes": {
+        "caseId": "The identifier for the case. To retrieve case IDs, use the search cases (`_find)` API. All non-ASCII characters must be URL encoded.",
+        "page": "The page number to return.",
+        "perPage": "The number of items to return. Limited to 100 items.",
+        "sortOrder": "Determines the sort order."
+      }
+    },
+    {
+      "name": "list_case_activity",
+      "method": "GET",
+      "path": "/api/cases/{caseId}/user_actions/_find",
+      "description": "Lists a case's activity: comments, status, severity, assignee, tag and connector changes and pushes, each with who and when; types narrows it, e.g. status.",
+      "query": ["types", "page", "perPage", "sortOrder"],
+      "notes": {
+        "caseId": "The identifier for the case. To retrieve case IDs, use the search cases (`_find)` API. All non-ASCII characters must be URL encoded.",
+        "types": "Determines the types of user actions to return.",
+        "page": "The page number to return.",
+        "perPage": "The number of items to return. Limited to 100 items.",
+        "sortOrder": "Determines the sort order."
+      }
+    },
+    {
+      "name": "find_cases_for_alert",
+      "method": "GET",
+      "path": "/api/cases/alerts/{alertId}",
+      "description": "Lists the cases an alert is attached to, by the alert's _id.",
+      "query": ["owner"],
+      "notes": {
+        "alertId": "An identifier for the alert.",
+        "owner": "A filter to limit the response to a specific set of applications. If this parameter is omitted, the response contains information about all the cases that the user has access to read."
+      }
+    },
+    {
+      "name": "find_exception_lists",
+      "method": "GET",
+      "path": "/api/exception_lists/_find",
+      "description": "Lists exception lists (detection rule and endpoint exceptions) with their type and description; namespace_type single, agnostic or both.",
+      "query": ["filter", "namespace_type", "page", "per_page", "sort_field", "sort_order"],
+      "notes": {
+        "filter": "Filters the returned results according to the value of the specified field. Uses the `so type.field name:field` value syntax, where `so type` can be: - `exception-list`: Specify a space-aware exception list. - `exception-list-agnostic`: Specify an exception list that is shared across spaces.",
+        "namespace_type": "Determines whether the returned containers are Kibana associated with a Kibana space or available in all spaces (`agnostic` or `single`)",
+        "page": "The page number to return",
+        "per_page": "The number of exception lists to return per page",
+        "sort_field": "Determines which field is used to sort the results.",
+        "sort_order": "Determines the sort order, which can be `desc` or `asc`."
+      }
+    },
+    {
+      "name": "find_exception_list_items",
+      "method": "GET",
+      "path": "/api/exception_lists/items/_find",
+      "description": "Lists the items of an exception list, given its list_id: each item's conditions (entries), OS types, comments and expiry.",
+      "query": [
+        "list_id",
+        "namespace_type",
+        "filter",
+        "search",
+        "page",
+        "per_page",
+        "sort_field",
+        "sort_order"
+      ],
+      "notes": {
+        "list_id": "The `list_id`s of the items to fetch.",
+        "namespace_type": "Determines whether the returned containers are Kibana associated with a Kibana space or available in all spaces (`agnostic` or `single`)",
+        "filter": "Filters the returned results according to the value of the specified field, using the `<field name>:<field value>` syntax.",
+        "search": "Free-text search term applied to exception list item fields (for example a hostname or file path fragment).",
+        "page": "The page number to return",
+        "per_page": "The number of exception list items to return per page",
+        "sort_field": "Determines which field is used to sort the results.",
+        "sort_order": "Determines the sort order, which can be `desc` or `asc`."
+      }
+    },
+    {
+      "name": "list_endpoints",
+      "method": "GET",
+      "path": "/api/endpoint/metadata",
+      "description": "Lists hosts running Elastic Defend with their OS, IPs, agent health, policy and last check-in; hostStatuses is required (healthy, offline, updating, inactive or unenrolled), and kuery filters with KQL, e.g. united.endpoint.host.os.name : 'Windows'.",
+      "query": ["kuery", "hostStatuses", "page", "pageSize", "sortField", "sortDirection"],
+      "notes": {
+        "kuery": "A KQL string to filter the endpoint metadata results.",
+        "hostStatuses": "A set of host statuses to filter the results by (for example, `healthy`, `updating`).",
+        "page": "The page number to return.",
+        "pageSize": "The number of endpoints to return per page.",
+        "sortField": "The field used to sort the results.",
+        "sortDirection": "The sort order, either `asc` or `desc`."
+      }
+    },
+    {
+      "name": "add_case_comment",
+      "method": "POST",
+      "path": "/api/cases/{caseId}/comments",
+      "description": "Adds a comment to a case. Body: {\"type\": \"user\", \"comment\": \"Checked the host; no further activity.\", \"owner\": \"securitySolution\"}.",
+      "query": [],
+      "notes": {
+        "caseId": "The identifier for the case. To retrieve case IDs, use the search cases (`_find)` API. All non-ASCII characters must be URL encoded."
+      },
+      "headers": {
+        "kbn-xsrf": "true"
+      }
+    }
+  ]
+}

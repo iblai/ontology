@@ -1,0 +1,85 @@
+{
+  "id": "everlaw",
+  "name": "Everlaw",
+  "abbr": "Ev",
+  "color": "#2E6FDB",
+  "baseUrl": "",
+  "example": "https://api.everlaw.com/v1",
+  "hint": "Your region's API address (api.everlaw.com in the US, api.everlaw.co.uk in the UK; Everlaw's API docs give the other regions') and an API key an Organization Admin makes on the API keys tab of the Organizations page, granted only the read permissions of the endpoints the agent should call.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "sources": [
+    {
+      "url": "https://api.everlaw.com/docs/everlaw-openapi.yaml"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /me",
+      "name": "get_me",
+      "says": "Returns the user the API key belongs to; a check that the sign-in works."
+    },
+    {
+      "op": "GET /projects",
+      "name": "list_projects",
+      "says": "Lists the projects the key's user has access to, with each one's id, name, database and owning organization; page with after and limit."
+    },
+    {
+      "op": "GET /projects/{projectId}",
+      "name": "get_project",
+      "says": "Returns one project by id."
+    },
+    {
+      "op": "POST /projects/{projectId}/search",
+      "name": "search_documents",
+      "says": "Runs a search on a project and returns the number of matching documents and a search id for get_search_results. Body: {\"term\": \"CONTENTS\", \"query\": {\"value\": \"merger\"}}; terms combine with {\"term\": \"LOGICAL\", \"query\": {\"operator\": \"AND\", \"operands\": [...]}}."
+    },
+    {
+      "op": "GET /projects/{projectId}/searchResult/{searchId}",
+      "name": "get_search_results",
+      "says": "Returns a page of the documents a search matched, sorted by document id: Bates or control number, document id and review URL, and on request metadata and a link to the text."
+    },
+    {
+      "op": "GET /projects/{projectId}/document/{documentId}",
+      "name": "get_document",
+      "says": "Returns one document of a project, optionally with its project, semantic and source metadata and a link to its text that expires in 24 hours."
+    },
+    {
+      "op": "GET /projects/{projectId}/metadataFields",
+      "name": "list_metadata_fields",
+      "says": "Lists the searchable metadata fields of a project, for building METADATA search terms."
+    },
+    {
+      "op": "GET /projects/{projectId}/codes",
+      "name": "list_codes",
+      "says": "Lists the coding categories of a project and the codes in each, for CODED search terms."
+    },
+    {
+      "op": "GET /projects/{projectId}/binders",
+      "name": "list_binders",
+      "says": "Lists the binders of a project with their names, ids, owners and document counts."
+    },
+    {
+      "op": "GET /projects/{projectId}/productions",
+      "name": "list_productions",
+      "says": "Lists the productions of a project with each one's id, name and creation time, and its shares if you can view production details."
+    },
+    {
+      "op": "GET /projects/{projectId}/batesPrefixes",
+      "name": "list_bates_prefixes",
+      "says": "Lists the Bates number prefixes used on a project."
+    },
+    {
+      "op": "GET /projects/{projectId}/searchTermReports",
+      "name": "list_search_term_reports",
+      "says": "Lists the search term reports of a project with their names, owners, search counts and last update."
+    },
+    {
+      "op": "GET /projects/{projectId}/users",
+      "name": "list_project_users",
+      "says": "Lists the users with explicit permissions on a project (org admins with implied access are not included)."
+    }
+  ],
+  "ask": ["search_documents"]
+}

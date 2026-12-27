@@ -1,0 +1,289 @@
+{
+  "id": "epic",
+  "name": "Epic",
+  "abbr": "Ep",
+  "color": "#C8102E",
+  "baseUrl": "",
+  "example": "https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4",
+  "hint": "The organization's Epic FHIR R4 base URL and its token URL (both in {base}/.well-known/smart-configuration), a clinician-facing confidential client from fhir.epic.com (Build Apps) with a client secret provisioned for that organization, and a refresh token from one standalone sign-in by the Epic user the agent acts as.",
+  "auth": {
+    "oauth": {
+      "grant": "refresh_token",
+      "tokenUrl": "",
+      "tokenExample": "https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token",
+      "clientAuth": "basic",
+      "scope": ""
+    }
+  },
+  "headers": {
+    "Accept": "application/fhir+json"
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "get_capability_statement",
+      "method": "GET",
+      "path": "/metadata",
+      "description": "Returns the server's CapabilityStatement: the Epic version, the resources and interactions it serves, the search parameters each takes and its OAuth endpoints.",
+      "query": [],
+      "notes": {}
+    },
+    {
+      "name": "search_patients",
+      "method": "GET",
+      "path": "/Patient",
+      "description": "Searches patients by name, birth date, sex, identifier (e.g. MRN), address or contact details; returns a Bundle of Patient resources.",
+      "query": [
+        "identifier",
+        "family",
+        "given",
+        "name",
+        "birthdate",
+        "gender",
+        "address-postalcode",
+        "telecom",
+        "email"
+      ],
+      "notes": {
+        "identifier": "An identifier, as system|value, e.g. an MRN with the organization's MRN system OID.",
+        "family": "The family name.",
+        "given": "A given name.",
+        "name": "Text matched against any part of the name.",
+        "birthdate": "A date, e.g. 1970-01-01.",
+        "gender": "male, female, other or unknown.",
+        "address-postalcode": "A postal code.",
+        "telecom": "A phone number or email address.",
+        "email": "An email address."
+      }
+    },
+    {
+      "name": "get_patient",
+      "method": "GET",
+      "path": "/Patient/{id}",
+      "description": "Returns one patient: names, identifiers, birth date, sex, addresses, contacts and general practitioner.",
+      "query": [],
+      "notes": {
+        "id": "The Patient's FHIR ID, as a search returns it in entry[].resource.id."
+      }
+    },
+    {
+      "name": "search_encounters",
+      "method": "GET",
+      "path": "/Encounter",
+      "description": "Searches a patient's encounters (visits, admissions, telephone and other contacts) by date, class, status or type.",
+      "query": [
+        "patient",
+        "date",
+        "class",
+        "status",
+        "type",
+        "identifier",
+        "practitioner",
+        "location"
+      ],
+      "notes": {
+        "patient": "The patient's FHIR ID, e.g. erXuFYUfucBZaryVksYEcMg3 or Patient/erXuFYUfucBZaryVksYEcMg3.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "class": "The class's code, e.g. AMB, IMP or EMER.",
+        "status": "planned, arrived, in-progress, finished or cancelled, among others.",
+        "type": "A token: code, or system|code, e.g. http://loinc.org|8867-4.",
+        "practitioner": "A participating practitioner, e.g. Practitioner/<FHIR ID>.",
+        "location": "A location, e.g. Location/<FHIR ID>."
+      }
+    },
+    {
+      "name": "get_encounter",
+      "method": "GET",
+      "path": "/Encounter/{id}",
+      "description": "Returns one encounter: class, type, status, period, participants, reasons, diagnoses and location.",
+      "query": [],
+      "notes": {
+        "id": "The Encounter's FHIR ID, as a search returns it in entry[].resource.id."
+      }
+    },
+    {
+      "name": "search_observations",
+      "method": "GET",
+      "path": "/Observation",
+      "description": "Searches a patient's observations, such as vital signs, lab results and social history, by category, code and date.",
+      "query": ["patient", "category", "code", "date", "issued", "encounter", "status"],
+      "notes": {
+        "patient": "The patient's FHIR ID, e.g. erXuFYUfucBZaryVksYEcMg3 or Patient/erXuFYUfucBZaryVksYEcMg3.",
+        "category": "vital-signs, laboratory, social-history, survey, exam or another category code.",
+        "code": "A token: code, or system|code, e.g. http://loinc.org|8867-4.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "issued": "When the result was released, with an optional prefix, e.g. ge2024-01-01.",
+        "encounter": "An encounter, e.g. Encounter/<FHIR ID>.",
+        "status": "registered, preliminary, final, amended, corrected or cancelled."
+      }
+    },
+    {
+      "name": "get_observation",
+      "method": "GET",
+      "path": "/Observation/{id}",
+      "description": "Returns one observation: code, value, units, reference range, interpretation and effective time.",
+      "query": [],
+      "notes": {
+        "id": "The Observation's FHIR ID, as a search returns it in entry[].resource.id."
+      }
+    },
+    {
+      "name": "search_conditions",
+      "method": "GET",
+      "path": "/Condition",
+      "description": "Searches a patient's conditions (problem list items, encounter diagnoses, health concerns) by category, clinical status, code or dates.",
+      "query": [
+        "patient",
+        "category",
+        "clinical-status",
+        "verification-status",
+        "code",
+        "onset-date",
+        "recorded-date",
+        "encounter"
+      ],
+      "notes": {
+        "patient": "The patient's FHIR ID, e.g. erXuFYUfucBZaryVksYEcMg3 or Patient/erXuFYUfucBZaryVksYEcMg3.",
+        "category": "problem-list-item, encounter-diagnosis or health-concern.",
+        "clinical-status": "active, inactive or resolved, among others.",
+        "verification-status": "unconfirmed, provisional, confirmed or refuted, among others.",
+        "code": "A token, e.g. an ICD-10-CM or SNOMED CT code as system|code.",
+        "onset-date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "recorded-date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "encounter": "An encounter, e.g. Encounter/<FHIR ID>."
+      }
+    },
+    {
+      "name": "search_medication_requests",
+      "method": "GET",
+      "path": "/MedicationRequest",
+      "description": "Searches a patient's medication orders by status, intent, category or date.",
+      "query": ["patient", "status", "intent", "category", "authoredon", "date", "encounter"],
+      "notes": {
+        "patient": "The patient's FHIR ID, e.g. erXuFYUfucBZaryVksYEcMg3 or Patient/erXuFYUfucBZaryVksYEcMg3.",
+        "status": "active, on-hold, cancelled, completed, stopped, draft or unknown.",
+        "intent": "proposal, plan, order or another intent code.",
+        "category": "inpatient, outpatient, community or discharge.",
+        "authoredon": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "encounter": "An encounter, e.g. Encounter/<FHIR ID>."
+      }
+    },
+    {
+      "name": "search_allergy_intolerances",
+      "method": "GET",
+      "path": "/AllergyIntolerance",
+      "description": "Searches a patient's allergies and intolerances by clinical status, category or criticality.",
+      "query": [
+        "patient",
+        "clinical-status",
+        "verification-status",
+        "category",
+        "criticality",
+        "code"
+      ],
+      "notes": {
+        "patient": "The patient's FHIR ID, e.g. erXuFYUfucBZaryVksYEcMg3 or Patient/erXuFYUfucBZaryVksYEcMg3.",
+        "clinical-status": "active, inactive or resolved.",
+        "verification-status": "unconfirmed, confirmed, refuted or entered-in-error.",
+        "category": "food, medication, environment or biologic.",
+        "criticality": "low, high or unable-to-assess.",
+        "code": "The substance's code as system|code."
+      }
+    },
+    {
+      "name": "search_appointments",
+      "method": "GET",
+      "path": "/Appointment",
+      "description": "Searches a patient's appointments by date, status, practitioner or location.",
+      "query": [
+        "patient",
+        "date",
+        "status",
+        "practitioner",
+        "location",
+        "service-type",
+        "identifier"
+      ],
+      "notes": {
+        "patient": "The patient's FHIR ID, e.g. erXuFYUfucBZaryVksYEcMg3 or Patient/erXuFYUfucBZaryVksYEcMg3.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "status": "proposed, pending, booked, arrived, fulfilled, cancelled, noshow or checked-in.",
+        "practitioner": "A practitioner, e.g. Practitioner/<FHIR ID>.",
+        "location": "A location, e.g. Location/<FHIR ID>.",
+        "service-type": "A token: code, or system|code, e.g. http://loinc.org|8867-4."
+      }
+    },
+    {
+      "name": "search_immunizations",
+      "method": "GET",
+      "path": "/Immunization",
+      "description": "Searches a patient's immunization records by date, status or vaccine code.",
+      "query": ["patient", "date", "status", "vaccine-code"],
+      "notes": {
+        "patient": "The patient's FHIR ID, e.g. erXuFYUfucBZaryVksYEcMg3 or Patient/erXuFYUfucBZaryVksYEcMg3.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "status": "completed, entered-in-error or not-done.",
+        "vaccine-code": "A CVX code as system|code, e.g. http://hl7.org/fhir/sid/cvx|208."
+      }
+    },
+    {
+      "name": "search_procedures",
+      "method": "GET",
+      "path": "/Procedure",
+      "description": "Searches a patient's procedures by date, category, code or status.",
+      "query": ["patient", "date", "category", "code", "status", "encounter"],
+      "notes": {
+        "patient": "The patient's FHIR ID, e.g. erXuFYUfucBZaryVksYEcMg3 or Patient/erXuFYUfucBZaryVksYEcMg3.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "category": "A token: code, or system|code, e.g. http://loinc.org|8867-4.",
+        "code": "A procedure code as system|code, e.g. CPT or SNOMED CT.",
+        "status": "preparation, in-progress, completed, stopped or entered-in-error, among others.",
+        "encounter": "An encounter, e.g. Encounter/<FHIR ID>."
+      }
+    },
+    {
+      "name": "search_diagnostic_reports",
+      "method": "GET",
+      "path": "/DiagnosticReport",
+      "description": "Searches a patient's diagnostic reports (lab panels, imaging and other results) by category, code, date or status.",
+      "query": ["patient", "category", "code", "date", "status", "encounter", "issued"],
+      "notes": {
+        "patient": "The patient's FHIR ID, e.g. erXuFYUfucBZaryVksYEcMg3 or Patient/erXuFYUfucBZaryVksYEcMg3.",
+        "category": "A category code, e.g. LAB or RAD.",
+        "code": "A token: code, or system|code, e.g. http://loinc.org|8867-4.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "status": "registered, partial, preliminary, final, amended or corrected, among others.",
+        "encounter": "An encounter, e.g. Encounter/<FHIR ID>.",
+        "issued": "When the report was released, with an optional prefix."
+      }
+    },
+    {
+      "name": "search_document_references",
+      "method": "GET",
+      "path": "/DocumentReference",
+      "description": "Searches a patient's documents, such as clinical notes, by category, type, date or encounter; each entry links to its content.",
+      "query": ["patient", "category", "type", "date", "period", "encounter", "status"],
+      "notes": {
+        "patient": "The patient's FHIR ID, e.g. erXuFYUfucBZaryVksYEcMg3 or Patient/erXuFYUfucBZaryVksYEcMg3.",
+        "category": "A category code, e.g. clinical-note.",
+        "type": "A LOINC document type as system|code, e.g. http://loinc.org|11506-3.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01; repeat for a range.",
+        "period": "When the documented service happened, with an optional prefix.",
+        "encounter": "An encounter, e.g. Encounter/<FHIR ID>.",
+        "status": "current, superseded or entered-in-error."
+      }
+    },
+    {
+      "name": "get_practitioner",
+      "method": "GET",
+      "path": "/Practitioner/{id}",
+      "description": "Returns one practitioner: names, identifiers such as the NPI, qualifications and contact details.",
+      "query": [],
+      "notes": {
+        "id": "The Practitioner's FHIR ID, as a search returns it in entry[].resource.id."
+      }
+    }
+  ]
+}

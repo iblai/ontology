@@ -112,6 +112,8 @@ export type HostApiEndpoint = {
   notes?: Record<string, string>; // what a path or query parameter means, by its name
   // Query values sent on every call and never a parameter the agent sees: Moodle's wsfunction.
   fixed?: Record<string, string>;
+  // Headers sent on every call with a plain value, never a key: Accept, Kibana's kbn-xsrf.
+  headers?: Record<string, string>;
 };
 
 /** How the host signs in to an API for a token, in place of an auth header. */

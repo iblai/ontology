@@ -1,8 +1,8 @@
 # Cybersecurity: the `cybersecurity` MCP server
 
-Security teams: endpoint detections, the SIEM, Microsoft's security stack, on-call and identity.
+Security teams: endpoint detections, the SIEM, vulnerability scanners, Microsoft's security stack, on-call and identity.
 
-Seeding this sector saves each of its 5 systems that has its credentials, then saves and deploys one MCP server named `cybersecurity` with their toolsets. Together the systems hold 67 tools. A system whose credentials are not set is skipped with a line saying which to set, so you seed only what you have.
+Seeding this sector saves each of its 10 systems that has its credentials, then saves and deploys one MCP server named `cybersecurity` with their toolsets. Together the systems hold 127 tools. A system whose credentials are not set is skipped with a line saying which to set, so you seed only what you have.
 
 ## What the server contains
 
@@ -15,6 +15,11 @@ Tools that read are the system's GET calls. Other tools are POST, PUT, PATCH or 
 | [Microsoft Defender & Sentinel](../systems/microsoft-security.md) | 7 | 2 | `microsoft-security-reads` | `MICROSOFT_SECURITY_TOKEN_URL`, `MICROSOFT_SECURITY_CLIENT_ID`, `MICROSOFT_SECURITY_SECRET` |
 | [PagerDuty](../systems/pagerduty.md) | 16 | 0 | `pagerduty-reads` | `PAGERDUTY_KEY` |
 | [Okta](../systems/okta.md) | 11 | 3 | `okta-reads` | `OKTA_BASE_URL`, `OKTA_KEY` |
+| [Microsoft Sentinel](../systems/microsoft-sentinel.md) | 11 | 4 | `microsoft-sentinel-reads` | `MICROSOFT_SENTINEL_BASE_URL`, `MICROSOFT_SENTINEL_TOKEN_URL`, `MICROSOFT_SENTINEL_CLIENT_ID`, `MICROSOFT_SENTINEL_SECRET` |
+| [Elastic Security](../systems/elastic-security.md) | 12 | 2 | `elastic-security-reads` | `ELASTIC_SECURITY_BASE_URL`, `ELASTIC_SECURITY_KEY` |
+| [Tenable Vulnerability Management](../systems/tenable.md) | 14 | 0 | `tenable-reads` | `TENABLE_KEY` |
+| [Qualys VMDR](../systems/qualys.md) | 9 | 0 | `qualys-reads` | `QUALYS_BASE_URL`, `QUALYS_KEY` |
+| [Rapid7 InsightVM](../systems/rapid7.md) | 5 | 3 | `rapid7-reads`, `rapid7-writes` | `RAPID7_BASE_URL`, `RAPID7_KEY` |
 
 The names follow one rule: the system's id in capitals with `_` for `-`, then `_BASE_URL` (its address, when each customer has their own), `_TOKEN_URL`, `_CLIENT_ID`, `_SECRET`, `_REFRESH_TOKEN` or `_KEY`. Each system's page or guide says where its vendor issues them.
 
@@ -39,6 +44,22 @@ PAGERDUTY_KEY=
 # okta
 OKTA_BASE_URL=
 OKTA_KEY=
+# microsoft-sentinel
+MICROSOFT_SENTINEL_BASE_URL=
+MICROSOFT_SENTINEL_TOKEN_URL=
+MICROSOFT_SENTINEL_CLIENT_ID=
+MICROSOFT_SENTINEL_SECRET=
+# elastic-security
+ELASTIC_SECURITY_BASE_URL=
+ELASTIC_SECURITY_KEY=
+# tenable
+TENABLE_KEY=
+# qualys
+QUALYS_BASE_URL=
+QUALYS_KEY=
+# rapid7
+RAPID7_BASE_URL=
+RAPID7_KEY=
 ```
 
 ## Three ways to get it

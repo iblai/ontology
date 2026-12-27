@@ -3,10 +3,14 @@
 
 import cybersecurity from "@/seeds/cybersecurity.json";
 import enterprise from "@/seeds/enterprise.json";
+import financialServices from "@/seeds/financial-services.json";
 import government from "@/seeds/government.json";
 import healthcareLifeSciences from "@/seeds/healthcare-life-sciences.json";
 import higherEducation from "@/seeds/higher-education.json";
 import k12 from "@/seeds/k-12.json";
+import legal from "@/seeds/legal.json";
+import manufacturing from "@/seeds/manufacturing.json";
+import nonprofit from "@/seeds/nonprofit.json";
 import smallBusiness from "@/seeds/small-business.json";
 
 /** One seed item: a library id and what its vendor issued, secrets as ${NAME}. */
@@ -29,9 +33,13 @@ export type Sector = { sector: string; name: string; summary: string; systems: S
 export const sectors: Sector[] = [
   cybersecurity,
   enterprise,
+  financialServices,
   government,
   healthcareLifeSciences,
   higherEducation,
   k12,
+  legal,
+  manufacturing,
+  nonprofit,
   smallBusiness,
 ];

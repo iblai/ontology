@@ -23,7 +23,10 @@
       "path": "/metadata",
       "description": "Returns the server's CapabilityStatement: its FHIR version, the resources it serves, the search parameters each takes and its OAuth endpoints.",
       "query": [],
-      "notes": {}
+      "notes": {},
+      "headers": {
+        "Accept": "application/fhir+json"
+      }
     },
     {
       "name": "search_patients",
@@ -52,6 +55,9 @@
         "gender": "male, female, other or unknown.",
         "active": "true or false.",
         "general-practitioner": "The patient's primary care practitioner, e.g. Practitioner/123."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
       }
     },
     {
@@ -62,6 +68,9 @@
       "query": [],
       "notes": {
         "id": "The Patient's logical ID, as a search returns it in entry[].resource.id."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
       }
     },
     {
@@ -89,6 +98,9 @@
         "practitioner": "A participating practitioner, e.g. Practitioner/123.",
         "location": "A location, e.g. Location/45.",
         "service-provider": "The organization responsible, e.g. Organization/7."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
       }
     },
     {
@@ -99,6 +111,9 @@
       "query": [],
       "notes": {
         "id": "The Encounter's logical ID, as a search returns it in entry[].resource.id."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
       }
     },
     {
@@ -125,6 +140,9 @@
         "encounter": "An encounter, e.g. Encounter/789.",
         "performer": "Who made the observation, e.g. Practitioner/123.",
         "value-quantity": "A value with an optional prefix and unit, e.g. gt100 or 5.4|http://unitsofmeasure.org|mg."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
       }
     },
     {
@@ -135,6 +153,9 @@
       "query": [],
       "notes": {
         "id": "The Observation's logical ID, as a search returns it in entry[].resource.id."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
       }
     },
     {
@@ -161,6 +182,9 @@
         "onset-date": "A date with an optional prefix, e.g. ge2024-01-01 or 2024-03; repeat for a range.",
         "recorded-date": "A date with an optional prefix, e.g. ge2024-01-01 or 2024-03; repeat for a range.",
         "encounter": "An encounter, e.g. Encounter/789."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
       }
     },
     {
@@ -171,6 +195,9 @@
       "query": [],
       "notes": {
         "id": "The Condition's logical ID, as a search returns it in entry[].resource.id."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
       }
     },
     {
@@ -187,6 +214,9 @@
         "authoredon": "A date with an optional prefix, e.g. ge2024-01-01 or 2024-03; repeat for a range.",
         "encounter": "An encounter, e.g. Encounter/789.",
         "requester": "Who ordered it, e.g. Practitioner/123."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
       }
     },
     {
@@ -197,6 +227,9 @@
       "query": [],
       "notes": {
         "id": "The MedicationRequest's logical ID, as a search returns it in entry[].resource.id."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
       }
     },
     {
@@ -223,6 +256,9 @@
         "criticality": "low, high or unable-to-assess.",
         "code": "The substance's code, e.g. an RxNorm or SNOMED CT code.",
         "date": "When the record was made, e.g. ge2024-01-01."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
       }
     },
     {
@@ -249,6 +285,9 @@
         "service-type": "A token: code, or system|code, e.g. http://loinc.org|8867-4.",
         "location": "A location, e.g. Location/45.",
         "identifier": "An identifier, as system|value or value."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
       }
     },
     {
@@ -263,6 +302,9 @@
         "family": "The family name, matched from its start.",
         "given": "A given name, matched from its start.",
         "active": "true or false."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
       }
     },
     {
@@ -273,6 +315,9 @@
       "query": [],
       "notes": {
         "id": "The Practitioner's logical ID, as a search returns it in entry[].resource.id."
+      },
+      "headers": {
+        "Accept": "application/fhir+json"
       }
     }
   ]

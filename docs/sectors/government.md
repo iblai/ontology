@@ -2,7 +2,7 @@
 
 Public agencies: federal spending, federal awards and entities, open data portals and maps.
 
-Seeding this sector saves each of its 4 systems that has its credentials, then saves and deploys one MCP server named `government` with their toolsets. Together the systems hold 28 tools. A system whose credentials are not set is skipped with a line saying which to set, so you seed only what you have. `usaspending` takes no key and always seeds.
+Seeding this sector saves each of its 5 systems that has its credentials, then saves and deploys one MCP server named `government` with their toolsets. Together the systems hold 38 tools. A system whose credentials are not set is skipped with a line saying which to set, so you seed only what you have. `usaspending` takes no key and always seeds.
 
 ## What the server contains
 
@@ -14,6 +14,7 @@ Tools that read are the system's GET calls. Other tools are POST, PUT, PATCH or 
 | SAM.gov | 3 | 0 | `sam-gov-reads` | `SAM_GOV_KEY` |
 | Socrata Open Data | 2 | 1 | `socrata-reads`, `socrata-writes` | `SOCRATA_BASE_URL`, `SOCRATA_KEY` |
 | [Esri ArcGIS](../systems/esri-arcgis.md) | 9 | 0 | `esri-arcgis-reads` | `ESRI_ARCGIS_BASE_URL`, `ESRI_ARCGIS_KEY` |
+| [Granicus govDelivery](../systems/granicus.md) | 10 | 0 | `granicus-reads` | `GRANICUS_BASE_URL`, `GRANICUS_KEY` |
 
 The names follow one rule: the system's id in capitals with `_` for `-`, then `_BASE_URL` (its address, when each customer has their own), `_TOKEN_URL`, `_CLIENT_ID`, `_SECRET`, `_REFRESH_TOKEN` or `_KEY`. Each system's page or guide says where its vendor issues them.
 
@@ -30,6 +31,9 @@ SOCRATA_KEY=
 # esri-arcgis
 ESRI_ARCGIS_BASE_URL=
 ESRI_ARCGIS_KEY=
+# granicus
+GRANICUS_BASE_URL=
+GRANICUS_KEY=
 ```
 
 ## Three ways to get it

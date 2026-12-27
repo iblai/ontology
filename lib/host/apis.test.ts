@@ -1221,6 +1221,56 @@ describe("a key in the query (Moodle)", () => {
     expect(path).toBe("invoices?q=%7B%7B.x%7D%7D%20%24%7BHOME%7D%20a%26b%3Dc");
   });
 
+  it("sends an endpoint's fixed headers on its tool, beside a body's content type", async () => {
+    const { api } = await checkApi(
+      moodle({
+        endpoints: [
+          endpoint({ headers: { Accept: "application/fhir+json" } }),
+          endpoint({ name: "ask", method: "POST", path: "/ask", headers: { "kbn-xsrf": "true" } }),
+        ],
+      }),
+    );
+    const [read, ask] = apiDocs(api).filter((d) => d.kind === "tool");
+    expect(read.headers).toEqual({ Accept: "application/fhir+json" });
+    expect(ask.headers).toEqual({ "Content-Type": "application/json", "kbn-xsrf": "true" });
+    expect(api.endpoints[0].headers).toEqual({ Accept: "application/fhir+json" });
+  });
+
+  it.each([
+    [
+      { endpoints: [endpoint({ headers: { Authorization: "Bearer abc" } })] },
+      /not a header a fixed/,
+    ],
+    [{ endpoints: [endpoint({ headers: { Cookie: "a=b" } })] }, /not a header a fixed/],
+    [
+      { endpoints: [endpoint({ headers: { "Content-Type": "text/xml" } })] },
+      /not a header a fixed/,
+    ],
+    [{ endpoints: [endpoint({ headers: { "X Bad": "x" } })] }, /not a header a fixed/],
+    [{ endpoints: [endpoint({ headers: { Accept: "${HOME}" } })] }, /plain word or media type/],
+    [{ endpoints: [endpoint({ headers: { Accept: "{{.x}}" } })] }, /plain word or media type/],
+    [{ endpoints: [endpoint({ headers: { Accept: 'a"b' } })] }, /plain word or media type/],
+    [{ endpoints: [endpoint({ headers: { Accept: "" } })] }, /plain word or media type/],
+    [{ endpoints: [endpoint({ headers: { Accept: "a", accept: "b" } })] }, /given twice/],
+  ])(
+    "refuses a fixed header that is a key's, the request's own or not plain (%#)",
+    async (extra, why) => {
+      await expect(checkApi(moodle(extra as Partial<HostApiInput>))).rejects.toThrow(why);
+    },
+  );
+
+  it("refuses a fixed header that is the one the key goes in", async () => {
+    await expect(
+      checkApi(
+        moodle({
+          authQuery: undefined,
+          authHeader: "X-Api-Key: abc123",
+          endpoints: [endpoint({ headers: { "x-api-key": "other" } })],
+        }),
+      ),
+    ).rejects.toThrow(/cannot fix it/);
+  });
+
   it.each([
     [{ authQuery: "wstoken=" }, /has no key/],
     [{ authQuery: "ws token=abc123" }, /not a query parameter a key goes in/],

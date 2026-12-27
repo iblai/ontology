@@ -21,7 +21,7 @@ Verified: live-all
 - **No `_`-prefixed parameters.** FHIR's common parameters `_id`, `_count`, `_lastUpdated`, `_sort`, `_include`, `_revinclude`, `_elements` and `_format` start with an underscore, which the host's parameter-name rule (`^\$?[A-Za-z]…`) rejects, so no tool takes them. Without `_count` the server's default page size applies (HAPI: 20).
 - **No `$everything`.** `Patient/{id}/$everything` would return a patient's whole record, but `$` is not allowed in a path segment by the host.
 - **Reference parameters** (`patient`, `practitioner`, `encounter`) take an ID (`123`) or `Patient/123`; token parameters take `system|code`; date parameters take prefixes such as `ge`, `le`, `gt`, `lt`. Source: https://hl7.org/fhir/R4/search.html
-- **Format.** HAPI answered `application/fhir+json` to a request with `Accept: */*`. Some servers default to XML when no FHIR JSON type is asked for; the host cannot add an Accept header or `_format`. Not checked against any EHR.
+- **Format.** HAPI answered `application/fhir+json` to a request with `Accept: */*`. Some servers default to XML when no FHIR JSON type is asked for; so the definition sends `Accept: application/fhir+json` itself, as a fixed header on every tool. Oracle Health's open sandbox answers 406 without a JSON Accept type and 200 with this one (see `oracle-health`).
 - **Server-specific support.** Not every server supports every standard search parameter; `get_capability_statement` lists which ones each resource takes on that server.
 
 ## What was verified and how
@@ -63,7 +63,6 @@ Verified: live-all
 2. **Query names starting with `_`** (`_count`, `_id`, `_lastUpdated`, `_sort`, `_include`, `_revinclude`, `_elements`), in the parameter-name rule and in `fixed`.
 3. **`$` in a path segment**, for operations such as `Patient/{id}/$everything` and `Observation/$lastn`.
 4. **Following a Bundle's `next` link** (a full URL on the same host), or a tool that takes one.
-5. Optionally, **a fixed `Accept: application/fhir+json` header** for servers that default to XML.
 
 ## Example call
 

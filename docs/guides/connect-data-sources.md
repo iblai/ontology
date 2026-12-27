@@ -163,7 +163,8 @@ Watch: [Connect the data source, create an MCP, and connect to an agent in 3 min
    field to **Query** and write `name=<secret>`. The secret goes into `env` as a header's does,
    and the runtime adds it to every call; it is never a tool parameter, so an agent neither sees
    nor sends it. An endpoint may also carry **fixed** query values (`wsfunction`), sent on every
-   call and hidden from the agent; ready-made tiles fill them in.
+   call and hidden from the agent, and fixed **headers** with a plain value that is never a key
+   (`Accept: application/fhir+json`, Kibana's `kbn-xsrf: true`); ready-made tiles fill both in.
 
    **OAuth**, for an API that issues short-lived tokens: switch the field to **OAuth**, pick the
    **Sign-in**, and enter the **Token URL** (its path when it is on the base URL's address, or

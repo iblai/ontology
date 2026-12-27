@@ -1,8 +1,8 @@
 # Healthcare and life sciences: the `healthcare-life-sciences` MCP server
 
-Hospitals, payers and research: clinical records over FHIR, the trial registry, the biomedical literature and claims.
+Hospitals, health systems and life-science companies: the EHR over FHIR, claims, the lab notebook, regulated documents, trial data and the public research registries.
 
-Seeding this sector saves each of its 4 systems that has its credentials, then saves and deploys one MCP server named `healthcare-life-sciences` with their toolsets. Together the systems hold 42 tools. A system whose credentials are not set is skipped with a line saying which to set, so you seed only what you have. `clinicaltrials-gov`, `pubmed` take no key and always seed.
+Seeding this sector saves each of its 10 systems that has its credentials, then saves and deploys one MCP server named `healthcare-life-sciences` with their toolsets. Together the systems hold 135 tools. A system whose credentials are not set is skipped with a line saying which to set, so you seed only what you have. `clinicaltrials-gov`, `pubmed` take no key and always seed.
 
 ## What the server contains
 
@@ -14,6 +14,12 @@ Tools that read are the system's GET calls. Other tools are POST, PUT, PATCH or 
 | [ClinicalTrials.gov](../systems/clinicaltrials-gov.md) | 9 | 0 | `clinicaltrials-gov-reads` | none |
 | [PubMed (NCBI E-utilities)](../systems/pubmed.md) | 14 | 0 | `pubmed-reads` | none |
 | Change Healthcare | 1 | 3 | `change-healthcare-reads` | `CHANGE_HEALTHCARE_CLIENT_ID`, `CHANGE_HEALTHCARE_SECRET` |
+| [Epic](../systems/epic.md) | 16 | 0 | `epic-reads` | `EPIC_BASE_URL`, `EPIC_TOKEN_URL`, `EPIC_CLIENT_ID`, `EPIC_SECRET`, `EPIC_REFRESH_TOKEN` |
+| [Oracle Health Millennium](../systems/oracle-health.md) | 16 | 0 | `oracle-health-reads` | `ORACLE_HEALTH_BASE_URL`, `ORACLE_HEALTH_TOKEN_URL`, `ORACLE_HEALTH_CLIENT_ID`, `ORACLE_HEALTH_SECRET` |
+| [athenahealth athenaOne](../systems/athenahealth.md) | 16 | 0 | `athenahealth-reads` | `ATHENAHEALTH_CLIENT_ID`, `ATHENAHEALTH_SECRET` |
+| [Benchling](../systems/benchling.md) | 15 | 1 | `benchling-reads`, `benchling-writes` | `BENCHLING_BASE_URL`, `BENCHLING_CLIENT_ID`, `BENCHLING_SECRET` |
+| [Veeva Vault](../systems/veeva-vault.md) | 15 | 1 | `veeva-vault-reads`, `veeva-vault-writes` | `VEEVA_VAULT_BASE_URL`, `VEEVA_VAULT_KEY` |
+| [Medidata Rave EDC](../systems/medidata-rave.md) | 13 | 0 | `medidata-rave-reads` | `MEDIDATA_RAVE_BASE_URL`, `MEDIDATA_RAVE_KEY` |
 
 The names follow one rule: the system's id in capitals with `_` for `-`, then `_BASE_URL` (its address, when each customer has their own), `_TOKEN_URL`, `_CLIENT_ID`, `_SECRET`, `_REFRESH_TOKEN` or `_KEY`. Each system's page or guide says where its vendor issues them.
 
@@ -30,6 +36,30 @@ FHIR_SECRET=
 # change-healthcare
 CHANGE_HEALTHCARE_CLIENT_ID=
 CHANGE_HEALTHCARE_SECRET=
+# epic
+EPIC_BASE_URL=
+EPIC_TOKEN_URL=
+EPIC_CLIENT_ID=
+EPIC_SECRET=
+EPIC_REFRESH_TOKEN=
+# oracle-health
+ORACLE_HEALTH_BASE_URL=
+ORACLE_HEALTH_TOKEN_URL=
+ORACLE_HEALTH_CLIENT_ID=
+ORACLE_HEALTH_SECRET=
+# athenahealth
+ATHENAHEALTH_CLIENT_ID=
+ATHENAHEALTH_SECRET=
+# benchling
+BENCHLING_BASE_URL=
+BENCHLING_CLIENT_ID=
+BENCHLING_SECRET=
+# veeva-vault
+VEEVA_VAULT_BASE_URL=
+VEEVA_VAULT_KEY=
+# medidata-rave
+MEDIDATA_RAVE_BASE_URL=
+MEDIDATA_RAVE_KEY=
 ```
 
 ## Three ways to get it

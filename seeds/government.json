@@ -19,6 +19,11 @@
       "system": "esri-arcgis",
       "baseUrl": "${ESRI_ARCGIS_BASE_URL}",
       "key": "${ESRI_ARCGIS_KEY}"
+    },
+    {
+      "system": "granicus",
+      "baseUrl": "${GRANICUS_BASE_URL}",
+      "key": "${GRANICUS_KEY}"
     }
   ]
 }

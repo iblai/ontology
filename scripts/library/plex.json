@@ -1,0 +1,300 @@
+{
+  "id": "plex",
+  "name": "Plex Smart Manufacturing",
+  "abbr": "Px",
+  "color": "#CD163F",
+  "baseUrl": "https://connect.plex.com",
+  "example": "https://test.connect.plex.com",
+  "hint": "The Consumer Key of an app you create in the Plex Developer Portal (developers.plex.com, My Apps, Add a New App) with the API products below; your company needs Plex IAM and a developer portal account, set up through a Plex support case.",
+  "auth": {
+    "header": "X-Plex-Connect-Api-Key: "
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "list_tenants",
+      "method": "GET",
+      "path": "/mdm/v1/tenants",
+      "description": "Lists the Plex tenants (PCNs) the key can reach, by ID or code; a check that the sign-in works.",
+      "query": ["idList", "code", "codeList"],
+      "notes": {
+        "idList": "A list of Tenant IDs.",
+        "code": "The Company Code as seen on Plex login screens.",
+        "codeList": "A list of Company Codes as seen on Plex login screens."
+      }
+    },
+    {
+      "name": "list_parts",
+      "method": "GET",
+      "path": "/mdm/v2/parts",
+      "description": "Lists parts from master data, filtered by number, revision, type, status, source or modified date.",
+      "query": [
+        "id",
+        "number",
+        "revision",
+        "type",
+        "status",
+        "source",
+        "modifiedDateTimeBegin",
+        "modifiedDateTimeEnd"
+      ],
+      "notes": {
+        "id": "A list of part IDs.",
+        "number": "The part number.",
+        "revision": "The part revision.",
+        "type": "The part type. Setup Table: Part_Type.",
+        "status": "The status of the part. Setup Table: Part_Status.",
+        "source": "The part source, which represents the origin of the part. Setup Table: Part_Source.",
+        "modifiedDateTimeBegin": "The beginning date on which the record was last modified.",
+        "modifiedDateTimeEnd": "The end date on which the record was last modified."
+      }
+    },
+    {
+      "name": "get_part",
+      "method": "GET",
+      "path": "/mdm/v2/parts/{id}",
+      "description": "Returns one part by its ID.",
+      "query": [],
+      "notes": {
+        "id": "Required. The unique identifier for the part."
+      }
+    },
+    {
+      "name": "list_bom_components",
+      "method": "GET",
+      "path": "/engineering/v1/boms",
+      "description": "Lists the bill-of-material components of a part, optionally for one part operation.",
+      "query": ["partId", "partOperationId"],
+      "notes": {
+        "partId": "Required. A unique identifier for the part resource.",
+        "partOperationId": "A unique identifier for the part operation identifier."
+      }
+    },
+    {
+      "name": "list_customers",
+      "method": "GET",
+      "path": "/mdm/v1/customers",
+      "description": "Lists customers, filtered by code, name, status, type or modified date.",
+      "query": ["id", "code", "name", "status", "type", "modifiedDateBegin", "modifiedDateEnd"],
+      "notes": {
+        "id": "A list of customer IDs.",
+        "status": "Setup Table: Customer Status",
+        "type": "Setup Table: Customer Type",
+        "modifiedDateBegin": "The beginning date on which the record was last modified.",
+        "modifiedDateEnd": "The ending date on which the record was last modified."
+      }
+    },
+    {
+      "name": "get_customer",
+      "method": "GET",
+      "path": "/mdm/v1/customers/{id}",
+      "description": "Returns one customer by its ID.",
+      "query": [],
+      "notes": {
+        "id": "Required. The customer ID."
+      }
+    },
+    {
+      "name": "list_suppliers",
+      "method": "GET",
+      "path": "/mdm/v1/suppliers",
+      "description": "Lists suppliers, filtered by code, name, status, type, category or modified date.",
+      "query": [
+        "id",
+        "code",
+        "name",
+        "status",
+        "type",
+        "category",
+        "modifiedDateBegin",
+        "modifiedDateEnd"
+      ],
+      "notes": {
+        "id": "A list of supplier IDs.",
+        "code": "The Supplier Code used in Plex to identify the supplier. This must be unique in the context of a tenant.",
+        "category": "Setup Table: Supplier_Category",
+        "status": "Setup Table: Supplier_Status",
+        "type": "Setup Table: Supplier_Type"
+      }
+    },
+    {
+      "name": "list_purchase_orders",
+      "method": "GET",
+      "path": "/purchasing/v1/purchase-orders",
+      "description": "Lists purchase orders, filtered by PO number, status, type, supplier, ordered date or due date.",
+      "query": [
+        "id",
+        "pONumber",
+        "status",
+        "active",
+        "type",
+        "supplierId",
+        "orderedDateBegin",
+        "orderedDateEnd",
+        "dueDateBegin",
+        "dueDateEnd"
+      ],
+      "notes": {
+        "id": "A list of purchase order IDs.",
+        "pONumber": "The purchase order number.",
+        "status": "Setup Table: PO Status",
+        "active": "This flag will be set to true by default.",
+        "type": "Application: PO Type",
+        "supplierId": "A unique identifier for the supplier.",
+        "orderedDateBegin": "The date on which the status was set to On Order.",
+        "orderedDateEnd": "The date on which the status was set to On Order.",
+        "dueDateBegin": "The Due Date for the PO, not for individual lines or releases.",
+        "dueDateEnd": "The Due Date for the PO, not for individual lines or releases."
+      }
+    },
+    {
+      "name": "get_purchase_order",
+      "method": "GET",
+      "path": "/purchasing/v1/purchase-orders/{id}",
+      "description": "Returns one purchase order by its ID.",
+      "query": [],
+      "notes": {
+        "id": "Required. A unique identifier for the purchase order."
+      }
+    },
+    {
+      "name": "list_sales_orders",
+      "method": "GET",
+      "path": "/sales/v1/orders",
+      "description": "Lists sales orders, filtered by customer, order number, customer PO number, status, type or order date.",
+      "query": [
+        "id",
+        "customerId",
+        "orderNumber",
+        "poNumber",
+        "status",
+        "type",
+        "orderDateBegin",
+        "orderDateEnd"
+      ],
+      "notes": {
+        "id": "A unique identifier for the sales order. This will be automatically generated if omitted from the request.",
+        "customerId": "The ID of the customer associated with the sales order.",
+        "orderNumber": "The internal order number generated by Plex that corresponds to a given sales order. (Applicable to two-tier ordering only.)",
+        "poNumber": "The customer's purchase order number on the sales order.",
+        "status": "The purchase order status.",
+        "type": "The purchase order type.",
+        "orderDateBegin": "The beginning date used to return orders that were placed within a time frame.",
+        "orderDateEnd": "The end date used to return orders that were placed within a time frame."
+      }
+    },
+    {
+      "name": "list_sales_order_lines",
+      "method": "GET",
+      "path": "/sales/v1/orders/{id}/lines",
+      "description": "Lists the lines of one sales order.",
+      "query": [],
+      "notes": {
+        "id": "Required. The order id."
+      }
+    },
+    {
+      "name": "list_jobs",
+      "method": "GET",
+      "path": "/scheduling/v1/jobs",
+      "description": "Lists production jobs, filtered by part, job number, status, due date, building, completed date or priority.",
+      "query": [
+        "partId",
+        "jobNumber",
+        "jobStatuses",
+        "dueDateBegin",
+        "dueDateEnd",
+        "buildingId",
+        "completedDateBegin",
+        "completedDateEnd",
+        "priority"
+      ],
+      "notes": {
+        "partId": "A unique identifier of the part.",
+        "jobNumber": "Job number, including prefix and suffix, assigned to a production job.",
+        "jobStatuses": "Status of the job. More than one status can be specified. Setup Table \"Job Status\" (part.dbo.Job_Status).",
+        "dueDateBegin": "Start of the date range for the job due date.",
+        "dueDateEnd": "End of the date range for the job due date.",
+        "buildingId": "A unique identifier of the building in which the job is completed.",
+        "completedDateBegin": "Start of the date range for the job completed date. If completedDate range parameters are specified, only jobs that have a completed date within the date/time range will be returned.",
+        "completedDateEnd": "End of the date range for the job completed date. If completedDate range parameters are specified, only jobs that have a completed date within the date/time range will be returned.",
+        "priority": "The priority of the job. Setup Table \"Priority (Part)\" (part.dbo.Priority). If not provided the default priority will be used."
+      }
+    },
+    {
+      "name": "list_containers",
+      "method": "GET",
+      "path": "/inventory/v1/inventory-tracking/containers",
+      "description": "Lists active inventory containers, filtered by part, location, master unit, lot or inventory type.",
+      "query": ["partId", "locationId", "masterUnitId", "lotId", "eun", "inventoryType"],
+      "notes": {
+        "partId": "The ID of the part.",
+        "locationId": "The ID associated with the inventory location.",
+        "masterUnitId": "The ID of the master unit associated with the container.",
+        "lotId": "The lot ID associated with the container.",
+        "eun": "The EUN associated with the container.",
+        "inventoryType": "The list of inventory types."
+      }
+    },
+    {
+      "name": "list_workcenters",
+      "method": "GET",
+      "path": "/production/v1/production-definitions/workcenters",
+      "description": "Lists workcenters, filtered by code, name, type, group or building.",
+      "query": ["workcenterCode", "name", "workcenterType", "workcenterGroup", "buildingId"],
+      "notes": {
+        "workcenterCode": "A short name associated to the workcenterID , and a unique code to reference the workcenter. This code displays throughout the system, primarily on the Control Panel. 50 characters max.",
+        "name": "The full name associated to the workcenterID that serves as a more descriptive name for the workcenter. Depending on your settings, this name can also display on the Control Panel and sequence board. 100 characters max.",
+        "workcenterType": "A grouping of similar workcenters. The workcenter type influences how the workcenter behaves and is also available as a filter in different areas of the application, such as the Control Panel, Production Statuses, and more. Setup table \"Workcenter Type\" (part.dbo.workcenter_type). 50 characters max.",
+        "workcenterGroup": "50 characters max. Setup table \"Workcenter Group\" (part.dbo.workcenter_group). An optional grouping of similar workcenters. This is helpful when there are many workcenters that can be chosen from the Control Panel. If the Workcenter Group setting is on, the Control Panel will display the Workcenter ",
+        "buildingId": "UUID of the building the workcenter is located in."
+      }
+    },
+    {
+      "name": "list_production_entries",
+      "method": "GET",
+      "path": "/production/v1/production-history/production-entries",
+      "description": "Lists recorded production between a begin and end date, like the Detailed Production History report, optionally by workcenter, job, part or part operation.",
+      "query": ["workcenterId", "jobId", "partId", "partOperationId", "beginDate", "endDate"],
+      "notes": {
+        "workcenterId": "UUID of the workcenter where the production transaction was recorded.",
+        "jobId": "UUID of the production job that production was recorded against. Note that a production job is not necessary to record production. Another scheduling method such as Kanban may have been used.",
+        "partId": "UUID of the part that was produced.",
+        "partOperationId": "UUID of the part operation that was produced.",
+        "beginDate": "Required. The beginning date when recorded production transactions were retrieved within a time frame.",
+        "endDate": "Required. The end date when recorded production transactions were retrieved within a time frame."
+      }
+    },
+    {
+      "name": "list_equipment",
+      "method": "GET",
+      "path": "/maintenance/v1/equipment",
+      "description": "Lists maintenance equipment, filtered by type, building, location, workcenter, part, status, serial number or active flag.",
+      "query": [
+        "equipmentId",
+        "equipmentTypeId",
+        "buildingId",
+        "locationId",
+        "workcenterId",
+        "partId",
+        "partType",
+        "status",
+        "serialNo",
+        "active"
+      ],
+      "notes": {
+        "equipmentId": "The Equipment ID.",
+        "equipmentTypeId": "The ID of the Equipment Type.",
+        "buildingId": "The ID of the Equipment Building.",
+        "locationId": "The ID of the Equipment Location.",
+        "workcenterId": "The ID of the Equipment Workcenter.",
+        "partId": "The ID of the associated Part.",
+        "partType": "The associated Part Type.",
+        "status": "The associated Equipment Status.",
+        "serialNo": "The Equipment Serial Number.",
+        "active": "The Equipment Active flag."
+      }
+    }
+  ]
+}

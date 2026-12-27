@@ -1,0 +1,345 @@
+{
+  "id": "benchling",
+  "name": "Benchling",
+  "abbr": "Bn",
+  "color": "#0074E0",
+  "baseUrl": "",
+  "example": "https://acme.benchling.com",
+  "hint": "Your tenant's address and the client ID and secret of a Benchling App made in the Developer Console, installed on the tenant and given read access to the projects the agent needs.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "/oauth/token",
+      "clientAuth": "body",
+      "scope": ""
+    }
+  },
+  "ask": ["search"],
+  "sources": [
+    {
+      "url": "https://docs.benchling.com/openapi/benchling-api.yaml",
+      "version": "1.0.0"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "list_entries",
+      "method": "GET",
+      "path": "/api/v3/entry/items",
+      "description": "Lists notebook entries, newest changes first by default; filter by project, name, display ID (e.g. EXP24001234), author, schema or modified date, and page with nextToken.",
+      "query": [
+        "project.eq",
+        "name.anyOf",
+        "displayId.anyOf",
+        "authors.anyOf",
+        "schema.eq",
+        "mentions.anyOf",
+        "modifiedAt.gte",
+        "modifiedAt.lte",
+        "archived.anyOf",
+        "sort",
+        "pageSize",
+        "nextToken"
+      ],
+      "notes": {
+        "project.eq": "ID of a project. Restricts results to those in the project.",
+        "name.anyOf": "Restricts results to those that match any of the specified names. Case insensitive. Warning - this filter can be non-performant due to case insensitivity. Ensure only one name filter is used at a time. Comma-separated list.",
+        "displayId.anyOf": "Restricts results to those matching any of the specified display IDs. Comma-separated list.",
+        "authors.anyOf": "Restricts results to those whose author matches any of the specified user or author IDs. Comma-separated list.",
+        "schema.eq": "Single schema ID. Restricts results to those that match the specified schema exactly. Use only one `schema` filter arg at a time.",
+        "mentions.anyOf": "Restricts results to items that mention any of the specified IDs. Comma-separated list.",
+        "modifiedAt.gte": "Datetime, in RFC 3339 format. Time zone defaults to UTC. Restricts results to those modified at or after the specified time. e.g. >= 2017-04-30.",
+        "modifiedAt.lte": "Datetime, in RFC 3339 format. Time zone defaults to UTC. Restricts results to those modified at or before the specified time. e.g. <= 2017-04-30.",
+        "archived.anyOf": "If true, returns archived items. If false, returns unarchived items. If both true and false, returns archived and unarchived items. Comma-separated list.",
+        "sort": "Method by which to order results. Valid sorts are: createdAt (created time, oldest first) and modifiedAt (modified time, oldest first). Use :asc or :desc to specify ascending or descending order. Default is modifiedAt:desc.",
+        "pageSize": "Number of results to return. Defaults to 50, maximum of 100.",
+        "nextToken": "Token for pagination"
+      }
+    },
+    {
+      "name": "get_entry",
+      "method": "GET",
+      "path": "/api/v3/entry/{entry_id}",
+      "description": "Returns one notebook entry: name, display ID, project, folder, authors, review status, schema fields and dates.",
+      "query": ["returning"],
+      "notes": {
+        "entry_id": "ID of the Entry.",
+        "returning": "Comma-separated list of top-level fields to include in each returned item. Cannot overlap with omit."
+      }
+    },
+    {
+      "name": "list_entry_parts",
+      "method": "GET",
+      "path": "/api/v3/entry/{entry_id}/parts/items",
+      "description": "Lists the parts of a notebook entry (text, tables, results tables, registration tables and attachments), in the entry's order.",
+      "query": ["pageSize", "nextToken"],
+      "notes": {
+        "entry_id": "ID of the Entry.",
+        "pageSize": "Number of results to return. Defaults to 50, maximum of 100.",
+        "nextToken": "Token for pagination"
+      }
+    },
+    {
+      "name": "list_projects",
+      "method": "GET",
+      "path": "/api/v3/project/items",
+      "description": "Lists the projects the app can see; name.anyOf finds one by name.",
+      "query": ["name.anyOf", "archived.anyOf", "modifiedAt.gte", "sort", "pageSize", "nextToken"],
+      "notes": {
+        "name.anyOf": "Restricts results to those that match any of the specified names. Case insensitive. Warning - this filter can be non-performant due to case insensitivity. Ensure only one name filter is used at a time. Comma-separated list.",
+        "archived.anyOf": "If true, returns archived items. If false, returns unarchived items. If both true and false, returns archived and unarchived items. Comma-separated list.",
+        "modifiedAt.gte": "Datetime, in RFC 3339 format. Time zone defaults to UTC. Restricts results to those modified at or after the specified time. e.g. >= 2017-04-30.",
+        "sort": "Method by which to order results. Valid sorts are: modifiedAt (modified time, oldest first). Use :asc or :desc to specify ascending or descending order. Default is modifiedAt:desc.",
+        "pageSize": "Number of results to return. Defaults to 50, maximum of 100.",
+        "nextToken": "Token for pagination"
+      }
+    },
+    {
+      "name": "list_folders",
+      "method": "GET",
+      "path": "/api/v3/folder/items",
+      "description": "Lists folders, with their project and parent folder.",
+      "query": ["archived.anyOf", "modifiedAt.gte", "pageSize", "nextToken"],
+      "notes": {
+        "archived.anyOf": "If true, returns archived items. If false, returns unarchived items. If both true and false, returns archived and unarchived items. Comma-separated list.",
+        "modifiedAt.gte": "Datetime, in RFC 3339 format. Time zone defaults to UTC. Restricts results to those modified at or after the specified time. e.g. >= 2017-04-30.",
+        "pageSize": "Number of results to return. Defaults to 50, maximum of 100.",
+        "nextToken": "Token for pagination"
+      }
+    },
+    {
+      "name": "list_dna_sequences",
+      "method": "GET",
+      "path": "/api/v3/dna-sequence/items",
+      "description": "Lists DNA sequences in the registry or in projects; filter by name, project, folder, registry, schema, registry ID or modified date.",
+      "query": [
+        "name.anyOf",
+        "project.eq",
+        "folder.eq",
+        "registry.eq",
+        "schema.eq",
+        "entityRegistryIds.anyOf",
+        "bases.anyOf",
+        "modifiedAt.gte",
+        "archived.anyOf",
+        "sort",
+        "pageSize",
+        "nextToken"
+      ],
+      "notes": {
+        "name.anyOf": "Restricts results to those that match any of the specified names. Case insensitive. Warning - this filter can be non-performant due to case insensitivity. Ensure only one name filter is used at a time. Comma-separated list.",
+        "project.eq": "ID of a project. Restricts results to those in the project.",
+        "folder.eq": "ID of a folder. Restricts results to its direct children.",
+        "registry.eq": "ID of a registry. Restricts results to those registered in this registry. Specifying \"null\" returns unregistered items.",
+        "schema.eq": "Single schema ID. Restricts results to those that match the specified schema exactly. Use only one `schema` filter arg at a time.",
+        "entityRegistryIds.anyOf": "Restricts results to those that match any of the specified entity registry IDs. Comma-separated list.",
+        "bases.anyOf": "Restricts results to those whose sequence exactly matches any of the specified DNA base sequences (case-insensitive, accounting for circular and reverse complement). Comma-separated list.",
+        "modifiedAt.gte": "Datetime, in RFC 3339 format. Time zone defaults to UTC. Restricts results to those modified at or after the specified time. e.g. >= 2017-04-30.",
+        "archived.anyOf": "If true, returns archived items. If false, returns unarchived items. If both true and false, returns archived and unarchived items. Comma-separated list.",
+        "sort": "Method by which to order results. Valid sorts are: createdAt (created time, oldest first) and modifiedAt (modified time, oldest first). Use :asc or :desc to specify ascending or descending order. Default is modifiedAt:desc.",
+        "pageSize": "Number of results to return. Defaults to 50, maximum of 100.",
+        "nextToken": "Token for pagination"
+      }
+    },
+    {
+      "name": "get_dna_sequence",
+      "method": "GET",
+      "path": "/api/v3/dna-sequence/{dna_sequence_id}",
+      "description": "Returns one DNA sequence: bases, length, topology, registry ID, schema fields, folder and dates.",
+      "query": ["returning"],
+      "notes": {
+        "dna_sequence_id": "ID of the DnaSequence.",
+        "returning": "Comma-separated list of top-level fields to include in each returned item. Cannot overlap with omit."
+      }
+    },
+    {
+      "name": "list_aa_sequences",
+      "method": "GET",
+      "path": "/api/v3/aa-sequence/items",
+      "description": "Lists amino-acid (protein) sequences; filter by name, project, folder, registry, schema, registry ID or modified date.",
+      "query": [
+        "name.anyOf",
+        "project.eq",
+        "folder.eq",
+        "registry.eq",
+        "schema.eq",
+        "entityRegistryIds.anyOf",
+        "modifiedAt.gte",
+        "archived.anyOf",
+        "sort",
+        "pageSize",
+        "nextToken"
+      ],
+      "notes": {
+        "name.anyOf": "Restricts results to those that match any of the specified names. Case insensitive. Warning - this filter can be non-performant due to case insensitivity. Ensure only one name filter is used at a time. Comma-separated list.",
+        "project.eq": "ID of a project. Restricts results to those in the project.",
+        "folder.eq": "ID of a folder. Restricts results to its direct children.",
+        "registry.eq": "ID of a registry. Restricts results to those registered in this registry. Specifying \"null\" returns unregistered items.",
+        "schema.eq": "Single schema ID. Restricts results to those that match the specified schema exactly. Use only one `schema` filter arg at a time.",
+        "entityRegistryIds.anyOf": "Restricts results to those that match any of the specified entity registry IDs. Comma-separated list.",
+        "modifiedAt.gte": "Datetime, in RFC 3339 format. Time zone defaults to UTC. Restricts results to those modified at or after the specified time. e.g. >= 2017-04-30.",
+        "archived.anyOf": "If true, returns archived items. If false, returns unarchived items. If both true and false, returns archived and unarchived items. Comma-separated list.",
+        "sort": "Method by which to order results. Valid sorts are: createdAt (created time, oldest first) and modifiedAt (modified time, oldest first). Use :asc or :desc to specify ascending or descending order. Default is modifiedAt:desc.",
+        "pageSize": "Number of results to return. Defaults to 50, maximum of 100.",
+        "nextToken": "Token for pagination"
+      }
+    },
+    {
+      "name": "list_custom_entities",
+      "method": "GET",
+      "path": "/api/v3/custom-entity/items",
+      "description": "Lists custom entities (cell lines, strains, reagents and other tenant-defined types); filter by name, schema, project, registry or registry ID.",
+      "query": [
+        "name.anyOf",
+        "schema.eq",
+        "project.eq",
+        "folder.eq",
+        "registry.eq",
+        "entityRegistryIds.anyOf",
+        "modifiedAt.gte",
+        "archived.anyOf",
+        "sort",
+        "pageSize",
+        "nextToken"
+      ],
+      "notes": {
+        "name.anyOf": "Restricts results to those that match any of the specified names. Case insensitive. Warning - this filter can be non-performant due to case insensitivity. Ensure only one name filter is used at a time. Comma-separated list.",
+        "schema.eq": "Single schema ID. Restricts results to those that match the specified schema exactly. Use only one `schema` filter arg at a time.",
+        "project.eq": "ID of a project. Restricts results to those in the project.",
+        "folder.eq": "ID of a folder. Restricts results to its direct children.",
+        "registry.eq": "ID of a registry. Restricts results to those registered in this registry. Specifying \"null\" returns unregistered items.",
+        "entityRegistryIds.anyOf": "Restricts results to those that match any of the specified entity registry IDs. Comma-separated list.",
+        "modifiedAt.gte": "Datetime, in RFC 3339 format. Time zone defaults to UTC. Restricts results to those modified at or after the specified time. e.g. >= 2017-04-30.",
+        "archived.anyOf": "If true, returns archived items. If false, returns unarchived items. If both true and false, returns archived and unarchived items. Comma-separated list.",
+        "sort": "Method by which to order results. Valid sorts are: createdAt (created time, oldest first) and modifiedAt (modified time, oldest first). Use :asc or :desc to specify ascending or descending order. Default is modifiedAt:desc.",
+        "pageSize": "Number of results to return. Defaults to 50, maximum of 100.",
+        "nextToken": "Token for pagination"
+      }
+    },
+    {
+      "name": "get_custom_entity",
+      "method": "GET",
+      "path": "/api/v3/custom-entity/{custom_entity_id}",
+      "description": "Returns one custom entity with its schema fields, registry ID, folder and dates.",
+      "query": ["returning"],
+      "notes": {
+        "custom_entity_id": "ID of the CustomEntity.",
+        "returning": "Comma-separated list of top-level fields to include in each returned item. Cannot overlap with omit."
+      }
+    },
+    {
+      "name": "list_containers",
+      "method": "GET",
+      "path": "/api/v3/container/items",
+      "description": "Lists inventory containers (tubes, vials and wells); filter by barcode, name, schema or the storage they sit in.",
+      "query": [
+        "barcode.anyOf",
+        "name.anyOf",
+        "schema.eq",
+        "parentStorage.eq",
+        "modifiedAt.gte",
+        "archived.anyOf",
+        "sort",
+        "pageSize",
+        "nextToken"
+      ],
+      "notes": {
+        "barcode.anyOf": "Restricts results to those matching any of the specified barcodes. Fails and reports any invalid barcodes. Comma-separated list.",
+        "name.anyOf": "Restricts results to those that match any of the specified names. Case insensitive. Warning - this filter can be non-performant due to case insensitivity. Ensure only one name filter is used at a time. Comma-separated list.",
+        "schema.eq": "Single schema ID. Restricts results to those that match the specified schema exactly. Use only one `schema` filter arg at a time.",
+        "parentStorage.eq": "ID of a location. Restricts results to those located in the specified inventory.",
+        "modifiedAt.gte": "Datetime, in RFC 3339 format. Time zone defaults to UTC. Restricts results to those modified at or after the specified time. e.g. >= 2017-04-30.",
+        "archived.anyOf": "If true, returns archived items. If false, returns unarchived items. If both true and false, returns archived and unarchived items. Comma-separated list.",
+        "sort": "Method by which to order results. Valid sorts are: createdAt (created time, oldest first) and modifiedAt (modified time, oldest first). Use :asc or :desc to specify ascending or descending order. Default is modifiedAt:desc.",
+        "pageSize": "Number of results to return. Defaults to 50, maximum of 100.",
+        "nextToken": "Token for pagination"
+      }
+    },
+    {
+      "name": "get_container",
+      "method": "GET",
+      "path": "/api/v3/container/{container_id}",
+      "description": "Returns one container: barcode, contents, quantity, volume, location and schema fields.",
+      "query": ["returning"],
+      "notes": {
+        "container_id": "ID of the Container.",
+        "returning": "Comma-separated list of top-level fields to include in each returned item. Cannot overlap with omit."
+      }
+    },
+    {
+      "name": "list_results",
+      "method": "GET",
+      "path": "/api/v3/result/items",
+      "description": "Lists assay results; filter by result schema, the entry or project they belong to, or created and modified date.",
+      "query": [
+        "schema.eq",
+        "entry.eq",
+        "project.eq",
+        "createdAt.gte",
+        "createdAt.lte",
+        "modifiedAt.gte",
+        "archived.anyOf",
+        "sort",
+        "pageSize",
+        "nextToken"
+      ],
+      "notes": {
+        "schema.eq": "Single schema ID. Restricts results to those that match the specified schema exactly. Use only one `schema` filter arg at a time.",
+        "entry.eq": "Single entry ID. Restricts results to those in the specified entry.",
+        "project.eq": "ID of a project. Restricts results to those in the project.",
+        "createdAt.gte": "Datetime, in RFC 3339 format. Time zone defaults to UTC. Restricts results to those created at or after the specified time. e.g. >= 2017-04-30.",
+        "createdAt.lte": "Datetime, in RFC 3339 format. Time zone defaults to UTC. Restricts results to those created at or before the specified time. e.g. <= 2017-04-30.",
+        "modifiedAt.gte": "Datetime, in RFC 3339 format. Time zone defaults to UTC. Restricts results to those modified at or after the specified time. e.g. >= 2017-04-30.",
+        "archived.anyOf": "If true, returns archived items. If false, returns unarchived items. If both true and false, returns archived and unarchived items. Comma-separated list.",
+        "sort": "Method by which to order results. Valid sorts are: createdAt (created time, oldest first) and modifiedAt (modified time, oldest first). Use :asc or :desc to specify ascending or descending order. Default is modifiedAt:desc.",
+        "pageSize": "Number of results to return. Defaults to 50, maximum of 100.",
+        "nextToken": "Token for pagination"
+      }
+    },
+    {
+      "name": "list_workflow_tasks",
+      "method": "GET",
+      "path": "/api/v3/workflow-task/items",
+      "description": "Lists workflow tasks; filter by workflow task schema or created and modified date.",
+      "query": [
+        "schema.eq",
+        "createdAt.gte",
+        "modifiedAt.gte",
+        "archived.anyOf",
+        "sort",
+        "pageSize",
+        "nextToken"
+      ],
+      "notes": {
+        "schema.eq": "Single schema ID. Restricts results to those that match the specified schema exactly. Use only one `schema` filter arg at a time.",
+        "createdAt.gte": "Datetime, in RFC 3339 format. Time zone defaults to UTC. Restricts results to those created at or after the specified time. e.g. >= 2017-04-30.",
+        "modifiedAt.gte": "Datetime, in RFC 3339 format. Time zone defaults to UTC. Restricts results to those modified at or after the specified time. e.g. >= 2017-04-30.",
+        "archived.anyOf": "If true, returns archived items. If false, returns unarchived items. If both true and false, returns archived and unarchived items. Comma-separated list.",
+        "sort": "Method by which to order results. Valid sorts are: createdAt (created time, oldest first) and modifiedAt (modified time, oldest first). Use :asc or :desc to specify ascending or descending order. Default is modifiedAt:desc.",
+        "pageSize": "Number of results to return. Defaults to 50, maximum of 100.",
+        "nextToken": "Token for pagination"
+      }
+    },
+    {
+      "name": "list_users",
+      "method": "GET",
+      "path": "/api/v3/user/items",
+      "description": "Lists the tenant's users; find one by name, username or email.",
+      "query": ["name.anyOf", "username.anyOf", "email.anyOf", "pageSize", "nextToken"],
+      "notes": {
+        "name.anyOf": "Restricts results to those that match any of the specified names. Case insensitive. Warning - this filter can be non-performant due to case insensitivity. Ensure only one name filter is used at a time. Comma-separated list.",
+        "username.anyOf": "Restricts results to those matching any of the specified usernames (handles) exactly. Case insensitive. Comma-separated list.",
+        "email.anyOf": "Restricts results to those matching any of the specified email addresses exactly. Case insensitive. Comma-separated list.",
+        "pageSize": "Number of results to return. Defaults to 50, maximum of 100.",
+        "nextToken": "Token for pagination"
+      }
+    },
+    {
+      "name": "search",
+      "method": "POST",
+      "path": "/api/v3/search",
+      "description": "Free-text search across the objects the app may view (entries, entities, inventory and more); body e.g. {\"query\": \"GFP plasmid\", \"objectTypes\": [\"DnaSequence\"], \"pageSize\": 20}, each hit carrying the object's v3 record in source.",
+      "query": []
+    }
+  ]
+}

@@ -4,12 +4,16 @@ A sector is a set of ready-made systems for one kind of organisation and one MCP
 
 | Sector | Server | Systems | Tools | Systems that need no key |
 | --- | --- | ---: | ---: | --- |
-| [Cybersecurity](cybersecurity.md) | `cybersecurity` | 5 | 67 | none |
+| [Cybersecurity](cybersecurity.md) | `cybersecurity` | 10 | 127 | none |
 | [Enterprise](enterprise.md) | `enterprise` | 29 | 388 | none |
-| [Government](government.md) | `government` | 4 | 28 | `usaspending` |
-| [Healthcare and life sciences](healthcare-life-sciences.md) | `healthcare-life-sciences` | 4 | 42 | `clinicaltrials-gov`, `pubmed` |
+| [Financial services](financial-services.md) | `financial-services` | 4 | 48 | none |
+| [Government](government.md) | `government` | 5 | 38 | `usaspending` |
+| [Healthcare and life sciences](healthcare-life-sciences.md) | `healthcare-life-sciences` | 10 | 135 | `clinicaltrials-gov`, `pubmed` |
 | [Higher education](higher-education.md) | `higher-education` | 12 | 177 | none |
 | [K-12](k-12.md) | `k-12` | 11 | 168 | none |
+| [Legal](legal.md) | `legal` | 5 | 66 | none |
+| [Manufacturing](manufacturing.md) | `manufacturing` | 8 | 103 | none |
+| [Nonprofit](nonprofit.md) | `nonprofit` | 8 | 113 | none |
 | [Small business](small-business.md) | `small-business` | 8 | 117 | none |
 
 `node scripts/seed.mjs --list` prints each sector's systems and the names each needs.

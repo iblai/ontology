@@ -41,15 +41,19 @@ describe("seeds/", () => {
     );
   });
 
-  it("holds the seven sectors, each a server's valid name", () => {
+  it("holds the eleven sectors, each a server's valid name", () => {
     expect(sectors.map((s) => s.sector).sort()).toEqual(
       [
         "cybersecurity",
         "enterprise",
+        "financial-services",
         "government",
         "healthcare-life-sciences",
         "higher-education",
         "k-12",
+        "legal",
+        "manufacturing",
+        "nonprofit",
         "small-business",
       ].sort(),
     );

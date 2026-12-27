@@ -38,6 +38,8 @@ In a deployment each tool's name starts with the system's, e.g. `fhir_get_capabi
 
 Returns the server's CapabilityStatement: its FHIR version, the resources it serves, the search parameters each takes and its OAuth endpoints.
 
+Sent on every call: `Accept: application/fhir+json`.
+
 It takes no parameters.
 
 ### `fhir_search_patients`
@@ -45,6 +47,8 @@ It takes no parameters.
 `GET /Patient` · reads
 
 Searches patients by name, birth date, gender, identifier (e.g. MRN) or contact details; returns a Bundle of Patient resources.
+
+Sent on every call: `Accept: application/fhir+json`.
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
@@ -66,6 +70,8 @@ Searches patients by name, birth date, gender, identifier (e.g. MRN) or contact 
 
 Returns one patient: names, identifiers, birth date, gender, addresses, contacts and links.
 
+Sent on every call: `Accept: application/fhir+json`.
+
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
 | `id` | path | yes | The Patient's logical ID, as a search returns it in entry[].resource.id. |
@@ -75,6 +81,8 @@ Returns one patient: names, identifiers, birth date, gender, addresses, contacts
 `GET /Encounter` · reads
 
 Searches a patient's encounters (visits and admissions) by date, status, class or practitioner.
+
+Sent on every call: `Accept: application/fhir+json`.
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
@@ -94,6 +102,8 @@ Searches a patient's encounters (visits and admissions) by date, status, class o
 
 Returns one encounter: its class, type, status, period, participants, reasons, diagnoses and location.
 
+Sent on every call: `Accept: application/fhir+json`.
+
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
 | `id` | path | yes | The Encounter's logical ID, as a search returns it in entry[].resource.id. |
@@ -103,6 +113,8 @@ Returns one encounter: its class, type, status, period, participants, reasons, d
 `GET /Observation` · reads
 
 Searches a patient's observations, such as vital signs, lab results and social history, by category, code and date.
+
+Sent on every call: `Accept: application/fhir+json`.
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
@@ -121,6 +133,8 @@ Searches a patient's observations, such as vital signs, lab results and social h
 
 Returns one observation: its code, value, units, reference range, interpretation and effective time.
 
+Sent on every call: `Accept: application/fhir+json`.
+
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
 | `id` | path | yes | The Observation's logical ID, as a search returns it in entry[].resource.id. |
@@ -130,6 +144,8 @@ Returns one observation: its code, value, units, reference range, interpretation
 `GET /Condition` · reads
 
 Searches a patient's conditions (problems and diagnoses) by clinical status, category, code or dates.
+
+Sent on every call: `Accept: application/fhir+json`.
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
@@ -148,6 +164,8 @@ Searches a patient's conditions (problems and diagnoses) by clinical status, cat
 
 Returns one condition: its code, clinical and verification status, onset, abatement and severity.
 
+Sent on every call: `Accept: application/fhir+json`.
+
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
 | `id` | path | yes | The Condition's logical ID, as a search returns it in entry[].resource.id. |
@@ -157,6 +175,8 @@ Returns one condition: its code, clinical and verification status, onset, abatem
 `GET /MedicationRequest` · reads
 
 Searches a patient's medication orders and prescriptions by status, intent, medication or date written.
+
+Sent on every call: `Accept: application/fhir+json`.
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
@@ -174,6 +194,8 @@ Searches a patient's medication orders and prescriptions by status, intent, medi
 
 Returns one medication request: the medication, dosage instructions, status, intent, requester and dispense details.
 
+Sent on every call: `Accept: application/fhir+json`.
+
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
 | `id` | path | yes | The MedicationRequest's logical ID, as a search returns it in entry[].resource.id. |
@@ -183,6 +205,8 @@ Returns one medication request: the medication, dosage instructions, status, int
 `GET /AllergyIntolerance` · reads
 
 Searches a patient's allergies and intolerances by clinical status, category, criticality or substance code.
+
+Sent on every call: `Accept: application/fhir+json`.
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
@@ -201,6 +225,8 @@ Searches a patient's allergies and intolerances by clinical status, category, cr
 
 Searches appointments by patient, practitioner, date, status or service type.
 
+Sent on every call: `Accept: application/fhir+json`.
+
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
 | `patient` | query | no | The patient's logical ID, e.g. 123 or Patient/123. |
@@ -218,6 +244,8 @@ Searches appointments by patient, practitioner, date, status or service type.
 
 Searches practitioners by name or identifier, e.g. an NPI.
 
+Sent on every call: `Accept: application/fhir+json`.
+
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
 | `identifier` | query | no | An identifier, e.g. http://hl7.org/fhir/sid/us-npi\|1234567893. |
@@ -231,6 +259,8 @@ Searches practitioners by name or identifier, e.g. an NPI.
 `GET /Practitioner/{id}` · reads
 
 Returns one practitioner: names, identifiers such as the NPI, qualifications and contact details.
+
+Sent on every call: `Accept: application/fhir+json`.
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
@@ -752,7 +782,7 @@ A worked run with a real client, with screenshots: [connecting opencode](../guid
 - **No `_`-prefixed parameters.** FHIR's common parameters `_id`, `_count`, `_lastUpdated`, `_sort`, `_include`, `_revinclude`, `_elements` and `_format` start with an underscore, which the host's parameter-name rule (`^\$?[A-Za-z]…`) rejects, so no tool takes them. Without `_count` the server's default page size applies (HAPI: 20).
 - **No `$everything`.** `Patient/{id}/$everything` would return a patient's whole record, but `$` is not allowed in a path segment by the host.
 - **Reference parameters** (`patient`, `practitioner`, `encounter`) take an ID (`123`) or `Patient/123`; token parameters take `system|code`; date parameters take prefixes such as `ge`, `le`, `gt`, `lt`. Source: https://hl7.org/fhir/R4/search.html
-- **Format.** HAPI answered `application/fhir+json` to a request with `Accept: */*`. Some servers default to XML when no FHIR JSON type is asked for; the host cannot add an Accept header or `_format`. Not checked against any EHR.
+- **Format.** HAPI answered `application/fhir+json` to a request with `Accept: */*`. Some servers default to XML when no FHIR JSON type is asked for; so the definition sends `Accept: application/fhir+json` itself, as a fixed header on every tool. Oracle Health's open sandbox answers 406 without a JSON Accept type and 200 with this one (see `oracle-health`).
 - **Server-specific support.** Not every server supports every standard search parameter; `get_capability_statement` lists which ones each resource takes on that server.
 
 ## What was verified and how
@@ -794,4 +824,3 @@ A worked run with a real client, with screenshots: [connecting opencode](../guid
 2. **Query names starting with `_`** (`_count`, `_id`, `_lastUpdated`, `_sort`, `_include`, `_revinclude`, `_elements`), in the parameter-name rule and in `fixed`.
 3. **`$` in a path segment**, for operations such as `Patient/{id}/$everything` and `Observation/$lastn`.
 4. **Following a Bundle's `next` link** (a full URL on the same host), or a tool that takes one.
-5. Optionally, **a fixed `Accept: application/fhir+json` header** for servers that default to XML.

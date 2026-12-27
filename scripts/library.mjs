@@ -12,6 +12,8 @@
 // goes in), or { oauth: { grant, tokenUrl, clientAuth, scope, tokenExample?, header? } }, `header`
 // there being a second key sent beside the token. `fixed` on an endpoint is query values sent on
 // every call and never shown to the agent: { "wsfunction": "core_course_get_contents" }.
+// `headers` on an endpoint, or on the pick file for every endpoint, are headers sent with a plain
+// value on every call, never a key: { "Accept": "application/fhir+json" }.
 // A source is an OpenAPI 3, Swagger 2 or Google Discovery document.
 // `extra` are endpoints written by hand; `ask` names the POSTs that only ask a question.
 // Each id's tile draws public/logos/<id>.svg, the vendor's own mark.
@@ -93,6 +95,7 @@ function endpointOf(pick, entry, found) {
     query,
     ...(kept.length ? { notes: Object.fromEntries(kept) } : {}),
     ...(asked.fixed ? { fixed: asked.fixed } : {}),
+    ...(asked.headers ? { headers: asked.headers } : {}),
   };
 }
 
@@ -143,6 +146,21 @@ function check(pick, endpoints) {
       }
     }
   }
+  for (const endpoint of endpoints) {
+    for (const [name, value] of Object.entries(endpoint.headers ?? {})) {
+      const lower = name.toLowerCase();
+      const own = ["host", "content-type", "content-length", "connection", "transfer-encoding"];
+      const key = ["authorization", "proxy-authorization", "cookie", "user-agent"];
+      if (
+        !/^[A-Za-z0-9-]{1,64}$/.test(name) ||
+        [...own, ...key].includes(lower) ||
+        typeof value !== "string" ||
+        !/^[A-Za-z0-9][A-Za-z0-9 .,;=+*/_-]{0,99}$/.test(value)
+      ) {
+        throw new Error(`${pick.id}: ${keyOf(endpoint)}: "${name}" is not a fixed header`);
+      }
+    }
+  }
   const unknown = (pick.ask ?? []).filter((name) => !seen.has(name));
   if (unknown.length) throw new Error(`${pick.id}: "ask" names no endpoint: ${unknown.join(", ")}`);
 }
@@ -176,10 +194,13 @@ for (const pick of picks.filter((one) => !only || one.id === only)) {
   const { found, versions } = pick.sources.length
     ? await operationsOf(pick)
     : { found: [], versions: [] };
+  // The pick file's own headers go on every endpoint, under any an endpoint names itself.
+  const withHeaders = (endpoint) =>
+    pick.headers ? { ...endpoint, headers: { ...pick.headers, ...endpoint.headers } } : endpoint;
   const endpoints = [
     ...pick.pick.map((entry) => endpointOf(pick, entry, found)),
     ...(pick.extra ?? []),
-  ];
+  ].map(withHeaders);
   checkAuth(pick);
   check(pick, endpoints);
   if (dry) {

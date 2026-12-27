@@ -1,0 +1,268 @@
+{
+  "id": "aveva-pi",
+  "name": "AVEVA PI System",
+  "abbr": "PI",
+  "color": "#00A0DF",
+  "baseUrl": "",
+  "example": "https://pi.example.com/piwebapi",
+  "hint": "Your PI Web API address (ending in /piwebapi) with Basic authentication turned on, and the base64 of DOMAIN\\user:password for a Windows account mapped to read-only PI and AF identities.",
+  "auth": {
+    "header": "Authorization: Basic "
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "list_asset_servers",
+      "method": "GET",
+      "path": "/assetservers",
+      "description": "Lists the AF (Asset Framework) servers known to this PI Web API, with each one's WebId.",
+      "query": ["selectedFields"],
+      "notes": {
+        "selectedFields": "Fields to return, separated by semicolons, e.g. Items.WebId;Items.Name."
+      }
+    },
+    {
+      "name": "list_asset_databases",
+      "method": "GET",
+      "path": "/assetservers/{webId}/assetdatabases",
+      "description": "Lists the AF databases on one asset server.",
+      "query": ["selectedFields"],
+      "notes": {
+        "webId": "The asset server's WebId, from list_asset_servers.",
+        "selectedFields": "Fields to return, separated by semicolons, e.g. Items.WebId;Items.Name;Items.Path."
+      }
+    },
+    {
+      "name": "search_elements",
+      "method": "GET",
+      "path": "/assetdatabases/{webId}/elements",
+      "description": "Lists the elements (assets) of an AF database, filtered by name, template or category, one level deep or through the whole hierarchy.",
+      "query": [
+        "nameFilter",
+        "templateName",
+        "categoryName",
+        "searchFullHierarchy",
+        "startIndex",
+        "maxCount",
+        "selectedFields"
+      ],
+      "notes": {
+        "webId": "The AF database's WebId, from list_asset_databases.",
+        "nameFilter": "A name pattern; * matches any characters, e.g. Pump*.",
+        "templateName": "Only elements of this element template or one derived from it.",
+        "categoryName": "Only elements in this category.",
+        "searchFullHierarchy": "true to search below the top level; the default is false.",
+        "startIndex": "The zero-based index of the first item, for paging.",
+        "maxCount": "Items per page; the default is 1000.",
+        "selectedFields": "Fields to return, separated by semicolons, e.g. Items.WebId;Items.Name;Items.Path."
+      }
+    },
+    {
+      "name": "get_element_by_path",
+      "method": "GET",
+      "path": "/elements",
+      "description": "Returns one AF element by its path, e.g. \\\\AFSERVER\\Database\\Plant\\Pump01.",
+      "query": ["path", "selectedFields"],
+      "notes": {
+        "path": "The element's path: \\\\server\\database\\element\\child.",
+        "selectedFields": "Fields to return, separated by semicolons."
+      }
+    },
+    {
+      "name": "list_element_attributes",
+      "method": "GET",
+      "path": "/elements/{webId}/attributes",
+      "description": "Lists the attributes of one element, such as temperature or flow, each with the WebId used to read its values.",
+      "query": [
+        "nameFilter",
+        "categoryName",
+        "searchFullHierarchy",
+        "startIndex",
+        "maxCount",
+        "selectedFields"
+      ],
+      "notes": {
+        "webId": "The element's WebId, from search_elements or get_element_by_path.",
+        "nameFilter": "A name pattern; * matches any characters.",
+        "categoryName": "Only attributes in this category.",
+        "searchFullHierarchy": "true to include child attributes; the default is false.",
+        "startIndex": "The zero-based index of the first item, for paging.",
+        "maxCount": "Items per page; the default is 1000.",
+        "selectedFields": "Fields to return, separated by semicolons, e.g. Items.WebId;Items.Name;Items.DefaultUnitsName."
+      }
+    },
+    {
+      "name": "get_attribute_by_path",
+      "method": "GET",
+      "path": "/attributes",
+      "description": "Returns one AF attribute by its path, e.g. \\\\AFSERVER\\Database\\Plant\\Pump01|Temperature, with the WebId used to read its values.",
+      "query": ["path", "selectedFields"],
+      "notes": {
+        "path": "The attribute's path: the element's path, then | and the attribute's name.",
+        "selectedFields": "Fields to return, separated by semicolons."
+      }
+    },
+    {
+      "name": "list_data_servers",
+      "method": "GET",
+      "path": "/dataservers",
+      "description": "Lists the PI Data Archive servers known to this PI Web API, with each one's WebId.",
+      "query": ["selectedFields"],
+      "notes": {
+        "selectedFields": "Fields to return, separated by semicolons, e.g. Items.WebId;Items.Name."
+      }
+    },
+    {
+      "name": "search_points",
+      "method": "GET",
+      "path": "/dataservers/{webId}/points",
+      "description": "Lists the PI points (tags) on one Data Archive server, filtered by name.",
+      "query": ["nameFilter", "startIndex", "maxCount", "selectedFields"],
+      "notes": {
+        "webId": "The data server's WebId, from list_data_servers.",
+        "nameFilter": "A point-name pattern; * matches any characters, e.g. SINUSOID*.",
+        "startIndex": "The zero-based index of the first item, for paging.",
+        "maxCount": "Items per page; the default is 1000.",
+        "selectedFields": "Fields to return, separated by semicolons, e.g. Items.WebId;Items.Name;Items.EngineeringUnits."
+      }
+    },
+    {
+      "name": "get_point_by_path",
+      "method": "GET",
+      "path": "/points",
+      "description": "Returns one PI point by its path, \\\\SERVER\\TagName, with the WebId used to read its values.",
+      "query": ["path", "selectedFields"],
+      "notes": {
+        "path": "The point's path: \\\\dataserver\\pointname.",
+        "selectedFields": "Fields to return, separated by semicolons."
+      }
+    },
+    {
+      "name": "get_value",
+      "method": "GET",
+      "path": "/streams/{webId}/value",
+      "description": "Returns the value of a stream (an attribute or a point) at a time; by default the current value.",
+      "query": ["time", "timeZone", "desiredUnits", "selectedFields"],
+      "notes": {
+        "webId": "The attribute's or point's WebId.",
+        "time": "A PI time string, e.g. * for now or *-1h; the default is the current value.",
+        "timeZone": "The time zone a time string without one is read in; the server's by default.",
+        "desiredUnits": "Units to convert an attribute's value to; not for points.",
+        "selectedFields": "Fields to return, separated by semicolons."
+      }
+    },
+    {
+      "name": "get_recorded_values",
+      "method": "GET",
+      "path": "/streams/{webId}/recorded",
+      "description": "Returns the compressed (archived) values of a stream over a time range, up to maxCount.",
+      "query": [
+        "startTime",
+        "endTime",
+        "timeZone",
+        "boundaryType",
+        "filterExpression",
+        "maxCount",
+        "selectedFields"
+      ],
+      "notes": {
+        "webId": "The attribute's or point's WebId.",
+        "startTime": "A PI time string, e.g. *-1d (the default) or 2026-12-01T00:00:00Z.",
+        "endTime": "A PI time string; the default is * (now). Earlier than startTime gives values newest first.",
+        "timeZone": "The time zone a time string without one is read in.",
+        "boundaryType": "Inside (default), Outside or Interpolated.",
+        "filterExpression": "A filter on the values, '.' being the stream, e.g. '.' > 50.",
+        "maxCount": "The most values to return; the default is 1000.",
+        "selectedFields": "Fields to return, separated by semicolons, e.g. Items.Timestamp;Items.Value."
+      }
+    },
+    {
+      "name": "get_interpolated_values",
+      "method": "GET",
+      "path": "/streams/{webId}/interpolated",
+      "description": "Returns values of a stream interpolated at a fixed interval over a time range.",
+      "query": [
+        "startTime",
+        "endTime",
+        "timeZone",
+        "interval",
+        "desiredUnits",
+        "filterExpression",
+        "selectedFields"
+      ],
+      "notes": {
+        "webId": "The attribute's or point's WebId.",
+        "startTime": "A PI time string, e.g. *-1d.",
+        "endTime": "A PI time string, e.g. *.",
+        "timeZone": "The time zone a time string without one is read in.",
+        "interval": "The sampling interval, e.g. 1h (the default) or 15m.",
+        "desiredUnits": "Units to convert an attribute's values to; not for points.",
+        "filterExpression": "A filter on the values, '.' being the stream.",
+        "selectedFields": "Fields to return, separated by semicolons, e.g. Items.Timestamp;Items.Value."
+      }
+    },
+    {
+      "name": "get_summary",
+      "method": "GET",
+      "path": "/streams/{webId}/summary",
+      "description": "Returns summaries of a stream over a time range, such as total, average, minimum, maximum or count, optionally per interval.",
+      "query": [
+        "startTime",
+        "endTime",
+        "timeZone",
+        "summaryType",
+        "calculationBasis",
+        "summaryDuration",
+        "filterExpression",
+        "selectedFields"
+      ],
+      "notes": {
+        "webId": "The attribute's or point's WebId.",
+        "startTime": "A PI time string, e.g. *-1d.",
+        "endTime": "A PI time string, e.g. *.",
+        "timeZone": "The time zone a time string without one is read in.",
+        "summaryType": "Total (default), Average, Minimum, Maximum, Range, StdDev, PopulationStdDev, Count, PercentGood, All and others.",
+        "calculationBasis": "TimeWeighted (default) or EventWeighted, among others.",
+        "summaryDuration": "The length of each summary interval, e.g. 1h; one summary over the range if left out.",
+        "filterExpression": "A filter on the values, '.' being the stream.",
+        "selectedFields": "Fields to return, separated by semicolons."
+      }
+    },
+    {
+      "name": "search_event_frames",
+      "method": "GET",
+      "path": "/assetdatabases/{webId}/eventframes",
+      "description": "Lists event frames (downtime, batches, excursions and other events) in an AF database over a time range, filtered by name, template, category or referenced element.",
+      "query": [
+        "searchMode",
+        "startTime",
+        "endTime",
+        "nameFilter",
+        "referencedElementNameFilter",
+        "templateName",
+        "categoryName",
+        "severity",
+        "searchFullHierarchy",
+        "startIndex",
+        "maxCount",
+        "selectedFields"
+      ],
+      "notes": {
+        "webId": "The AF database's WebId, from list_asset_databases.",
+        "searchMode": "How the times are read, e.g. Overlapped or Inclusive; see PI Web API's Search Mode topic.",
+        "startTime": "A PI time string, e.g. *-7d.",
+        "endTime": "A PI time string, e.g. *.",
+        "nameFilter": "An event frame name pattern; * matches any characters.",
+        "referencedElementNameFilter": "Only event frames referencing an element whose name matches this pattern.",
+        "templateName": "Only event frames of this template.",
+        "categoryName": "Only event frames in this category.",
+        "severity": "Only event frames of this severity, e.g. Major.",
+        "searchFullHierarchy": "true to include child event frames.",
+        "startIndex": "The zero-based index of the first item, for paging.",
+        "maxCount": "Items per page; the default is 1000.",
+        "selectedFields": "Fields to return, separated by semicolons."
+      }
+    }
+  ]
+}

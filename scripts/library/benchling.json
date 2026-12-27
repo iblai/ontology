@@ -1,0 +1,199 @@
+{
+  "id": "benchling",
+  "name": "Benchling",
+  "abbr": "Bn",
+  "color": "#0074E0",
+  "baseUrl": "",
+  "example": "https://acme.benchling.com",
+  "hint": "Your tenant's address and the client ID and secret of a Benchling App made in the Developer Console, installed on the tenant and given read access to the projects the agent needs.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "/oauth/token",
+      "clientAuth": "body",
+      "scope": ""
+    }
+  },
+  "sources": [
+    {
+      "url": "https://docs.benchling.com/openapi/benchling-api.yaml"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /api/v3/entry/items",
+      "name": "list_entries",
+      "says": "Lists notebook entries, newest changes first by default; filter by project, name, display ID (e.g. EXP24001234), author, schema or modified date, and page with nextToken.",
+      "query": [
+        "project.eq",
+        "name.anyOf",
+        "displayId.anyOf",
+        "authors.anyOf",
+        "schema.eq",
+        "mentions.anyOf",
+        "modifiedAt.gte",
+        "modifiedAt.lte",
+        "archived.anyOf",
+        "sort",
+        "pageSize",
+        "nextToken"
+      ]
+    },
+    {
+      "op": "GET /api/v3/entry/{entry_id}",
+      "name": "get_entry",
+      "says": "Returns one notebook entry: name, display ID, project, folder, authors, review status, schema fields and dates.",
+      "query": ["returning"]
+    },
+    {
+      "op": "GET /api/v3/entry/{entry_id}/parts/items",
+      "name": "list_entry_parts",
+      "says": "Lists the parts of a notebook entry (text, tables, results tables, registration tables and attachments), in the entry's order.",
+      "query": ["pageSize", "nextToken"]
+    },
+    {
+      "op": "GET /api/v3/project/items",
+      "name": "list_projects",
+      "says": "Lists the projects the app can see; name.anyOf finds one by name.",
+      "query": ["name.anyOf", "archived.anyOf", "modifiedAt.gte", "sort", "pageSize", "nextToken"]
+    },
+    {
+      "op": "GET /api/v3/folder/items",
+      "name": "list_folders",
+      "says": "Lists folders, with their project and parent folder.",
+      "query": ["archived.anyOf", "modifiedAt.gte", "pageSize", "nextToken"]
+    },
+    {
+      "op": "GET /api/v3/dna-sequence/items",
+      "name": "list_dna_sequences",
+      "says": "Lists DNA sequences in the registry or in projects; filter by name, project, folder, registry, schema, registry ID or modified date.",
+      "query": [
+        "name.anyOf",
+        "project.eq",
+        "folder.eq",
+        "registry.eq",
+        "schema.eq",
+        "entityRegistryIds.anyOf",
+        "bases.anyOf",
+        "modifiedAt.gte",
+        "archived.anyOf",
+        "sort",
+        "pageSize",
+        "nextToken"
+      ]
+    },
+    {
+      "op": "GET /api/v3/dna-sequence/{dna_sequence_id}",
+      "name": "get_dna_sequence",
+      "says": "Returns one DNA sequence: bases, length, topology, registry ID, schema fields, folder and dates.",
+      "query": ["returning"]
+    },
+    {
+      "op": "GET /api/v3/aa-sequence/items",
+      "name": "list_aa_sequences",
+      "says": "Lists amino-acid (protein) sequences; filter by name, project, folder, registry, schema, registry ID or modified date.",
+      "query": [
+        "name.anyOf",
+        "project.eq",
+        "folder.eq",
+        "registry.eq",
+        "schema.eq",
+        "entityRegistryIds.anyOf",
+        "modifiedAt.gte",
+        "archived.anyOf",
+        "sort",
+        "pageSize",
+        "nextToken"
+      ]
+    },
+    {
+      "op": "GET /api/v3/custom-entity/items",
+      "name": "list_custom_entities",
+      "says": "Lists custom entities (cell lines, strains, reagents and other tenant-defined types); filter by name, schema, project, registry or registry ID.",
+      "query": [
+        "name.anyOf",
+        "schema.eq",
+        "project.eq",
+        "folder.eq",
+        "registry.eq",
+        "entityRegistryIds.anyOf",
+        "modifiedAt.gte",
+        "archived.anyOf",
+        "sort",
+        "pageSize",
+        "nextToken"
+      ]
+    },
+    {
+      "op": "GET /api/v3/custom-entity/{custom_entity_id}",
+      "name": "get_custom_entity",
+      "says": "Returns one custom entity with its schema fields, registry ID, folder and dates.",
+      "query": ["returning"]
+    },
+    {
+      "op": "GET /api/v3/container/items",
+      "name": "list_containers",
+      "says": "Lists inventory containers (tubes, vials and wells); filter by barcode, name, schema or the storage they sit in.",
+      "query": [
+        "barcode.anyOf",
+        "name.anyOf",
+        "schema.eq",
+        "parentStorage.eq",
+        "modifiedAt.gte",
+        "archived.anyOf",
+        "sort",
+        "pageSize",
+        "nextToken"
+      ]
+    },
+    {
+      "op": "GET /api/v3/container/{container_id}",
+      "name": "get_container",
+      "says": "Returns one container: barcode, contents, quantity, volume, location and schema fields.",
+      "query": ["returning"]
+    },
+    {
+      "op": "GET /api/v3/result/items",
+      "name": "list_results",
+      "says": "Lists assay results; filter by result schema, the entry or project they belong to, or created and modified date.",
+      "query": [
+        "schema.eq",
+        "entry.eq",
+        "project.eq",
+        "createdAt.gte",
+        "createdAt.lte",
+        "modifiedAt.gte",
+        "archived.anyOf",
+        "sort",
+        "pageSize",
+        "nextToken"
+      ]
+    },
+    {
+      "op": "GET /api/v3/workflow-task/items",
+      "name": "list_workflow_tasks",
+      "says": "Lists workflow tasks; filter by workflow task schema or created and modified date.",
+      "query": [
+        "schema.eq",
+        "createdAt.gte",
+        "modifiedAt.gte",
+        "archived.anyOf",
+        "sort",
+        "pageSize",
+        "nextToken"
+      ]
+    },
+    {
+      "op": "GET /api/v3/user/items",
+      "name": "list_users",
+      "says": "Lists the tenant's users; find one by name, username or email.",
+      "query": ["name.anyOf", "username.anyOf", "email.anyOf", "pageSize", "nextToken"]
+    },
+    {
+      "op": "POST /api/v3/search",
+      "name": "search",
+      "says": "Free-text search across the objects the app may view (entries, entities, inventory and more); body e.g. {\"query\": \"GFP plasmid\", \"objectTypes\": [\"DnaSequence\"], \"pageSize\": 20}, each hit carrying the object's v3 record in source."
+    }
+  ],
+  "ask": ["search"]
+}

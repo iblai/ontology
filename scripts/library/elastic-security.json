@@ -1,0 +1,128 @@
+{
+  "id": "elastic-security",
+  "name": "Elastic Security",
+  "abbr": "El",
+  "color": "#00BFB3",
+  "baseUrl": "",
+  "example": "https://my-deployment.kb.us-east-1.aws.elastic.cloud",
+  "hint": "Your Kibana address (add /s/your-space for a space other than Default) and a base64 API key made in Kibana under Stack Management > API keys for a user or role with read access to Security (rules, alerts, cases); Elastic Defend endpoint reads also need its endpoint privileges.",
+  "auth": {
+    "header": "Authorization: ApiKey "
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/elastic/kibana/9.5/oas_docs/output/kibana.yaml"
+    }
+  ],
+  "ask": ["search_alerts"],
+  "pick": [
+    {
+      "op": "POST /api/detection_engine/signals/search",
+      "name": "search_alerts",
+      "says": "Finds or aggregates detection alerts with an Elasticsearch query; it changes nothing. Body: {\"query\": {\"bool\": {\"filter\": [{\"match_phrase\": {\"kibana.alert.workflow_status\": \"open\"}}, {\"range\": {\"@timestamp\": {\"gte\": \"now-24h\"}}}]}}, \"size\": 50, \"sort\": [{\"@timestamp\": \"desc\"}], \"aggs\"}.",
+      "headers": {
+        "kbn-xsrf": "true"
+      }
+    },
+    {
+      "op": "GET /api/detection_engine/rules/_find",
+      "name": "find_rules",
+      "says": "Lists detection rules, 20 a page by default; filter with alert.attributes.<field>:<value> on name, enabled, tags, createdBy, interval or updatedBy, e.g. alert.attributes.enabled: true.",
+      "query": ["filter", "sort_field", "sort_order", "page", "per_page"]
+    },
+    {
+      "op": "GET /api/detection_engine/rules",
+      "name": "get_rule",
+      "says": "Returns one detection rule by its object id or its rule_id: query, type, severity, risk score, schedule, MITRE threat mapping, actions and execution status.",
+      "query": ["id", "rule_id"]
+    },
+    {
+      "op": "GET /api/detection_engine/tags",
+      "name": "list_rule_tags",
+      "says": "Lists every tag used on detection rules."
+    },
+    {
+      "op": "GET /api/cases/_find",
+      "name": "find_cases",
+      "says": "Searches cases by text, status (open, in-progress, closed), severity, tags, assignees, reporters and date, newest first by default; owner=securitySolution keeps Security's cases.",
+      "query": [
+        "search",
+        "status",
+        "severity",
+        "tags",
+        "assignees",
+        "reporters",
+        "owner",
+        "from",
+        "to",
+        "sortField",
+        "sortOrder",
+        "page",
+        "perPage"
+      ]
+    },
+    {
+      "op": "GET /api/cases/{caseId}",
+      "name": "get_case",
+      "says": "Returns one case: title, description, status, severity, assignees, tags, connector, and comment and alert counts."
+    },
+    {
+      "op": "GET /api/cases/{caseId}/alerts",
+      "name": "list_case_alerts",
+      "says": "Lists the alerts attached to a case, each with its ID, index and when it was attached."
+    },
+    {
+      "op": "GET /api/cases/{caseId}/comments/_find",
+      "name": "list_case_comments",
+      "says": "Lists a case's comments, a page at a time.",
+      "query": ["page", "perPage", "sortOrder"]
+    },
+    {
+      "op": "GET /api/cases/{caseId}/user_actions/_find",
+      "name": "list_case_activity",
+      "says": "Lists a case's activity: comments, status, severity, assignee, tag and connector changes and pushes, each with who and when; types narrows it, e.g. status.",
+      "query": ["types", "page", "perPage", "sortOrder"]
+    },
+    {
+      "op": "GET /api/cases/alerts/{alertId}",
+      "name": "find_cases_for_alert",
+      "says": "Lists the cases an alert is attached to, by the alert's _id.",
+      "query": ["owner"]
+    },
+    {
+      "op": "GET /api/exception_lists/_find",
+      "name": "find_exception_lists",
+      "says": "Lists exception lists (detection rule and endpoint exceptions) with their type and description; namespace_type single, agnostic or both.",
+      "query": ["filter", "namespace_type", "page", "per_page", "sort_field", "sort_order"]
+    },
+    {
+      "op": "GET /api/exception_lists/items/_find",
+      "name": "find_exception_list_items",
+      "says": "Lists the items of an exception list, given its list_id: each item's conditions (entries), OS types, comments and expiry.",
+      "query": [
+        "list_id",
+        "namespace_type",
+        "filter",
+        "search",
+        "page",
+        "per_page",
+        "sort_field",
+        "sort_order"
+      ]
+    },
+    {
+      "op": "GET /api/endpoint/metadata",
+      "name": "list_endpoints",
+      "says": "Lists hosts running Elastic Defend with their OS, IPs, agent health, policy and last check-in; hostStatuses is required (healthy, offline, updating, inactive or unenrolled), and kuery filters with KQL, e.g. united.endpoint.host.os.name : 'Windows'.",
+      "query": ["kuery", "hostStatuses", "page", "pageSize", "sortField", "sortDirection"]
+    },
+    {
+      "op": "POST /api/cases/{caseId}/comments",
+      "name": "add_case_comment",
+      "says": "Adds a comment to a case. Body: {\"type\": \"user\", \"comment\": \"Checked the host; no further activity.\", \"owner\": \"securitySolution\"}.",
+      "headers": {
+        "kbn-xsrf": "true"
+      }
+    }
+  ]
+}

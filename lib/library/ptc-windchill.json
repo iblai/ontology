@@ -1,0 +1,153 @@
+{
+  "id": "ptc-windchill",
+  "name": "PTC Windchill",
+  "abbr": "Wc",
+  "color": "#5BB73B",
+  "baseUrl": "",
+  "example": "https://windchill.example.com",
+  "hint": "Your Windchill server's address (the host before /Windchill), with Windchill REST Services installed, and the base64 of user:password for a Windchill user with read access to the products and libraries the agent should see.",
+  "auth": {
+    "header": "Authorization: Basic "
+  },
+  "sources": [],
+  "endpoints": [
+    {
+      "name": "list_parts",
+      "method": "GET",
+      "path": "/Windchill/servlet/odata/ProdMgmt/Parts",
+      "description": "Lists parts (WTPart versions) from the Product Management domain, filtered, selected and sorted by OData query options; a part's BOM lines come with $expand=Uses.",
+      "query": [
+        "$filter",
+        "$select",
+        "$expand",
+        "$orderby",
+        "$top",
+        "$skip",
+        "$count",
+        "ptc.search.latestversion"
+      ],
+      "notes": {
+        "$filter": "An OData filter, e.g. Number eq '0000012345' or startswith(Number,'00'); startswith, endswith and contains work on text properties (not on ID).",
+        "$select": "Properties to return, comma-separated, e.g. ID,Number,Name,View.",
+        "$expand": "Navigation properties to include, e.g. Uses($select=Quantity) on a part.",
+        "$orderby": "A property to sort by, with desc for descending, e.g. Name or Name desc.",
+        "$top": "How many to return; keep it small, e.g. 25.",
+        "$skip": "How many to skip, for the next page.",
+        "$count": "true to include the total count.",
+        "ptc.search.latestversion": "true to return only the latest version of each part."
+      }
+    },
+    {
+      "name": "list_documents",
+      "method": "GET",
+      "path": "/Windchill/servlet/odata/DocMgmt/Documents",
+      "description": "Lists documents (WTDocument versions) from the Document Management domain, filtered, selected and sorted by OData query options.",
+      "query": ["$filter", "$select", "$expand", "$orderby", "$top", "$skip", "$count"],
+      "notes": {
+        "$filter": "An OData filter, e.g. startswith(Number,'DOC') and CreatedBy eq 'Demo, User'; startswith, endswith and contains work on text properties (not on ID).",
+        "$select": "Properties to return, comma-separated, e.g. ID,Number,Name.",
+        "$expand": "Navigation properties to include, as listed in the domain's EDM at /Windchill/servlet/odata/<domain>/$metadata.",
+        "$orderby": "A property to sort by, with desc for descending, e.g. Name or Name desc.",
+        "$top": "How many to return; keep it small, e.g. 25.",
+        "$skip": "How many to skip, for the next page.",
+        "$count": "true to include the total count."
+      }
+    },
+    {
+      "name": "list_cad_documents",
+      "method": "GET",
+      "path": "/Windchill/servlet/odata/CADDocumentMgmt/CADDocuments",
+      "description": "Lists CAD documents (EPMDocument versions) from the CAD Document Management domain, filtered, selected and sorted by OData query options.",
+      "query": ["$filter", "$select", "$expand", "$orderby", "$top", "$skip", "$count"],
+      "notes": {
+        "$filter": "An OData filter, e.g. startswith(Number,'PUMP'); startswith, endswith and contains work on text properties (not on ID).",
+        "$select": "Properties to return, comma-separated, e.g. ID,Number,Name.",
+        "$expand": "Navigation properties to include, as listed in the domain's EDM at /Windchill/servlet/odata/<domain>/$metadata.",
+        "$orderby": "A property to sort by, with desc for descending, e.g. Name or Name desc.",
+        "$top": "How many to return; keep it small, e.g. 25.",
+        "$skip": "How many to skip, for the next page.",
+        "$count": "true to include the total count."
+      }
+    },
+    {
+      "name": "list_change_notices",
+      "method": "GET",
+      "path": "/Windchill/servlet/odata/ChangeMgmt/ChangeNotices",
+      "description": "Lists change notices, the work authorizations that carry out an approved change, filtered, selected and sorted by OData query options.",
+      "query": ["$filter", "$select", "$expand", "$orderby", "$top", "$skip", "$count"],
+      "notes": {
+        "$filter": "An OData filter, e.g. ID eq 'OR:wt.change2.WTChangeOrder2:234109'; startswith, endswith and contains work on text properties (not on ID).",
+        "$select": "Properties to return, comma-separated, e.g. ID,Number,Name.",
+        "$expand": "Navigation properties to include, as listed in the domain's EDM at /Windchill/servlet/odata/<domain>/$metadata.",
+        "$orderby": "A property to sort by, with desc for descending, e.g. Name or Name desc.",
+        "$top": "How many to return; keep it small, e.g. 25.",
+        "$skip": "How many to skip, for the next page.",
+        "$count": "true to include the total count."
+      }
+    },
+    {
+      "name": "list_change_requests",
+      "method": "GET",
+      "path": "/Windchill/servlet/odata/ChangeMgmt/ChangeRequests",
+      "description": "Lists change requests, filtered, selected and sorted by OData query options.",
+      "query": ["$filter", "$select", "$expand", "$orderby", "$top", "$skip", "$count"],
+      "notes": {
+        "$filter": "An OData filter, e.g. CreatedBy eq 'Demo, User'; startswith, endswith and contains work on text properties (not on ID).",
+        "$select": "Properties to return, comma-separated, e.g. ID,Number,Name.",
+        "$expand": "Navigation properties to include, as listed in the domain's EDM at /Windchill/servlet/odata/<domain>/$metadata.",
+        "$orderby": "A property to sort by, with desc for descending, e.g. Name or Name desc.",
+        "$top": "How many to return; keep it small, e.g. 25.",
+        "$skip": "How many to skip, for the next page.",
+        "$count": "true to include the total count."
+      }
+    },
+    {
+      "name": "list_problem_reports",
+      "method": "GET",
+      "path": "/Windchill/servlet/odata/ChangeMgmt/ProblemReports",
+      "description": "Lists problem reports, filtered, selected and sorted by OData query options.",
+      "query": ["$filter", "$select", "$expand", "$orderby", "$top", "$skip", "$count"],
+      "notes": {
+        "$filter": "An OData filter, e.g. CreatedBy eq 'Demo, User'; startswith, endswith and contains work on text properties (not on ID).",
+        "$select": "Properties to return, comma-separated, e.g. ID,Number,Name.",
+        "$expand": "Navigation properties to include, as listed in the domain's EDM at /Windchill/servlet/odata/<domain>/$metadata.",
+        "$orderby": "A property to sort by, with desc for descending, e.g. Name or Name desc.",
+        "$top": "How many to return; keep it small, e.g. 25.",
+        "$skip": "How many to skip, for the next page.",
+        "$count": "true to include the total count."
+      }
+    },
+    {
+      "name": "list_containers",
+      "method": "GET",
+      "path": "/Windchill/servlet/odata/DataAdmin/Containers",
+      "description": "Lists the containers (organizations, products, libraries and projects) the user can see, filtered, selected and sorted by OData query options.",
+      "query": ["$filter", "$select", "$expand", "$orderby", "$top", "$skip", "$count"],
+      "notes": {
+        "$filter": "An OData filter, e.g. Name eq 'Drive System'; startswith, endswith and contains work on text properties (not on ID).",
+        "$select": "Properties to return, comma-separated, e.g. ID,Name.",
+        "$expand": "Navigation properties to include, as listed in the domain's EDM at /Windchill/servlet/odata/<domain>/$metadata.",
+        "$orderby": "A property to sort by, with desc for descending, e.g. Name or Name desc.",
+        "$top": "How many to return; keep it small, e.g. 25.",
+        "$skip": "How many to skip, for the next page.",
+        "$count": "true to include the total count."
+      }
+    },
+    {
+      "name": "list_users",
+      "method": "GET",
+      "path": "/Windchill/servlet/odata/PrincipalMgmt/Users",
+      "description": "Lists Windchill users from the Principal Management domain, filtered and selected by OData query options.",
+      "query": ["$filter", "$select", "$expand", "$orderby", "$top", "$skip", "$count"],
+      "notes": {
+        "$filter": "An OData filter, e.g. ID eq 'OR:wt.org.WTUser:11'; startswith, endswith and contains work on text properties (not on ID).",
+        "$select": "Properties to return, comma-separated, e.g. ID,Name.",
+        "$expand": "Navigation properties to include, as listed in the domain's EDM at /Windchill/servlet/odata/<domain>/$metadata.",
+        "$orderby": "A property to sort by, with desc for descending, e.g. Name or Name desc.",
+        "$top": "How many to return; keep it small, e.g. 25.",
+        "$skip": "How many to skip, for the next page.",
+        "$count": "true to include the total count."
+      }
+    }
+  ]
+}

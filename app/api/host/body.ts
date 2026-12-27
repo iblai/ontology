@@ -96,6 +96,14 @@ function fixedOf(value: unknown, i: number): Record<string, string> {
   return { ...(value as Record<string, string>) };
 }
 
+// An endpoint's fixed headers: a map of text, or refused, as its fixed query values are.
+function headersOf(value: unknown, i: number): Record<string, string> {
+  if (!isObject(value) || !Object.values(value).every((v) => typeof v === "string")) {
+    throw bad(`endpoints[${i}].headers`, "is not a map of text");
+  }
+  return { ...(value as Record<string, string>) };
+}
+
 /** An API's OAuth sign-in as a form sends it; undefined when there is none. */
 export function oauthInput(body: Body): HostApiOAuthInput | undefined {
   const oauth = body.oauth;
@@ -134,6 +142,7 @@ export function apiInput(body: Body): HostApiInput {
         query: strings(item, "query"),
         ...(isObject(item.notes) ? { notes: textsOf(item.notes) } : {}),
         ...(item.fixed === undefined ? {} : { fixed: fixedOf(item.fixed, i) }),
+        ...(item.headers === undefined ? {} : { headers: headersOf(item.headers, i) }),
       };
     }),
   };

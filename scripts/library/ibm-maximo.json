@@ -1,0 +1,184 @@
+{
+  "id": "ibm-maximo",
+  "name": "IBM Maximo",
+  "abbr": "Mx",
+  "color": "#0F62FE",
+  "baseUrl": "",
+  "example": "https://main.manage.mas.example.com",
+  "hint": "Your Maximo Manage address (the host before /maximo) and an API key made in Manage's API Keys application (Integration module) for a user whose security groups may read assets, work orders and service requests.",
+  "auth": {
+    "header": "apikey: "
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "get_current_user",
+      "method": "GET",
+      "path": "/maximo/api/whoami",
+      "description": "Returns the profile of the user the API key belongs to; a check that the sign-in works.",
+      "query": [],
+      "notes": {}
+    },
+    {
+      "name": "get_system_info",
+      "method": "GET",
+      "path": "/maximo/api/systeminfo",
+      "description": "Returns system information for the deployed Maximo instance.",
+      "query": [],
+      "notes": {}
+    },
+    {
+      "name": "list_object_structures",
+      "method": "GET",
+      "path": "/maximo/api/apimeta",
+      "description": "Returns the metadata of every object structure the API may use, so the agent can see which ones this instance exposes.",
+      "query": [],
+      "notes": {}
+    },
+    {
+      "name": "list_assets",
+      "method": "GET",
+      "path": "/maximo/api/os/mxapiasset",
+      "description": "Lists assets from the MXAPIASSET object structure, filtered, selected, sorted and paged by the oslc query parameters.",
+      "query": ["oslc.where", "oslc.select", "oslc.orderBy", "oslc.pageSize", "savedQuery"],
+      "notes": {
+        "oslc.where": "A filter, e.g. status=\"OPERATING\" and siteid=\"BEDFORD\".",
+        "oslc.select": "Attributes to return, comma-separated, e.g. assetnum,description,status,location,siteid; related objects by dot, e.g. location.description.",
+        "oslc.orderBy": "Attributes to sort by, each prefixed - (descending) or + (ascending, sent as %2B), e.g. -changedate.",
+        "oslc.pageSize": "Records per page, e.g. 20; the answer's responseInfo carries nextPage and totalCount.",
+        "savedQuery": "A saved query defined on the object structure, by name."
+      },
+      "fixed": {
+        "lean": "1"
+      }
+    },
+    {
+      "name": "get_asset",
+      "method": "GET",
+      "path": "/maximo/api/os/mxapiasset/{restid}",
+      "description": "Returns one asset by its REST id, the generated identifier at the end of the asset's href in list_assets.",
+      "query": ["oslc.select"],
+      "notes": {
+        "restid": "The REST id from the asset's href (the last path segment), not the asset number.",
+        "oslc.select": "Attributes to return, e.g. * or assetnum,description,status,assetmeter{*}."
+      },
+      "fixed": {
+        "lean": "1"
+      }
+    },
+    {
+      "name": "list_asset_open_work_orders",
+      "method": "GET",
+      "path": "/maximo/api/os/mxapiasset/{restid}/openwo.mxapiwodetail",
+      "description": "Lists the open work orders of one asset, through the asset's openwo relationship, as MXAPIWODETAIL records.",
+      "query": ["oslc.select"],
+      "notes": {
+        "restid": "The asset's REST id from its href in list_assets.",
+        "oslc.select": "Attributes to return, e.g. wonum,description,status,reportdate."
+      },
+      "fixed": {
+        "lean": "1"
+      }
+    },
+    {
+      "name": "list_work_orders",
+      "method": "GET",
+      "path": "/maximo/api/os/mxapiwodetail",
+      "description": "Lists work orders from the MXAPIWODETAIL object structure, filtered, selected, sorted and paged by the oslc query parameters, or by a time range on a date attribute.",
+      "query": [
+        "oslc.where",
+        "oslc.select",
+        "oslc.orderBy",
+        "oslc.pageSize",
+        "savedQuery",
+        "tlrange",
+        "tlattribute"
+      ],
+      "notes": {
+        "oslc.where": "A filter, e.g. status=\"WAPPR\" and siteid=\"BEDFORD\" and assetnum=\"11430\".",
+        "oslc.select": "Attributes to return, comma-separated, e.g. wonum,description,status,assetnum,location,reportdate.",
+        "oslc.orderBy": "Attributes to sort by, each prefixed - (descending) or + (ascending, sent as %2B), e.g. -reportdate.",
+        "oslc.pageSize": "Records per page, e.g. 20.",
+        "savedQuery": "A saved query defined on the object structure, by name.",
+        "tlrange": "A time range back from now, e.g. -3M for three months; used with tlattribute.",
+        "tlattribute": "The date attribute tlrange applies to, e.g. reportdate."
+      },
+      "fixed": {
+        "lean": "1"
+      }
+    },
+    {
+      "name": "get_work_order",
+      "method": "GET",
+      "path": "/maximo/api/os/mxapiwodetail/{restid}",
+      "description": "Returns one work order by its REST id, the generated identifier at the end of the work order's href in list_work_orders.",
+      "query": ["oslc.select"],
+      "notes": {
+        "restid": "The REST id from the work order's href (the last path segment), not the work order number.",
+        "oslc.select": "Attributes to return, e.g. * for all."
+      },
+      "fixed": {
+        "lean": "1"
+      }
+    },
+    {
+      "name": "list_service_requests",
+      "method": "GET",
+      "path": "/maximo/api/os/mxapisr",
+      "description": "Lists service requests from the MXAPISR object structure, filtered, selected, sorted and paged by the oslc query parameters.",
+      "query": ["oslc.where", "oslc.select", "oslc.orderBy", "oslc.pageSize", "savedQuery"],
+      "notes": {
+        "oslc.where": "A filter, e.g. status=\"NEW\".",
+        "oslc.select": "Attributes to return, comma-separated, e.g. ticketid,description,status,reportdate.",
+        "oslc.orderBy": "Attributes to sort by, each prefixed - (descending) or + (ascending, sent as %2B), e.g. -reportdate.",
+        "oslc.pageSize": "Records per page, e.g. 20.",
+        "savedQuery": "A saved query defined on the object structure, by name."
+      },
+      "fixed": {
+        "lean": "1"
+      }
+    },
+    {
+      "name": "get_service_request",
+      "method": "GET",
+      "path": "/maximo/api/os/mxapisr/{restid}",
+      "description": "Returns one service request by its REST id, the generated identifier at the end of its href in list_service_requests.",
+      "query": ["oslc.select"],
+      "notes": {
+        "restid": "The REST id from the service request's href (the last path segment).",
+        "oslc.select": "Attributes to return, e.g. * for all."
+      },
+      "fixed": {
+        "lean": "1"
+      }
+    },
+    {
+      "name": "list_operating_locations",
+      "method": "GET",
+      "path": "/maximo/api/os/mxapioperloc",
+      "description": "Lists operating locations from the MXAPIOPERLOC object structure, filtered, selected, sorted and paged by the oslc query parameters.",
+      "query": ["oslc.where", "oslc.select", "oslc.orderBy", "oslc.pageSize"],
+      "notes": {
+        "oslc.where": "A filter, e.g. siteid=\"BEDFORD\" and status=\"OPERATING\".",
+        "oslc.select": "Attributes to return, comma-separated, e.g. location,description,type,status,siteid.",
+        "oslc.orderBy": "Attributes to sort by, each prefixed - (descending) or + (ascending, sent as %2B), e.g. +location.",
+        "oslc.pageSize": "Records per page, e.g. 20."
+      },
+      "fixed": {
+        "lean": "1"
+      }
+    },
+    {
+      "name": "create_service_request",
+      "method": "POST",
+      "path": "/maximo/api/os/mxapisr",
+      "description": "Creates a service request in the MXAPISR object structure. The body is a JSON object of its attributes, e.g. {\"description\": \"Leak at pump 3\", \"siteid\": \"BEDFORD\"}; the answer's location header holds the new record's URI.",
+      "query": [],
+      "notes": {},
+      "fixed": {
+        "lean": "1"
+      }
+    }
+  ]
+}

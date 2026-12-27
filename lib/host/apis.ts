@@ -118,6 +118,19 @@ export async function checkApi(
       throw bad(`The key goes in the query as ${key}: ${named.name} cannot name it too.`);
     }
   }
+  // A fixed header is never the one the key travels in.
+  const keyHeader = typedQuery
+    ? ""
+    : header.stored
+        .slice(0, Math.max(0, header.stored.indexOf(":")))
+        .trim()
+        .toLowerCase();
+  if (keyHeader) {
+    const named = endpoints.find((endpoint) =>
+      Object.keys(endpoint.headers ?? {}).some((h) => h.toLowerCase() === keyHeader),
+    );
+    if (named) throw bad(`The key goes in the ${keyHeader} header: ${named.name} cannot fix it.`);
+  }
   const oauth = input.oauth ? await checkOAuth(input.oauth, address, endpoints) : null;
   const api: StoredApi = {
     name,
@@ -363,6 +376,7 @@ function checkEndpoint(entered: HostApiEndpoint): HostApiEndpoint {
     );
   }
   const fixed = fixedOf(name, entered.fixed, [...placesOf(path), ...query.map(agentName), "body"]);
+  const headers = headersOf(name, entered.headers);
   const notes: Record<string, string> = {};
   for (const [param, said] of Object.entries(entered.notes ?? {})) {
     const kept = noteOf(said);
@@ -377,7 +391,44 @@ function checkEndpoint(entered: HostApiEndpoint): HostApiEndpoint {
     query,
     ...(Object.keys(notes).length ? { notes } : {}),
     ...(fixed ? { fixed } : {}),
+    ...(headers ? { headers } : {}),
   };
+}
+
+// A value a fixed header takes: what a media type, a word or a flag is written with. No quote,
+// brace or '$', so the runtime reads no template or setting in it, and no room for a key.
+const HEADER_VALUE = /^[A-Za-z0-9][A-Za-z0-9 .,;=+*/_-]{0,99}$/;
+// Never a fixed header: the request's own, and the ones a sign-in or a session travels in.
+const KEY_HEADERS = new Set(["authorization", "proxy-authorization", "cookie"]);
+
+// An endpoint's fixed headers as kept, or why not. A key never goes here: these are stored and
+// shown as written.
+function headersOf(
+  tool: string,
+  entered: Record<string, string> | undefined,
+): Record<string, string> | null {
+  if (entered === undefined) return null;
+  const found = Object.entries(entered);
+  if (found.length > FIXED_MAX) throw bad(`${tool} has more than ${FIXED_MAX} fixed headers.`);
+  const kept: Record<string, string> = Object.create(null);
+  const taken = new Set<string>();
+  for (const [name, raw] of found) {
+    const value = typeof raw === "string" ? raw.trim() : "";
+    const lower = name.toLowerCase();
+    if (!HEADER.test(name) || OWN_HEADERS.has(lower) || KEY_HEADERS.has(lower)) {
+      throw bad(`${tool}: “${name}” is not a header a fixed value goes in.`);
+    }
+    if (!HEADER_VALUE.test(value)) {
+      throw bad(
+        `${tool}: the fixed value of the ${name} header is a plain word or media type, ` +
+          "100 characters at most; a key goes in the sign-in.",
+      );
+    }
+    if (taken.has(lower)) throw bad(`${tool}: the ${name} header is given twice.`);
+    taken.add(lower);
+    kept[name] = value;
+  }
+  return found.length ? { ...kept } : null;
 }
 
 // An endpoint's fixed query values as kept, or why not: plain names apart from its parameters.
@@ -544,6 +595,9 @@ function toolOf(endpoint: HostApiEndpoint, source: string, signed: boolean): Too
       { name: "body", type: "map", description: "The JSON body to send, as one object." },
     ];
     doc.requestBody = "{{json .body}}";
+  }
+  if (endpoint.headers && Object.keys(endpoint.headers).length) {
+    doc.headers = { ...(doc.headers as Record<string, string> | undefined), ...endpoint.headers };
   }
   if (signed) {
     doc.headerParams = [
