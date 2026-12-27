@@ -293,6 +293,8 @@ Scopes are under `https://www.googleapis.com/auth/`: gmail.modify is
 
 ## Adding a filesystem
 
+A worked example, with every rule, limit and test: [serving a folder of files over MCP](filesystem-mcp.md).
+
 A filesystem is a folder, or one file, on the server's own disk, addressed
 `local:///absolute/path`. It is not dissected and not drawn on the Map: the gateway serves it
 itself, as four tools, all of them reads.

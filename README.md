@@ -579,7 +579,8 @@ four tools, all reads: list a folder, read a file, find files by name and search
 them. Files whose name starts with a dot are
 never read, and PDF, Office files and images are not read at all.
 
-More: [connect data sources](docs/guides/connect-data-sources.md#adding-a-filesystem).
+More: [serving a folder of files over MCP](docs/guides/filesystem-mcp.md), a worked example with every
+security rule and limit, and [connect data sources](docs/guides/connect-data-sources.md#adding-a-filesystem).
 
 ### Security and data
 

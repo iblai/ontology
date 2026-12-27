@@ -1,0 +1,240 @@
+# How to give an AI agent read-only access to a folder of files over MCP
+
+ibl.ai/ontology can serve a folder on your own server as MCP tools. An agent on os.ibl.ai, or Claude, ChatGPT, Gemini, Copilot or Grok through the same MCP address, can then list the folder, find a file by name, search the text inside the files and read the part it needs. Nothing is copied off the server, nothing is indexed anywhere else, and no tool can write, move or delete.
+
+This page walks through one worked example, a folder of campus documents, from the folders on disk to an agent's answer. Then it sets out every security rule and limit, and how each was tested.
+
+## What does a filesystem give an agent?
+
+One filesystem is one folder (or one file). It becomes one toolset named `<name>-files` with four tools, all of them reads:
+
+| Tool                                      | What it answers                                                                      | Limits                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| `<name>_list_files(path?)`                | One folder's entries: name, folder or file, size, modified time                      | 1,000 entries                                       |
+| `<name>_read_file(path, offset?, limit?)` | A piece of a text file, with `next` to continue from                                 | 64 KiB by default, 256 KiB at most                  |
+| `<name>_find_files(query, path?)`         | Files and folders whose name contains `query`, through every folder below            | 200 names                                           |
+| `<name>_search_files(query, path?)`       | Lines of text files that contain `query`, with the file's path and the line's number | 100 lines, 10 per file, first mebibyte of each file |
+
+An agent usually chains them: search for a phrase, then read the file around the line that matched. A path that find or search answers is one `read_file` takes as it is.
+
+## What does the example folder look like?
+
+The example assumes a Docker install, where the one folder the server may read is `/opt/iblai-ontology/files`, mounted read-only into the container. Put the documents under it:
+
+```text
+/opt/iblai-ontology/files/
+└── campus-docs/
+    ├── handbooks/
+    │   └── student-handbook.md
+    ├── policies/
+    │   └── 2026/
+    │       ├── probation.txt
+    │       └── refund-policy.txt
+    ├── catalog/
+    │   ├── courses.csv
+    │   └── logo.bin              (binary: listed, never read or searched)
+    ├── .hidden-notes.txt         (dot name: never listed, found, searched or read)
+    ├── .private/.env             (dot folder: the same)
+    └── hosts-link -> /etc/hosts  (link: never followed)
+```
+
+```bash
+sudo mkdir -p /opt/iblai-ontology/files/campus-docs
+sudo cp -r ./campus-docs/. /opt/iblai-ontology/files/campus-docs/
+sudo chown -R 1000:1000 /opt/iblai-ontology/files/campus-docs
+```
+
+The server runs as uid 1000 in Docker, so the files must be readable by it. Where the root is on each kind of install:
+
+| Install                                        | The folder the server may read (`ONTOLOGY_LOCAL_ROOT`)              |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| Docker ([install.md](../install.md))           | `/opt/iblai-ontology/files`, mounted read-only                      |
+| From source with systemd                       | `/home/ontology`, unless `ONTOLOGY_LOCAL_ROOT` names another folder |
+| On your own machine (`pnpm dev`, `pnpm start`) | Your home folder, unless `ONTOLOGY_LOCAL_ROOT` names another folder |
+
+Set `ONTOLOGY_LOCAL_ROOT` to the narrowest folder that holds what you mean to share. `/` is refused.
+
+## How do I add the folder in the console?
+
+1. Open **Systems** and click **Filesystem** in the catalog. The form shows `local://` and a file picker that starts at the root above.
+2. Pick `campus-docs`. The address becomes `local:///opt/iblai-ontology/files/campus-docs`.
+3. Name it `campus-docs` and click **Connect & Expose**.
+
+![The Filesystem form under Systems: the local:// address and the file picker open on the shared folder, showing campus-docs](screenshots/filesystem-add.png)
+
+The picker shows only what can be shared: the hidden file, the hidden folder and the link in the example are not in it.
+
+The name is lowercase letters, digits and `-`, starting with a letter. It names the toolset (`campus-docs-files`) and prefixes the tools (`campus_docs_list_files`, and so on).
+
+4. The console opens **New MCP Server** (under **MCP Gateway**) with `campus-docs-files` and its four tools already ticked. Name the server, untick any toolset it should not carry, and click **Deploy**. The example server is named `campus-files` and carries the filesystem alone.
+
+![The deployed campus-files server: its MCP address, four tools in one toolset, and the Connect tab's snippets](screenshots/filesystem-server.png)
+
+A filesystem can also be one file: pick the file instead of a folder, and the four tools answer for that file alone.
+
+## What do the calls look like?
+
+Every example below is a real call to the example folder through the server's MCP address, `https://<your-host>/<platform>/<server>/mcp`, with an ibl.ai API key as `Authorization: Api-Token <key>`.
+
+**Find a file by name.** The query is plain text and matches whatever its case:
+
+```json
+{ "name": "campus_docs_find_files", "arguments": { "query": "refund" } }
+```
+
+```json
+{
+  "path": "",
+  "query": "refund",
+  "matches": [
+    {
+      "path": "policies/2026/refund-policy.txt",
+      "type": "file",
+      "size": 168,
+      "modified": "2026-12-27T12:12:18.170Z"
+    }
+  ],
+  "truncated": false
+}
+```
+
+**Search the text inside the files.** Hidden files and the binary are passed over, and the link is not followed:
+
+```json
+{ "name": "campus_docs_search_files", "arguments": { "query": "probation" } }
+```
+
+```json
+{
+  "path": "",
+  "query": "probation",
+  "matches": [
+    {
+      "path": "handbooks/student-handbook.md",
+      "line": 5,
+      "text": "A student below 2.0 is placed on academic probation for one term."
+    },
+    { "path": "policies/2026/probation.txt", "line": 1, "text": "Academic Probation procedure" }
+  ],
+  "files": 4,
+  "truncated": false
+}
+```
+
+`.hidden-notes.txt` and `.private/.env` both hold the word and neither appears. `files` is how many text files were read.
+
+**Read the file that matched:**
+
+```json
+{ "name": "campus_docs_read_file", "arguments": { "path": "policies/2026/refund-policy.txt" } }
+```
+
+The answer carries `text`, the file's `size`, the `offset` read from and `next`, which is `null` at the end of the file or the offset to ask for next.
+
+**List a folder:**
+
+```json
+{ "name": "campus_docs_list_files", "arguments": { "path": "policies/2026" } }
+```
+
+**What a refusal looks like.** Asking to leave the folder is an error the agent can read, never a file:
+
+```json
+{ "name": "campus_docs_search_files", "arguments": { "query": "root", "path": "../.." } }
+```
+
+```text
+../.. is outside the folder this server shares.
+```
+
+## How do I connect an assistant to it?
+
+The filesystem's tools are part of an ordinary ontology MCP server, so every client connects the same way as for any other system:
+
+- ibl.ai agents on os.ibl.ai: [connect agents](connect-agents.md)
+- [Claude](connect-claude.md), [ChatGPT](connect-chatgpt.md), [Gemini](connect-gemini.md), [Copilot](connect-copilot.md), [Grok](connect-grok.md)
+- A coding agent on the same machine: [opencode](connect-opencode.md)
+
+To keep one agent to the files alone, give its API key only the `campus-docs-files` toolset ([permissions](permissions.md)), or send the header `x-ontology-toolsets: campus-docs-files`.
+
+## What are the security rules?
+
+Every rule is checked again on every call, against the disk as it is at that moment.
+
+| Rule                                                                                                        | What it stops                                                                                     |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Nothing outside `ONTOLOGY_LOCAL_ROOT` is listed, found, searched or read; `/` is refused as a root          | A filesystem added by mistake, or by a compromised console account, reaching the rest of the disk |
+| A tool's path cannot leave its own filesystem: `..`, an absolute path and a link that leads out are refused | An agent, or text injected into an agent's prompt, asking for `/etc/passwd` or `../../secrets`    |
+| Links are never followed, and special files (pipes, devices, sockets) are never opened                      | A link planted in the folder pointing outside it; a read that hangs on a pipe                     |
+| A name that starts with a dot is never listed, found, searched or read                                      | `.env`, `.ssh`, `.git`, `.aws` and editor backups leaking                                         |
+| The server's own folder is refused, wherever it sits                                                        | The server's stored credentials being read through its own tool                                   |
+| Text only: a file with a NUL byte is refused by read and passed over by search                              | Binary files, and their bytes ending up in a model's context                                      |
+| A query is plain text, never a pattern                                                                      | A query written to make the search run for minutes                                                |
+| Every tool is a read; there is no write, move, rename or delete                                             | Any change to the files, by anyone, through the server                                            |
+| In Docker the folder is mounted read-only                                                                   | A bug that tried to write would still be refused by the kernel                                    |
+| An error names the path as the caller gave it, never the real path on disk                                  | The server's folder layout leaking through error text                                             |
+| Only a server that serves one platform takes filesystems                                                    | One customer's files being reachable from another's server                                        |
+| Every call needs an ibl.ai credential that holds the toolset                                                | An anonymous call reaching the files                                                              |
+
+## What limits keep a call small?
+
+| Limit                                  | Value                                          | What happens at the limit                                  |
+| -------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------- |
+| Names looked at by one find or search  | 20,000                                         | The answer says `truncated: true`                          |
+| Folders deep below the starting folder | 24                                             | Deeper folders are not entered; `truncated: true`          |
+| Time for one find or search            | 5 seconds                                      | `truncated: true` with what was found so far               |
+| Bytes read by one search               | 32 MiB in all, the first mebibyte of each file | `truncated: true`                                          |
+| Names answered by a find               | 200                                            | `truncated: true`                                          |
+| Lines answered by a search             | 100, and 10 from one file                      | `truncated: true`                                          |
+| Characters kept of a matching line     | 240                                            | The line is cut                                            |
+| Characters of a query                  | 200 (2 at least for a search)                  | The call is refused                                        |
+| Bytes answered by one read             | 256 KiB                                        | The call is refused above it; `next` continues a long file |
+| Entries answered by one listing        | 1,000                                          | `truncated: true`                                          |
+
+When an answer says `truncated`, the agent should narrow `path` or lengthen `query`. The limits are fixed in the code, not settings, so no caller can raise them.
+
+## What should I still decide myself?
+
+- **Share the narrowest folder.** The rules confine a tool to the filesystem's folder, so the folder you pick is the boundary. Do not share a home folder to reach one subfolder.
+- **Everything in the folder that is text is readable** by any caller granted the toolset. There are no per-file permissions. Put documents with different audiences in different filesystems and grant them to different roles.
+- **A file's text reaches the model.** A document can hold text written to steer an agent. Share only folders whose authors you trust, as you would with any source an agent reads.
+- **Who can write to the folder matters.** A hard link is a file like any other: someone who can already write into the shared folder, on the same disk, could link in a file from outside it that they can already read. Keep write access to the folder with the people who own its contents. This is the one known gap; it is recorded in the code and in a test.
+- **Search reads the disk each time.** There is no index. A folder of many large files will often answer `truncated`; share a narrower folder, or search under a `path`.
+
+## What does it not do?
+
+- PDF, Word, Excel and images are not read: text files only (`.txt`, `.md`, `.csv`, `.json`, source code and the like).
+- No patterns or regular expressions, no fuzzy matching, no ranking: a find or search is a plain, case-blind "contains".
+- No writing of any kind.
+- No remote disks by address (S3, SharePoint, Google Drive): those are separate systems, such as the SharePoint, OneDrive and Google Drive tiles. A network drive mounted under the root is read like any folder.
+
+## How does this compare with OpenAI's mcpfs?
+
+[openai/mcpfs](https://github.com/openai/mcpfs) solves the opposite problem. It takes MCP servers and presents them as a read-only Linux filesystem (through FUSE or virtio-fs), so a program with a shell can `ls` a server's resources and run its tools as commands. It does not read your folders and serve them over MCP. Its README calls it a developer demo that is not production ready, to be used only with servers you trust.
+
+|                  | ibl.ai/ontology filesystems                                              | openai/mcpfs                                |
+| ---------------- | ------------------------------------------------------------------------ | ------------------------------------------- |
+| Direction        | A folder on disk becomes MCP tools                                       | MCP servers become a folder on disk         |
+| Who it serves    | Any MCP client: os.ibl.ai agents, Claude, ChatGPT, Gemini, Copilot, Grok | A Linux process or VM guest with a shell    |
+| Runs on          | Wherever the console runs                                                | Linux with FUSE, or a QEMU guest            |
+| Sign-in          | ibl.ai credentials and roles, per toolset                                | One bearer token in an environment variable |
+| Stated readiness | Part of the product, tested                                              | Developer demo                              |
+
+So there is nothing in mcpfs to swap in for reading files. Two of its ideas were worth having here and are now part of the filesystem tools: a catalog `search` that matches a plain, case-blind substring, and fixed budgets with a five-second patience on every request. The two also compose: because mcpfs mounts any MCP server reached over HTTP with a bearer token, it could mount an ontology server's address on a Linux machine and show these tools as commands. That pairing has not been tested here.
+
+## How was this tested?
+
+- **Unit tests** (`lib/host/local.test.ts`, 22 tests) run every tool against real folders on disk: a link out of the folder, a link that loops, `..` and absolute paths, dot names, the server's own folder, a named pipe, a binary file, an unreadable folder and file, 26 nested folders, a 34 MiB folder, a file larger than a mebibyte, a query written as a slow pattern, accented text, bytes that are not valid text, each limit, and a clock that runs out.
+- **End to end** (2026-12-27): the example folder above, added in a console running in Docker and called through its MCP address with an ibl.ai API key. The answers in this page are those calls' answers. Beside the ordinary calls, 23 hostile ones were sent and every one was refused or answered empty: finding and searching for the hidden file, the `.env` and the link's target; `..`, `/etc`, the server's own data folder, percent-encoded dots and a NUL byte as the path; the link and the dot folder as the path; a slow pattern, an empty, a one-character, a 201-character and a non-text query; a list as the path; reading the binary; and calling a write tool that does not exist. A call with no key and a call with a wrong key both got 401. A call naming another toolset in `x-ontology-toolsets` was shown no tools. Inside the container, creating a file in the shared folder failed with "Read-only file system".
+
+## What if it does not work?
+
+| What you see                                                     | Why                                                                             | What to do                                                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| The file picker is empty                                         | The root folder is empty, or its files are not readable by the server's account | Put files under the root; in Docker make them readable by uid 1000         |
+| "A filesystem needs a server that serves one platform"           | `ONTOLOGY_PLATFORM` is not set                                                  | Set it and restart                                                         |
+| "… is outside the folder this server shares"                     | The path leaves the filesystem or the root                                      | Use a path relative to the filesystem's folder                             |
+| "… is hidden"                                                    | The path has a name that starts with a dot                                      | Rename it if it is meant to be shared                                      |
+| "… is not a text file"                                           | The file holds a NUL byte                                                       | Convert it to text first                                                   |
+| `truncated: true`                                                | A limit above was reached                                                       | Narrow `path` or lengthen `query`                                          |
+| A server made before find and search shows two tools in a client | The client cached the old list                                                  | Reconnect the client; a server that holds tools by name keeps its own list |
