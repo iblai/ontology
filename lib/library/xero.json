@@ -1,0 +1,238 @@
+{
+  "id": "xero",
+  "name": "Xero",
+  "abbr": "Xe",
+  "color": "#13B5EA",
+  "baseUrl": "https://api.xero.com/api.xro/2.0",
+  "example": "https://api.xero.com/api.xro/2.0",
+  "hint": "A Single Organisation App’s client ID and secret from Xero’s My Apps (Just my organisation, client credentials), authorised once for your organisation, with only the read scopes below.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "https://identity.xero.com/connect/token",
+      "clientAuth": "basic",
+      "scope": "accounting.settings.read accounting.contacts.read accounting.invoices.read accounting.payments.read accounting.banktransactions.read accounting.reports.profitandloss.read accounting.reports.balancesheet.read accounting.reports.trialbalance.read accounting.reports.aged.read accounting.reports.banksummary.read"
+    }
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero_accounting.yaml",
+      "version": "21.0.0"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "get_organisation",
+      "method": "GET",
+      "path": "/Organisation",
+      "description": "Returns the connected organisation: its name, legal name, base currency, country, financial year end and tax settings.",
+      "query": []
+    },
+    {
+      "name": "list_accounts",
+      "method": "GET",
+      "path": "/Accounts",
+      "description": "Lists the chart of accounts; where filters, e.g. Type==\"BANK\" or Status==\"ACTIVE\", and order sorts, e.g. Name ASC.",
+      "query": ["where", "order"],
+      "notes": {
+        "where": "Filter by an any element",
+        "order": "Order by an any element"
+      }
+    },
+    {
+      "name": "list_contacts",
+      "method": "GET",
+      "path": "/Contacts",
+      "description": "Lists customers and suppliers, 100 to a page or up to 1000 by pageSize; searchTerm matches name, first and last name, contact number and email; summaryOnly=true leaves out heavy fields.",
+      "query": [
+        "where",
+        "order",
+        "IDs",
+        "searchTerm",
+        "includeArchived",
+        "summaryOnly",
+        "page",
+        "pageSize"
+      ],
+      "notes": {
+        "where": "Filter by an any element",
+        "order": "Order by an any element",
+        "IDs": "Filter by a comma separated list of ContactIDs. Allows you to retrieve a specific set of contacts in a single call.",
+        "searchTerm": "Search parameter that performs a case-insensitive text search across the Name, FirstName, LastName, ContactNumber and EmailAddress fields.",
+        "includeArchived": "e.g. includeArchived=true - Contacts with a status of ARCHIVED will be included in the response",
+        "summaryOnly": "Use summaryOnly=true in GET Contacts and Invoices endpoint to retrieve a smaller version of the response object. This returns only lightweight fields, excluding computation-heavy fields from the response, making the API calls quick and efficient.",
+        "page": "e.g. page=1 - Up to 100 contacts will be returned in a single API call.",
+        "pageSize": "Number of records to retrieve per page"
+      }
+    },
+    {
+      "name": "get_contact",
+      "method": "GET",
+      "path": "/Contacts/{ContactID}",
+      "description": "Returns one contact with its addresses, phones, balances and payment terms.",
+      "query": [],
+      "notes": {
+        "ContactID": "Unique identifier for a Contact"
+      }
+    },
+    {
+      "name": "list_invoices",
+      "method": "GET",
+      "path": "/Invoices",
+      "description": "Lists sales invoices (Type ACCREC) and purchase bills (ACCPAY), 100 to a page or up to 1000 by pageSize; Statuses takes a comma-separated list such as AUTHORISED,PAID; where filters, e.g. Date>=DateTime(2026,01,01).",
+      "query": [
+        "where",
+        "order",
+        "IDs",
+        "InvoiceNumbers",
+        "ContactIDs",
+        "Statuses",
+        "searchTerm",
+        "includeArchived",
+        "summaryOnly",
+        "page",
+        "pageSize"
+      ],
+      "notes": {
+        "where": "Filter by an any element",
+        "order": "Order by an any element",
+        "IDs": "Filter by a comma-separated list of InvoicesIDs.",
+        "InvoiceNumbers": "Filter by a comma-separated list of InvoiceNumbers.",
+        "ContactIDs": "Filter by a comma-separated list of ContactIDs.",
+        "Statuses": "Filter by a comma-separated list Statuses. For faster response times we recommend using these explicit parameters instead of passing OR conditions into the Where filter.",
+        "searchTerm": "Search parameter that performs a case-insensitive text search across the fields e.g. InvoiceNumber, Reference.",
+        "includeArchived": "e.g. includeArchived=true - Invoices with a status of ARCHIVED will be included in the response",
+        "summaryOnly": "Use summaryOnly=true in GET Contacts and Invoices endpoint to retrieve a smaller version of the response object. This returns only lightweight fields, excluding computation-heavy fields from the response, making the API calls quick and efficient.",
+        "page": "e.g. page=1 – Up to 100 invoices will be returned in a single API call with line items shown for each invoice",
+        "pageSize": "Number of records to retrieve per page"
+      }
+    },
+    {
+      "name": "get_invoice",
+      "method": "GET",
+      "path": "/Invoices/{InvoiceID}",
+      "description": "Returns one invoice or bill with its line items, payments, credit notes and amount due.",
+      "query": ["unitdp"],
+      "notes": {
+        "InvoiceID": "Unique identifier for an Invoice",
+        "unitdp": "e.g. unitdp=4 – (Unit Decimal Places) You can opt in to use four decimal places for unit amounts"
+      }
+    },
+    {
+      "name": "list_credit_notes",
+      "method": "GET",
+      "path": "/CreditNotes",
+      "description": "Lists credit notes, 100 to a page or up to 1000 by pageSize.",
+      "query": ["where", "order", "page", "pageSize"],
+      "notes": {
+        "where": "Filter by an any element",
+        "order": "Order by an any element",
+        "page": "e.g. page=1 – Up to 100 credit notes will be returned in a single API call with line items shown for each credit note",
+        "pageSize": "Number of records to retrieve per page"
+      }
+    },
+    {
+      "name": "list_payments",
+      "method": "GET",
+      "path": "/Payments",
+      "description": "Lists payments made against invoices and credit notes, 100 to a page or up to 1000 by pageSize; where filters, e.g. Status==\"AUTHORISED\".",
+      "query": ["where", "order", "page", "pageSize"],
+      "notes": {
+        "where": "Filter by an any element",
+        "order": "Order by an any element",
+        "page": "Up to 100 payments will be returned in a single API call",
+        "pageSize": "Number of records to retrieve per page"
+      }
+    },
+    {
+      "name": "list_bank_transactions",
+      "method": "GET",
+      "path": "/BankTransactions",
+      "description": "Lists spend-money and receive-money transactions on bank accounts, 100 to a page or up to 1000 by pageSize.",
+      "query": ["where", "order", "page", "pageSize"],
+      "notes": {
+        "where": "Filter by an any element",
+        "order": "Order by an any element",
+        "page": "Up to 100 bank transactions will be returned in a single API call with line items details",
+        "pageSize": "Number of records to retrieve per page"
+      }
+    },
+    {
+      "name": "report_profit_and_loss",
+      "method": "GET",
+      "path": "/Reports/ProfitAndLoss",
+      "description": "Returns the profit and loss report between fromDate and toDate (YYYY-MM-DD); periods and timeframe (MONTH, QUARTER, YEAR) add comparison columns.",
+      "query": ["fromDate", "toDate", "periods", "timeframe", "standardLayout", "paymentsOnly"],
+      "notes": {
+        "fromDate": "filter by the from date of the report e.g. 2021-02-01",
+        "toDate": "filter by the to date of the report e.g. 2021-02-28",
+        "periods": "The number of periods to compare (integer between 1 and 12)",
+        "timeframe": "The period size to compare to (MONTH, QUARTER, YEAR)",
+        "standardLayout": "Return the standard layout for the ProfitAndLoss report",
+        "paymentsOnly": "Return cash only basis for the ProfitAndLoss report"
+      }
+    },
+    {
+      "name": "report_balance_sheet",
+      "method": "GET",
+      "path": "/Reports/BalanceSheet",
+      "description": "Returns the balance sheet as at date (YYYY-MM-DD); periods and timeframe add comparison columns.",
+      "query": ["date", "periods", "timeframe", "standardLayout", "paymentsOnly"],
+      "notes": {
+        "date": "The date of the Balance Sheet report",
+        "periods": "The number of periods for the Balance Sheet report",
+        "timeframe": "The period size to compare to (MONTH, QUARTER, YEAR)",
+        "standardLayout": "The standard layout boolean for the Balance Sheet report",
+        "paymentsOnly": "return a cash basis for the Balance Sheet report"
+      }
+    },
+    {
+      "name": "report_trial_balance",
+      "method": "GET",
+      "path": "/Reports/TrialBalance",
+      "description": "Returns the trial balance as at date (YYYY-MM-DD).",
+      "query": ["date", "paymentsOnly"],
+      "notes": {
+        "date": "The date for the Trial Balance report e.g. 2018-03-31",
+        "paymentsOnly": "Return cash only basis for the Trial Balance report"
+      }
+    },
+    {
+      "name": "report_aged_receivables",
+      "method": "GET",
+      "path": "/Reports/AgedReceivablesByContact",
+      "description": "Returns what one customer owes, aged into periods, for contactId; date is the as-at date.",
+      "query": ["contactId", "date", "fromDate", "toDate"],
+      "notes": {
+        "contactId": "Unique identifier for a Contact",
+        "date": "The date of the Aged Receivables By Contact report",
+        "fromDate": "filter by the from date of the report e.g. 2021-02-01",
+        "toDate": "filter by the to date of the report e.g. 2021-02-28"
+      }
+    },
+    {
+      "name": "report_aged_payables",
+      "method": "GET",
+      "path": "/Reports/AgedPayablesByContact",
+      "description": "Returns what is owed to one supplier, aged into periods, for contactId; date is the as-at date.",
+      "query": ["contactId", "date", "fromDate", "toDate"],
+      "notes": {
+        "contactId": "Unique identifier for a Contact",
+        "date": "The date of the Aged Payables By Contact report",
+        "fromDate": "filter by the from date of the report e.g. 2021-02-01",
+        "toDate": "filter by the to date of the report e.g. 2021-02-28"
+      }
+    },
+    {
+      "name": "report_bank_summary",
+      "method": "GET",
+      "path": "/Reports/BankSummary",
+      "description": "Returns each bank account’s opening balance, cash received, cash spent and closing balance between fromDate and toDate.",
+      "query": ["fromDate", "toDate"],
+      "notes": {
+        "fromDate": "filter by the from date of the report e.g. 2021-02-01",
+        "toDate": "filter by the to date of the report e.g. 2021-02-28"
+      }
+    }
+  ]
+}

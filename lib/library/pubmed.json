@@ -1,0 +1,243 @@
+{
+  "id": "pubmed",
+  "name": "PubMed (NCBI E-utilities)",
+  "abbr": "PM",
+  "color": "#20558A",
+  "baseUrl": "https://eutils.ncbi.nlm.nih.gov",
+  "example": "https://eutils.ncbi.nlm.nih.gov",
+  "hint": "No key: the E-utilities are public. Without a key NCBI allows three requests a second; an NCBI account's API key raises that to ten, but the host does not send one here.",
+  "auth": {
+    "header": ""
+  },
+  "sources": [],
+  "endpoints": [
+    {
+      "name": "search_articles",
+      "method": "GET",
+      "path": "/entrez/eutils/esearch.fcgi",
+      "description": "Searches PubMed with PubMed's query syntax (e.g. asthma[mh] AND children[tiab]) and returns the matching PMIDs and the total count; get_summaries or fetch_abstracts reads them.",
+      "query": [
+        "term",
+        "field",
+        "sort",
+        "datetype",
+        "reldate",
+        "mindate",
+        "maxdate",
+        "retstart",
+        "retmax",
+        "rettype"
+      ],
+      "notes": {
+        "term": "The query, in PubMed syntax: words, [field] tags, AND, OR, NOT.",
+        "field": "A search field the whole term is limited to, e.g. title or mesh.",
+        "sort": "relevance, pub_date, Author or JournalName; most recently added first when left out.",
+        "datetype": "The date mindate, maxdate and reldate apply to: pdat (published), edat (Entrez), crdt (created) or mhda (MeSH).",
+        "reldate": "Only items dated in the last this many days.",
+        "mindate": "The first date, YYYY, YYYY/MM or YYYY/MM/DD; needs maxdate.",
+        "maxdate": "The last date, in the same form; needs mindate.",
+        "retstart": "The offset of the first PMID returned, from 0.",
+        "retmax": "PMIDs to return, 20 by default; PubMed returns only the first 9,999 of a search, whatever retstart says.",
+        "rettype": "count to return only the count."
+      },
+      "fixed": {
+        "db": "pubmed",
+        "retmode": "json"
+      }
+    },
+    {
+      "name": "get_summaries",
+      "method": "GET",
+      "path": "/entrez/eutils/esummary.fcgi",
+      "description": "Returns each article's summary: title, authors, journal, publication dates, DOI and other IDs, publication types.",
+      "query": ["id", "retstart", "retmax"],
+      "notes": {
+        "id": "PubMed IDs (PMIDs), comma-separated, e.g. 33301246,32109013."
+      },
+      "fixed": {
+        "db": "pubmed",
+        "retmode": "json"
+      }
+    },
+    {
+      "name": "fetch_abstracts",
+      "method": "GET",
+      "path": "/entrez/eutils/efetch.fcgi",
+      "description": "Returns articles as plain text as PubMed shows them: citation, title, authors with affiliations, abstract and IDs.",
+      "query": ["id"],
+      "notes": {
+        "id": "PubMed IDs (PMIDs), comma-separated, e.g. 33301246,32109013."
+      },
+      "fixed": {
+        "db": "pubmed",
+        "rettype": "abstract",
+        "retmode": "text"
+      }
+    },
+    {
+      "name": "fetch_records",
+      "method": "GET",
+      "path": "/entrez/eutils/efetch.fcgi",
+      "description": "Returns the full PubMed XML records: abstract sections, MeSH headings, keywords, affiliations, grants, publication types and references where deposited.",
+      "query": ["id", "retstart", "retmax"],
+      "notes": {
+        "id": "PubMed IDs (PMIDs), comma-separated, e.g. 33301246,32109013."
+      },
+      "fixed": {
+        "db": "pubmed",
+        "retmode": "xml"
+      }
+    },
+    {
+      "name": "find_similar_articles",
+      "method": "GET",
+      "path": "/entrez/eutils/elink.fcgi",
+      "description": "Lists articles PubMed computes as similar to each given article, with a score, highest first.",
+      "query": ["id"],
+      "notes": {
+        "id": "PubMed IDs (PMIDs), comma-separated, e.g. 33301246,32109013."
+      },
+      "fixed": {
+        "dbfrom": "pubmed",
+        "db": "pubmed",
+        "cmd": "neighbor_score",
+        "retmode": "json"
+      }
+    },
+    {
+      "name": "find_citing_articles",
+      "method": "GET",
+      "path": "/entrez/eutils/elink.fcgi",
+      "description": "Lists the PubMed articles that cite a given article, as PMIDs (citations PubMed Central knows of).",
+      "query": ["id"],
+      "notes": {
+        "id": "PubMed IDs (PMIDs), comma-separated, e.g. 33301246,32109013."
+      },
+      "fixed": {
+        "dbfrom": "pubmed",
+        "db": "pubmed",
+        "linkname": "pubmed_pubmed_citedin",
+        "retmode": "json"
+      }
+    },
+    {
+      "name": "find_references",
+      "method": "GET",
+      "path": "/entrez/eutils/elink.fcgi",
+      "description": "Lists the PubMed articles a given article cites, as PMIDs, where its reference list was deposited.",
+      "query": ["id"],
+      "notes": {
+        "id": "PubMed IDs (PMIDs), comma-separated, e.g. 33301246,32109013."
+      },
+      "fixed": {
+        "dbfrom": "pubmed",
+        "db": "pubmed",
+        "linkname": "pubmed_pubmed_refs",
+        "retmode": "json"
+      }
+    },
+    {
+      "name": "find_pmc_articles",
+      "method": "GET",
+      "path": "/entrez/eutils/elink.fcgi",
+      "description": "Returns the PubMed Central IDs of the free full-text copies of given articles, where one exists.",
+      "query": ["id"],
+      "notes": {
+        "id": "PubMed IDs (PMIDs), comma-separated, e.g. 33301246,32109013."
+      },
+      "fixed": {
+        "dbfrom": "pubmed",
+        "db": "pmc",
+        "linkname": "pubmed_pmc",
+        "retmode": "json"
+      }
+    },
+    {
+      "name": "get_full_text_links",
+      "method": "GET",
+      "path": "/entrez/eutils/elink.fcgi",
+      "description": "Returns the publisher and other full-text links for given articles, each with its provider and whether access is free or paid.",
+      "query": ["id"],
+      "notes": {
+        "id": "PubMed IDs (PMIDs), comma-separated, e.g. 33301246,32109013."
+      },
+      "fixed": {
+        "dbfrom": "pubmed",
+        "cmd": "prlinks",
+        "retmode": "json"
+      }
+    },
+    {
+      "name": "get_database_info",
+      "method": "GET",
+      "path": "/entrez/eutils/einfo.fcgi",
+      "description": "Returns PubMed's record count, last update and its search fields and link names, which search_articles' [field] tags may use.",
+      "query": [],
+      "notes": {},
+      "fixed": {
+        "db": "pubmed",
+        "retmode": "json"
+      }
+    },
+    {
+      "name": "spell_check",
+      "method": "GET",
+      "path": "/entrez/eutils/espell.fcgi",
+      "description": "Returns PubMed's spelling suggestion for a query, as XML in CorrectedQuery.",
+      "query": ["term"],
+      "notes": {
+        "term": "The query to check."
+      },
+      "fixed": {
+        "db": "pubmed"
+      }
+    },
+    {
+      "name": "match_citations",
+      "method": "GET",
+      "path": "/entrez/eutils/ecitmatch.cgi",
+      "description": "Finds the PMIDs of citations given as journal|year|volume|first page|author|your key|, one per line; each line comes back with the PMID added.",
+      "query": ["bdata"],
+      "notes": {
+        "bdata": "Citations as journal_title|year|volume|first_page|author_name|your_key| with a %0D between citations, e.g. proc natl acad sci u s a|1991|88|3248|mann bj|Art1|."
+      },
+      "fixed": {
+        "db": "pubmed",
+        "retmode": "xml"
+      }
+    },
+    {
+      "name": "search_pmc",
+      "method": "GET",
+      "path": "/entrez/eutils/esearch.fcgi",
+      "description": "Searches the full text of PubMed Central's free articles and returns PMC IDs and the total count.",
+      "query": ["term", "field", "datetype", "mindate", "maxdate", "retstart", "retmax"],
+      "notes": {
+        "term": "The query, in Entrez syntax.",
+        "field": "A search field the whole term is limited to.",
+        "datetype": "The date mindate and maxdate apply to, e.g. pdat.",
+        "mindate": "The first date, YYYY, YYYY/MM or YYYY/MM/DD; needs maxdate.",
+        "maxdate": "The last date; needs mindate.",
+        "retstart": "The offset of the first ID returned, from 0.",
+        "retmax": "IDs to return, 20 by default."
+      },
+      "fixed": {
+        "db": "pmc",
+        "retmode": "json"
+      }
+    },
+    {
+      "name": "fetch_pmc_article",
+      "method": "GET",
+      "path": "/entrez/eutils/efetch.fcgi",
+      "description": "Returns a PubMed Central article's full text as JATS XML: body sections, figures' captions, tables and references.",
+      "query": ["id"],
+      "notes": {
+        "id": "PMC IDs without the PMC prefix, e.g. 7745181, comma-separated."
+      },
+      "fixed": {
+        "db": "pmc"
+      }
+    }
+  ]
+}

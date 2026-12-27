@@ -44,7 +44,7 @@ export function ConnectServer() {
                 id="server-host"
                 className="mono h-9"
                 value={host}
-                placeholder="ontology.university.edu"
+                placeholder="ontology.example.com"
                 autoComplete="off"
                 spellCheck={false}
                 onChange={(e) => setHost(e.target.value)}

@@ -1,0 +1,205 @@
+{
+  "id": "moodle",
+  "name": "Moodle",
+  "abbr": "Mo",
+  "color": "#F98012",
+  "baseUrl": "",
+  "example": "https://moodle.school.edu",
+  "hint": "A web-service token for a dedicated web-services user, from Site administration > Server > Web services > Manage tokens, on an external service that holds these functions; the host sends it as the wstoken query parameter on every call, never to the agent.",
+  "auth": {
+    "query": "wstoken"
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "get_site_info",
+      "method": "GET",
+      "path": "/webservice/rest/server.php",
+      "description": "Returns the site's name and version, the token's user and the functions the token may call (core function core_webservice_get_site_info).",
+      "query": [],
+      "fixed": {
+        "wsfunction": "core_webservice_get_site_info",
+        "moodlewsrestformat": "json"
+      }
+    },
+    {
+      "name": "search_users",
+      "method": "GET",
+      "path": "/webservice/rest/server.php",
+      "description": "Finds users by name or another identity field such as email; needs moodle/user:viewalldetails (core function core_user_search_identity).",
+      "query": ["query"],
+      "notes": {
+        "query": "Text to find in a user's name or identity fields."
+      },
+      "fixed": {
+        "wsfunction": "core_user_search_identity",
+        "moodlewsrestformat": "json"
+      }
+    },
+    {
+      "name": "get_courses",
+      "method": "GET",
+      "path": "/webservice/rest/server.php",
+      "description": "Returns courses by one field; with no field, every course (core function core_course_get_courses_by_field).",
+      "query": ["field", "value"],
+      "notes": {
+        "field": "id, ids (comma-separated), shortname, idnumber, category or sectionid; leave out for all courses.",
+        "value": "The value to match, e.g. 42 or 12,15 for ids."
+      },
+      "fixed": {
+        "wsfunction": "core_course_get_courses_by_field",
+        "moodlewsrestformat": "json"
+      }
+    },
+    {
+      "name": "search_courses",
+      "method": "GET",
+      "path": "/webservice/rest/server.php",
+      "description": "Searches courses by text or tag, a page at a time (core function core_course_search_courses).",
+      "query": ["criterianame", "criteriavalue", "page", "perpage", "limittoenrolled"],
+      "notes": {
+        "criterianame": "search for text, or tagid for a tag.",
+        "criteriavalue": "The text or tag ID.",
+        "page": "The page, from 0.",
+        "perpage": "Courses per page; 0 for all.",
+        "limittoenrolled": "1 for only courses the token's user is enrolled in."
+      },
+      "fixed": {
+        "wsfunction": "core_course_search_courses",
+        "moodlewsrestformat": "json"
+      }
+    },
+    {
+      "name": "get_course_contents",
+      "method": "GET",
+      "path": "/webservice/rest/server.php",
+      "description": "Returns a course's sections and the activities in each, assignments and quizzes among them (core function core_course_get_contents).",
+      "query": ["courseid"],
+      "notes": {
+        "courseid": "The course's ID."
+      },
+      "fixed": {
+        "wsfunction": "core_course_get_contents",
+        "moodlewsrestformat": "json"
+      }
+    },
+    {
+      "name": "get_course_module",
+      "method": "GET",
+      "path": "/webservice/rest/server.php",
+      "description": "Returns one activity (course module): its type, instance ID, course and section (core function core_course_get_course_module).",
+      "query": ["cmid"],
+      "notes": {
+        "cmid": "The course module ID, as get_course_contents gives it in modules[].id."
+      },
+      "fixed": {
+        "wsfunction": "core_course_get_course_module",
+        "moodlewsrestformat": "json"
+      }
+    },
+    {
+      "name": "list_user_courses",
+      "method": "GET",
+      "path": "/webservice/rest/server.php",
+      "description": "Lists the courses a user is enrolled in, with progress and dates (core function core_enrol_get_users_courses).",
+      "query": ["userid", "returnusercount"],
+      "notes": {
+        "userid": "The user's ID.",
+        "returnusercount": "1 to include each course's enrolled-user count."
+      },
+      "fixed": {
+        "wsfunction": "core_enrol_get_users_courses",
+        "moodlewsrestformat": "json"
+      }
+    },
+    {
+      "name": "list_enrolled_users",
+      "method": "GET",
+      "path": "/webservice/rest/server.php",
+      "description": "Lists the users enrolled in a course, with their roles and groups (core function core_enrol_get_enrolled_users).",
+      "query": ["courseid"],
+      "notes": {
+        "courseid": "The course's ID."
+      },
+      "fixed": {
+        "wsfunction": "core_enrol_get_enrolled_users",
+        "moodlewsrestformat": "json"
+      }
+    },
+    {
+      "name": "list_course_groups",
+      "method": "GET",
+      "path": "/webservice/rest/server.php",
+      "description": "Lists a course's groups (core function core_group_get_course_groups).",
+      "query": ["courseid"],
+      "notes": {
+        "courseid": "The course's ID."
+      },
+      "fixed": {
+        "wsfunction": "core_group_get_course_groups",
+        "moodlewsrestformat": "json"
+      }
+    },
+    {
+      "name": "list_grade_items",
+      "method": "GET",
+      "path": "/webservice/rest/server.php",
+      "description": "Returns every grade item in a course with each user's grade and feedback, from the user grade report (core function gradereport_user_get_grade_items).",
+      "query": ["courseid", "userid", "groupid"],
+      "notes": {
+        "courseid": "The course's ID.",
+        "userid": "Only this user; 0 or left out for every user.",
+        "groupid": "Only users of this group; 0 for all."
+      },
+      "fixed": {
+        "wsfunction": "gradereport_user_get_grade_items",
+        "moodlewsrestformat": "json"
+      }
+    },
+    {
+      "name": "get_course_grades",
+      "method": "GET",
+      "path": "/webservice/rest/server.php",
+      "description": "Returns a user's final grade in each of their courses (core function gradereport_overview_get_course_grades).",
+      "query": ["userid"],
+      "notes": {
+        "userid": "The user's ID; 0 for the token's own user."
+      },
+      "fixed": {
+        "wsfunction": "gradereport_overview_get_course_grades",
+        "moodlewsrestformat": "json"
+      }
+    },
+    {
+      "name": "get_submission_status",
+      "method": "GET",
+      "path": "/webservice/rest/server.php",
+      "description": "Returns a user's submission and grading status for one assignment (core function mod_assign_get_submission_status).",
+      "query": ["assignid", "userid"],
+      "notes": {
+        "assignid": "The assignment's instance ID, as get_course_contents gives it in modules[].instance (not the module ID).",
+        "userid": "The user's ID; 0 for the token's own user."
+      },
+      "fixed": {
+        "wsfunction": "mod_assign_get_submission_status",
+        "moodlewsrestformat": "json"
+      }
+    },
+    {
+      "name": "get_completion_status",
+      "method": "GET",
+      "path": "/webservice/rest/server.php",
+      "description": "Returns which activities in a course a user has completed (core function core_completion_get_activities_completion_status).",
+      "query": ["courseid", "userid"],
+      "notes": {
+        "courseid": "The course's ID.",
+        "userid": "The user's ID."
+      },
+      "fixed": {
+        "wsfunction": "core_completion_get_activities_completion_status",
+        "moodlewsrestformat": "json"
+      }
+    }
+  ]
+}

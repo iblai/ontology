@@ -1,0 +1,232 @@
+{
+  "id": "edu-api",
+  "name": "1EdTech Edu-API",
+  "abbr": "Ed",
+  "color": "#0B5CAB",
+  "baseUrl": "",
+  "example": "https://sis.school.edu/1edtech/eduapi/base/v1p0",
+  "hint": "A client ID, secret and token address from a student system that serves Edu-API 1.0, such as PeopleSoft Campus Solutions.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "",
+      "tokenExample": "https://sis.school.edu/oauth2/token",
+      "clientAuth": "basic",
+      "scope": "http://purl.1edtech.org/spec/eduapi/v1p0/scope/core.readonly"
+    }
+  },
+  "sources": [
+    {
+      "url": "https://purl.imsglobal.org/spec/eduapi/v1p0/schema/openapi/eduapi_v1p0_openapi3.json",
+      "version": "1.0"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "list_persons",
+      "method": "GET",
+      "path": "/persons",
+      "description": "Lists people; filter finds one by a name or an identifier.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"],
+      "notes": {
+        "limit": "Specifices the download segmentation value i.e. the maximum number of records to be contained in the response. Default: 100.",
+        "offset": "Specifices the number of the first record to be supplied in the segmented response message. Default: 0.",
+        "filter": "Specifies that the returned collection should be filtered using the supplied criteria.",
+        "sort": "Specifies that the collection should be sorted on the given data field value. The form of ordering is implementation dependent if the 'orderBy' attribute is not used.",
+        "orderBy": "Specifies whether the collection should be ordered ascending (asc) or descending (desc)."
+      }
+    },
+    {
+      "name": "get_person",
+      "method": "GET",
+      "path": "/persons/{id}",
+      "description": "Returns one person.",
+      "query": [],
+      "notes": {
+        "id": "The sourcedId of the Person"
+      }
+    },
+    {
+      "name": "list_students",
+      "method": "GET",
+      "path": "/students",
+      "description": "Lists students.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"],
+      "notes": {
+        "limit": "Specifices the download segmentation value i.e. the maximum number of records to be contained in the response. Default: 100.",
+        "offset": "Specifices the number of the first record to be supplied in the segmented response message. Default: 0.",
+        "filter": "Specifies that the returned collection should be filtered using the supplied criteria.",
+        "sort": "Specifies that the collection should be sorted on the given data field value. The form of ordering is implementation dependent if the 'orderBy' attribute is not used.",
+        "orderBy": "Specifies whether the collection should be ordered ascending (asc) or descending (desc)."
+      }
+    },
+    {
+      "name": "list_staff",
+      "method": "GET",
+      "path": "/staff",
+      "description": "Lists staff.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"],
+      "notes": {
+        "limit": "Specifices the download segmentation value i.e. the maximum number of records to be contained in the response. Default: 100.",
+        "offset": "Specifices the number of the first record to be supplied in the segmented response message. Default: 0.",
+        "filter": "Specifies that the returned collection should be filtered using the supplied criteria.",
+        "sort": "Specifies that the collection should be sorted on the given data field value. The form of ordering is implementation dependent if the 'orderBy' attribute is not used.",
+        "orderBy": "Specifies whether the collection should be ordered ascending (asc) or descending (desc)."
+      }
+    },
+    {
+      "name": "list_academic_sessions",
+      "method": "GET",
+      "path": "/academicSessions",
+      "description": "Lists terms and other academic sessions with their dates.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"],
+      "notes": {
+        "limit": "Specifices the download segmentation value i.e. the maximum number of records to be contained in the response. Default: 100.",
+        "offset": "Specifices the number of the first record to be supplied in the segmented response message. Default: 0.",
+        "filter": "Specifies that the returned collection should be filtered using the supplied criteria.",
+        "sort": "Specifies that the collection should be sorted on the given data field value. The form of ordering is implementation dependent if the 'orderBy' attribute is not used.",
+        "orderBy": "Specifies whether the collection should be ordered ascending (asc) or descending (desc)."
+      }
+    },
+    {
+      "name": "list_session_course_offerings",
+      "method": "GET",
+      "path": "/academicSessions/{id}/courseOfferings",
+      "description": "Lists the course offerings of one academic session.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"],
+      "notes": {
+        "id": "The sourcedId of the AcademicSession",
+        "limit": "Specifices the download segmentation value i.e. the maximum number of records to be contained in the response. Default: 100.",
+        "offset": "Specifices the number of the first record to be supplied in the segmented response message. Default: 0.",
+        "filter": "Specifies that the returned collection should be filtered using the supplied criteria.",
+        "sort": "Specifies that the collection should be sorted on the given data field value. The form of ordering is implementation dependent if the 'orderBy' attribute is not used.",
+        "orderBy": "Specifies whether the collection should be ordered ascending (asc) or descending (desc)."
+      }
+    },
+    {
+      "name": "list_course_templates",
+      "method": "GET",
+      "path": "/courseTemplates",
+      "description": "Lists catalog courses.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"],
+      "notes": {
+        "limit": "Specifices the download segmentation value i.e. the maximum number of records to be contained in the response. Default: 100.",
+        "offset": "Specifices the number of the first record to be supplied in the segmented response message. Default: 0.",
+        "filter": "Specifies that the returned collection should be filtered using the supplied criteria.",
+        "sort": "Specifies that the collection should be sorted on the given data field value. The form of ordering is implementation dependent if the 'orderBy' attribute is not used.",
+        "orderBy": "Specifies whether the collection should be ordered ascending (asc) or descending (desc)."
+      }
+    },
+    {
+      "name": "list_course_offerings",
+      "method": "GET",
+      "path": "/courseOfferings",
+      "description": "Lists course offerings: the sections taught in a session.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"],
+      "notes": {
+        "limit": "Specifices the download segmentation value i.e. the maximum number of records to be contained in the response. Default: 100.",
+        "offset": "Specifices the number of the first record to be supplied in the segmented response message. Default: 0.",
+        "filter": "Specifies that the returned collection should be filtered using the supplied criteria.",
+        "sort": "Specifies that the collection should be sorted on the given data field value. The form of ordering is implementation dependent if the 'orderBy' attribute is not used.",
+        "orderBy": "Specifies whether the collection should be ordered ascending (asc) or descending (desc)."
+      }
+    },
+    {
+      "name": "get_course_offering",
+      "method": "GET",
+      "path": "/courseOfferings/{id}",
+      "description": "Returns one course offering.",
+      "query": [],
+      "notes": {
+        "id": "The sourcedId of the CourseOffering"
+      }
+    },
+    {
+      "name": "list_course_offering_students",
+      "method": "GET",
+      "path": "/courseOfferings/{id}/students",
+      "description": "Lists the students of one course offering.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"],
+      "notes": {
+        "id": "The sourcedId of the CourseOffering",
+        "limit": "Specifices the download segmentation value i.e. the maximum number of records to be contained in the response. Default: 100.",
+        "offset": "Specifices the number of the first record to be supplied in the segmented response message. Default: 0.",
+        "filter": "Specifies that the returned collection should be filtered using the supplied criteria.",
+        "sort": "Specifies that the collection should be sorted on the given data field value. The form of ordering is implementation dependent if the 'orderBy' attribute is not used.",
+        "orderBy": "Specifies whether the collection should be ordered ascending (asc) or descending (desc)."
+      }
+    },
+    {
+      "name": "list_course_offering_staff",
+      "method": "GET",
+      "path": "/courseOfferings/{id}/staff",
+      "description": "Lists the staff who teach one course offering.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"],
+      "notes": {
+        "id": "The sourcedId of the CourseOffering",
+        "limit": "Specifices the download segmentation value i.e. the maximum number of records to be contained in the response. Default: 100.",
+        "offset": "Specifices the number of the first record to be supplied in the segmented response message. Default: 0.",
+        "filter": "Specifies that the returned collection should be filtered using the supplied criteria.",
+        "sort": "Specifies that the collection should be sorted on the given data field value. The form of ordering is implementation dependent if the 'orderBy' attribute is not used.",
+        "orderBy": "Specifies whether the collection should be ordered ascending (asc) or descending (desc)."
+      }
+    },
+    {
+      "name": "list_course_offering_enrollments",
+      "method": "GET",
+      "path": "/courseOfferings/{id}/enrollments",
+      "description": "Lists the enrollments in one course offering.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"],
+      "notes": {
+        "id": "The sourcedId of the CourseOffering",
+        "limit": "Specifices the download segmentation value i.e. the maximum number of records to be contained in the response. Default: 100.",
+        "offset": "Specifices the number of the first record to be supplied in the segmented response message. Default: 0.",
+        "filter": "Specifies that the returned collection should be filtered using the supplied criteria.",
+        "sort": "Specifies that the collection should be sorted on the given data field value. The form of ordering is implementation dependent if the 'orderBy' attribute is not used.",
+        "orderBy": "Specifies whether the collection should be ordered ascending (asc) or descending (desc)."
+      }
+    },
+    {
+      "name": "list_enrollments",
+      "method": "GET",
+      "path": "/enrollments",
+      "description": "Lists enrollments; filter narrows to one person.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"],
+      "notes": {
+        "limit": "Specifices the download segmentation value i.e. the maximum number of records to be contained in the response. Default: 100.",
+        "offset": "Specifices the number of the first record to be supplied in the segmented response message. Default: 0.",
+        "filter": "Specifies that the returned collection should be filtered using the supplied criteria.",
+        "sort": "Specifies that the collection should be sorted on the given data field value. The form of ordering is implementation dependent if the 'orderBy' attribute is not used.",
+        "orderBy": "Specifies whether the collection should be ordered ascending (asc) or descending (desc)."
+      }
+    },
+    {
+      "name": "list_organizations",
+      "method": "GET",
+      "path": "/organizations",
+      "description": "Lists the institution's colleges, schools and departments.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"],
+      "notes": {
+        "limit": "Specifices the download segmentation value i.e. the maximum number of records to be contained in the response. Default: 100.",
+        "offset": "Specifices the number of the first record to be supplied in the segmented response message. Default: 0.",
+        "filter": "Specifies that the returned collection should be filtered using the supplied criteria.",
+        "sort": "Specifies that the collection should be sorted on the given data field value. The form of ordering is implementation dependent if the 'orderBy' attribute is not used.",
+        "orderBy": "Specifies whether the collection should be ordered ascending (asc) or descending (desc)."
+      }
+    },
+    {
+      "name": "list_affiliations",
+      "method": "GET",
+      "path": "/affiliations",
+      "description": "Lists people's affiliations with organizations.",
+      "query": ["limit", "offset", "filter", "sort", "orderBy"],
+      "notes": {
+        "limit": "Specifices the download segmentation value i.e. the maximum number of records to be contained in the response. Default: 100.",
+        "offset": "Specifices the number of the first record to be supplied in the segmented response message. Default: 0.",
+        "filter": "Specifies that the returned collection should be filtered using the supplied criteria.",
+        "sort": "Specifies that the collection should be sorted on the given data field value. The form of ordering is implementation dependent if the 'orderBy' attribute is not used.",
+        "orderBy": "Specifies whether the collection should be ordered ascending (asc) or descending (desc)."
+      }
+    }
+  ]
+}

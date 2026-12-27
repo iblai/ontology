@@ -1,0 +1,134 @@
+{
+  "id": "factset",
+  "name": "FactSet",
+  "abbr": "FS",
+  "color": "#005DA2",
+  "baseUrl": "https://api.factset.com/content",
+  "example": "https://api.factset.com/content",
+  "hint": "An API key made in the FactSet Developer Portal for a machine or serial account entitled to Fundamentals and Global Prices, given as the Base64 of USERNAME-SERIAL:API-KEY.",
+  "auth": {
+    "header": "Authorization: Basic "
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/factset/enterprise-sdk/main/specs/FactSetFundamentals.v2.yaml",
+      "prefix": "/factset-fundamentals/v2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/factset/enterprise-sdk/main/specs/FactSetGlobalPrices.v1.yaml"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /factset-fundamentals/v2/fundamentals",
+      "name": "get_fundamentals",
+      "says": "Returns FactSet Fundamentals values (e.g. FF_SALES, FF_EPS) for up to a few hundred securities over fiscal periods; ids are tickers, CUSIPs, SEDOLs, ISINs or FactSet IDs, periodicity ANN, QTR, SEMI, LTM and so on.",
+      "query": [
+        "ids",
+        "metrics",
+        "periodicity",
+        "fiscalPeriodStart",
+        "fiscalPeriodEnd",
+        "currency",
+        "updateType"
+      ]
+    },
+    {
+      "op": "GET /factset-fundamentals/v2/metrics",
+      "name": "list_metrics",
+      "says": "Lists the available Fundamentals metrics and ratios with their codes, categories and data types; use it to find the metric codes get_fundamentals takes.",
+      "query": ["category", "subcategory", "metricDataType", "pitDataItems"]
+    },
+    {
+      "op": "GET /factset-fundamentals/v2/segments",
+      "name": "get_segments",
+      "says": "Returns business or geographic segment data (e.g. sales by segment) for securities over fiscal periods.",
+      "query": [
+        "ids",
+        "metrics",
+        "segmentType",
+        "periodicity",
+        "fiscalPeriodStart",
+        "fiscalPeriodEnd"
+      ]
+    },
+    {
+      "op": "GET /factset-fundamentals/v2/company-reports/financial-statement",
+      "name": "get_financial_statement",
+      "says": "Returns one company's balance sheet, income statement or cash flow statement as reported lines, by period.",
+      "query": ["id", "statementType", "periodicity", "currency", "updateType", "limit"]
+    },
+    {
+      "op": "GET /factset-fundamentals/v2/company-reports/profile",
+      "name": "get_company_profile",
+      "says": "Returns company profile information (name, description, sector, industry, address and key figures) for a list of identifiers.",
+      "query": ["ids"]
+    },
+    {
+      "op": "GET /factset-fundamentals/v2/company-reports/fundamentals",
+      "name": "get_company_fundamentals",
+      "says": "Returns a standard set of company fundamentals (valuation, profitability and per-share figures) for a list of identifiers.",
+      "query": ["ids", "currency", "periodicity"]
+    },
+    {
+      "op": "GET /factset-global-prices/v1/prices",
+      "name": "get_prices",
+      "says": "Returns end-of-day open, high, low, close, volume and related fields for securities between startDate and endDate at a chosen frequency.",
+      "query": [
+        "ids",
+        "fields",
+        "startDate",
+        "endDate",
+        "frequency",
+        "calendar",
+        "currency",
+        "adjust",
+        "precision"
+      ]
+    },
+    {
+      "op": "GET /factset-global-prices/v1/returns",
+      "name": "get_returns",
+      "says": "Returns total returns for securities over a date range at a chosen frequency, with or without dividends reinvested.",
+      "query": ["ids", "startDate", "endDate", "frequency", "currency", "dividendAdjust"]
+    },
+    {
+      "op": "GET /factset-global-prices/v1/corporate-actions",
+      "name": "get_corporate_actions",
+      "says": "Returns corporate actions (dividends, splits, spin-offs, rights issues and distributions) for securities between startDate and endDate.",
+      "query": [
+        "ids",
+        "eventCategory",
+        "fields",
+        "startDate",
+        "endDate",
+        "currency",
+        "cancelledDividend"
+      ]
+    },
+    {
+      "op": "GET /factset-global-prices/v1/annualized-dividends",
+      "name": "get_annualized_dividends",
+      "says": "Returns each security's indicated annualized dividend.",
+      "query": ["ids", "currency"]
+    },
+    {
+      "op": "GET /factset-global-prices/v1/security-shares",
+      "name": "get_shares_outstanding",
+      "says": "Returns shares outstanding for securities between startDate and endDate.",
+      "query": ["ids", "startDate", "endDate", "frequency", "calendar"]
+    },
+    {
+      "op": "GET /factset-global-prices/v1/market-value",
+      "name": "get_market_value",
+      "says": "Returns the current market value (capitalisation) of securities.",
+      "query": ["ids"]
+    },
+    {
+      "op": "GET /factset-global-prices/v1/calendar/corporate-actions",
+      "name": "get_corporate_action_calendar",
+      "says": "Returns the event calendar of upcoming and past corporate actions for securities or exchanges between startDate and endDate.",
+      "query": ["ids", "startDate", "endDate", "eventCategories", "exchanges"]
+    }
+  ]
+}

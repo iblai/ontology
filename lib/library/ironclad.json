@@ -1,0 +1,222 @@
+{
+  "id": "ironclad",
+  "name": "Ironclad",
+  "abbr": "Ic",
+  "color": "#1A1A1A",
+  "baseUrl": "",
+  "example": "https://ironcladapp.com/public/api/v1",
+  "hint": "Your environment's API address (ironcladapp.com, eu1.ironcladapp.com or demo.ironcladapp.com, then /public/api/v1), the client ID and secret of an app made under Company Settings > API with the Client Credentials grant and the scopes below, and the email of the Ironclad user the agent acts as, whose permissions limit what it sees.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "/oauth/token",
+      "clientAuth": "basic",
+      "scope": "public.records.readRecords public.records.readSchemas public.workflows.readWorkflows public.workflows.readSchemas public.workflows.readApprovals public.workflows.readParticipants public.workflows.readComments public.workflows.readDocuments public.workflows.createComments public.obligations.readObligations public.entities.readEntities",
+      "header": "x-as-user-email: "
+    }
+  },
+  "sources": [
+    {
+      "url": "https://developer.ironcladapp.com/openapi/ironclad-public-api.json",
+      "version": "1"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "list_records",
+      "method": "GET",
+      "path": "/records",
+      "description": "Lists contract records, filtered by type, last update, a filter expression or a search term, a page at a time.",
+      "query": [
+        "page",
+        "pageSize",
+        "hydrateEntities",
+        "types",
+        "lastUpdated",
+        "filter",
+        "search",
+        "sortField",
+        "sortDirection",
+        "addressAsObject"
+      ],
+      "notes": {
+        "page": "The page number used when paginating through a list of results.",
+        "pageSize": "A limit of the number of results to return.",
+        "hydrateEntities": "Indicates whether to fully hydrate related entities (true) or return minimal information (false).",
+        "types": "Comma separated (no spaces) record types to export. Use the [Retrieve Records Schema](https://developer.ironcladapp.com/reference/list-all-records-metadata) endpoint to retrieve a list of types.",
+        "lastUpdated": "Get records updated since (UTC)",
+        "filter": "Filter records using a formula. The record property ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Record properties can be identified using the [Retrieve Records Schema](https://developer.ironcladapp.com/reference/list-all-records-metadata) endpoint",
+        "search": "Free-text search across all record properties, matching the in-app search. Combined with `filter` and any other parameters using logical AND. Maximum 1000 characters.",
+        "sortField": "The field to sort Records. Only one field is supported in the sort operation.",
+        "sortDirection": "The direction the records are sorted by in correlation with the `sortField`.",
+        "addressAsObject": "When true, returns addresses as objects instead of strings."
+      }
+    },
+    {
+      "name": "get_record",
+      "method": "GET",
+      "path": "/records/{id}",
+      "description": "Returns one contract record: its type, name, status, properties, attachments, links, amendments and parent and child records.",
+      "query": ["hydrateEntities", "addressAsObject"],
+      "notes": {
+        "id": "The ID or Ironclad ID of the Record.",
+        "hydrateEntities": "Indicates whether to fully hydrate related entities (true) or return minimal information (false).",
+        "addressAsObject": "When true, returns addresses as objects instead of strings."
+      }
+    },
+    {
+      "name": "get_records_schema",
+      "method": "GET",
+      "path": "/records/metadata",
+      "description": "Returns the schema of contract records: the record types and the metadata properties each may have.",
+      "query": []
+    },
+    {
+      "name": "list_workflows",
+      "method": "GET",
+      "path": "/workflows",
+      "description": "Lists workflows, filtered by status, template, last update, a filter expression or a search term, a page at a time.",
+      "query": [
+        "page",
+        "pageSize",
+        "hydrateEntities",
+        "status",
+        "template",
+        "lastUpdated",
+        "filter",
+        "search"
+      ],
+      "notes": {
+        "page": "The page number used when paginating through a list of results.",
+        "pageSize": "A limit of the number of results to return.",
+        "hydrateEntities": "Indicates whether to fully hydrate related entities (true) or return minimal information (false).",
+        "status": "Filter the workflows that are listed based on their status. If this parameter is omitted, `active` workflows will be returned. Active workflows include workflows in the Create, Review, Sign, and Archive stages. To get workflows in more than one status, pass a comma-separated list (`status=active,com",
+        "template": "Filter workflows to a specific Template ID.",
+        "lastUpdated": "Retrieve workflows that have been updated since a UTC date.",
+        "filter": "Filter workflows using a formula. The workflow attribute ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Workflow attributes for a specific workflow design can be identified using the [List All Workflow Schemas](https://developer.ironcladapp.com/refer",
+        "search": "Free-text search across all workflow properties, matching the in-app search. Combined with `filter` and any other parameters using logical AND. Maximum 1000 characters."
+      }
+    },
+    {
+      "name": "get_workflow",
+      "method": "GET",
+      "path": "/workflows/{id}",
+      "description": "Returns one workflow: its title, template, step, status, attributes, roles, approvals, signatures and linked records.",
+      "query": ["hydrateEntities"],
+      "notes": {
+        "id": "The unique identifier or Ironclad ID of a workflow.",
+        "hydrateEntities": "Indicates whether to fully hydrate related entities (true) or return minimal information (false)."
+      }
+    },
+    {
+      "name": "list_workflow_schemas",
+      "method": "GET",
+      "path": "/workflow-schemas",
+      "description": "Lists the workflow templates' schemas, each the fields of a workflow's launch form.",
+      "query": ["form"],
+      "notes": {
+        "form": "The launch form is the only form supported at this time."
+      }
+    },
+    {
+      "name": "list_workflow_approvals",
+      "method": "GET",
+      "path": "/workflows/{id}/approvals",
+      "description": "Lists a workflow's approvals; only approvals that have been triggered are shown.",
+      "query": [],
+      "notes": {
+        "id": "The unique identifier or Ironclad ID of a workflow."
+      }
+    },
+    {
+      "name": "list_my_approvals",
+      "method": "GET",
+      "path": "/me/approvals",
+      "description": "Lists the pending approvals of the user the agent acts as, across all active workflows, oldest first.",
+      "query": ["status", "page", "pageSize", "sortField", "sortDirection"],
+      "notes": {
+        "status": "The approval status to list. Only `pending` is supported: approvals waiting on the user.",
+        "page": "The page number used when paginating through a list of results.",
+        "pageSize": "The number of approvals to return per page.",
+        "sortField": "The field to sort by. `requestStartTime` is when the user was asked to approve. Rows with the same value are ordered by approval ID.",
+        "sortDirection": "The sort direction. `ASC` lists the oldest first; `DESC` lists the newest first."
+      }
+    },
+    {
+      "name": "list_workflow_participants",
+      "method": "GET",
+      "path": "/workflows/{id}/participants",
+      "description": "Lists a workflow's participants.",
+      "query": ["page", "pageSize", "email"],
+      "notes": {
+        "id": "The unique identifier or Ironclad ID of a workflow.",
+        "page": "The page number used when paginating through a list of results.",
+        "pageSize": "A limit of the number of results to return.",
+        "email": "The Ironclad user's email address."
+      }
+    },
+    {
+      "name": "list_workflow_comments",
+      "method": "GET",
+      "path": "/workflows/{id}/comments",
+      "description": "Lists the comments in a workflow's activity feed.",
+      "query": ["page", "pageSize"],
+      "notes": {
+        "id": "The unique identifier or Ironclad ID of a workflow.",
+        "page": "The page number used when paginating through a list of results.",
+        "pageSize": "A limit of the number of results to return."
+      }
+    },
+    {
+      "name": "list_workflow_documents",
+      "method": "GET",
+      "path": "/workflows/{id}/documents",
+      "description": "Lists a workflow's documents, those included in and excluded from the signature packet.",
+      "query": [],
+      "notes": {
+        "id": "The unique identifier or Ironclad ID of a workflow."
+      }
+    },
+    {
+      "name": "list_obligations",
+      "method": "GET",
+      "path": "/obligations",
+      "description": "Lists source obligations taken from contracts, with filtering; include=occurrences also returns each one's first occurrences.",
+      "query": ["page", "pageSize", "filter", "search", "sortField", "sortDirection", "include"],
+      "notes": {
+        "page": "The page number used when paginating through a list of results.",
+        "pageSize": "A limit of the number of results to return.",
+        "filter": "Filter obligations using a formula. The obligation property ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Supported formula operations include the following with documentation found [here](/reference/filter-query-param): <ul> <li>Equals / NotEqual</",
+        "search": "Free-text search across all obligation properties, matching the in-app search. Combined with `filter` and any other parameters using logical AND. Maximum 1000 characters.",
+        "sortField": "The field to sort by. Default is 'name'.",
+        "sortDirection": "The direction to sort by. Default is 'DESC'.",
+        "include": "Set to `occurrences` to add `occurrences` (each source obligation's first 5 occurrences, ordered by due date with undated last) and `occurrenceCount` (its total) to every obligation in the list."
+      }
+    },
+    {
+      "name": "list_entities",
+      "method": "GET",
+      "path": "/entities",
+      "description": "Lists the company's entities, with filtering by a filter expression or a search term.",
+      "query": ["page", "pageSize", "filter", "search", "sortField", "sortDirection"],
+      "notes": {
+        "page": "The page number used when paginating through a list of results.",
+        "pageSize": "A limit of the number of results to return.",
+        "filter": "Filter entities using a formula. The entity property ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Entity properties can be identified using the [Get All Entity Relationship Types](https://developer.ironcladapp.com/reference/get-all-entity-relations",
+        "search": "Free-text search across all entity properties, matching the in-app search. Combined with `filter` and any other parameters using logical AND. Maximum 1000 characters.",
+        "sortField": "The field to sort Entities. Only one field is supported in the sort operation. Default is `name`.",
+        "sortDirection": "The direction the entities are sorted by in correlation with the `sortField`. Default is `DESC`."
+      }
+    },
+    {
+      "name": "add_workflow_comment",
+      "method": "POST",
+      "path": "/workflows/{id}/comments",
+      "description": "Adds a comment to a workflow's activity feed as the user the agent acts as. Body: {\"comment\": \"Text, with <@jane.doe@example.com> to mention someone\"}.",
+      "query": [],
+      "notes": {
+        "id": "The unique identifier or Ironclad ID of a workflow."
+      }
+    }
+  ]
+}

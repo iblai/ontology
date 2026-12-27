@@ -1,0 +1,164 @@
+{
+  "id": "raisers-edge-nxt",
+  "name": "Blackbaud Raiser's Edge NXT",
+  "abbr": "RE",
+  "color": "#0D8ABC",
+  "baseUrl": "https://api.sky.blackbaud.com",
+  "example": "https://api.sky.blackbaud.com",
+  "hint": "A SKY application's ID and secret, a refresh token from an environment admin's authorization of that app, and a SKY API subscription key, which the host sends as Bb-Api-Subscription-Key beside the token.",
+  "auth": {
+    "oauth": {
+      "grant": "refresh_token",
+      "tokenUrl": "https://oauth2.sky.blackbaud.com/token",
+      "clientAuth": "basic",
+      "scope": "",
+      "header": "Bb-Api-Subscription-Key: "
+    }
+  },
+  "sources": [
+    {
+      "url": "https://bbapiprod.developer.azure-api.net/developer/apis/56b76470069a0509c8f1c5b3?export=true&format=openapi%2Bjson&api-version=2022-04-01-preview",
+      "prefix": "/constituent/v1"
+    },
+    {
+      "url": "https://bbapiprod.developer.azure-api.net/developer/apis/58bdd5edd7dcde06046081d6?export=true&format=openapi%2Bjson&api-version=2022-04-01-preview",
+      "prefix": "/gift/v1"
+    },
+    {
+      "url": "https://bbapiprod.developer.azure-api.net/developer/apis/58bdd6c8d7dcde06046081d7?export=true&format=openapi%2Bjson&api-version=2022-04-01-preview",
+      "prefix": "/fundraising/v1"
+    },
+    {
+      "url": "https://bbapiprod.developer.azure-api.net/developer/apis/58e3b2597c1af25c58b9c4e3?export=true&format=openapi%2Bjson&api-version=2022-04-01-preview",
+      "prefix": "/opportunity/v1"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /constituent/v1/constituents/search",
+      "name": "search_constituents",
+      "says": "Finds constituents by name, email, phone or lookup ID.",
+      "query": [
+        "search_text",
+        "search_field",
+        "strict_search",
+        "include_inactive",
+        "fundraiser_status",
+        "limit",
+        "offset"
+      ]
+    },
+    {
+      "op": "GET /constituent/v1/constituents",
+      "name": "list_constituents",
+      "says": "Lists constituents; narrows by constituent code, list, postal code or change date.",
+      "query": [
+        "constituent_code",
+        "list_id",
+        "postal_code",
+        "include_inactive",
+        "include_deceased",
+        "date_added",
+        "last_modified",
+        "sort_token",
+        "sort",
+        "limit",
+        "offset"
+      ]
+    },
+    {
+      "op": "GET /constituent/v1/constituents/{constituent_id}",
+      "name": "get_constituent",
+      "says": "Returns one constituent: name, type, primary address, email and phone."
+    },
+    {
+      "op": "GET /constituent/v1/constituents/{constituent_id}/givingsummary/lifetimegiving",
+      "name": "get_lifetime_giving",
+      "says": "Returns a constituent's lifetime giving totals."
+    },
+    {
+      "op": "GET /constituent/v1/constituents/{constituent_id}/relationships",
+      "name": "list_relationships",
+      "says": "Lists a constituent's relationships to people and organizations.",
+      "query": ["limit", "offset"]
+    },
+    {
+      "op": "GET /constituent/v1/constituents/{constituent_id}/educations",
+      "name": "list_educations",
+      "says": "Lists a constituent's education records: schools, class years and degrees."
+    },
+    {
+      "op": "GET /constituent/v1/constituents/{constituent_id}/constituentcodes",
+      "name": "list_constituent_codes",
+      "says": "Lists a constituent's codes, such as Alumni, Parent or Board Member."
+    },
+    {
+      "op": "GET /constituent/v1/constituents/{constituent_id}/notes",
+      "name": "list_notes",
+      "says": "Lists the notes recorded on a constituent."
+    },
+    {
+      "op": "GET /constituent/v1/constituents/{constituent_id}/actions",
+      "name": "list_actions",
+      "says": "Lists a constituent's actions: calls, meetings, tasks and other contacts."
+    },
+    {
+      "op": "GET /gift/v1/gifts",
+      "name": "list_gifts",
+      "says": "Lists gifts; narrows by constituent, date, amount, type, fund, campaign or appeal.",
+      "query": [
+        "constituent_id",
+        "start_gift_date",
+        "end_gift_date",
+        "start_gift_amount",
+        "end_gift_amount",
+        "gift_type",
+        "fund_id",
+        "campaign_id",
+        "appeal_id",
+        "list_id",
+        "last_modified",
+        "sort_token",
+        "sort",
+        "limit",
+        "offset"
+      ]
+    },
+    {
+      "op": "GET /gift/v1/gifts/{gift_id}",
+      "name": "get_gift",
+      "says": "Returns one gift: amount, date, type, splits across funds, and soft credits."
+    },
+    {
+      "op": "GET /opportunity/v1/opportunities",
+      "name": "list_opportunities",
+      "says": "Lists major-gift opportunities; narrows to one constituent or by text.",
+      "query": [
+        "constituent_id",
+        "search_text",
+        "include_inactive",
+        "list_id",
+        "last_modified",
+        "limit",
+        "offset"
+      ]
+    },
+    {
+      "op": "GET /opportunity/v1/opportunities/{opportunity_id}",
+      "name": "get_opportunity",
+      "says": "Returns one opportunity: ask and expected amounts, status, purpose and fundraisers."
+    },
+    {
+      "op": "GET /fundraising/v1/campaigns",
+      "name": "list_campaigns",
+      "says": "Lists fundraising campaigns.",
+      "query": ["include_inactive", "limit", "offset"]
+    },
+    {
+      "op": "GET /fundraising/v1/funds",
+      "name": "list_funds",
+      "says": "Lists funds that gifts are designated to.",
+      "query": ["include_inactive", "limit", "offset"]
+    }
+  ]
+}

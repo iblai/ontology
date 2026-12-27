@@ -7,9 +7,9 @@ platform, engine or runtime yet. Demo mode (`NEXT_PUBLIC_DEMO=1`) still serves t
 
 ## What it is
 
-One ontology of the institution. Connect the systems a campus already runs, dissect them into
+One ontology of the organization. Connect the systems it already runs, dissect them into
 business terms and relationships, certify the result, and publish it as MCP servers that agents
-call with the authentication and allowed origins the institution chooses. Data stays on the
+call with the authentication and allowed origins the organization chooses. Data stays on the
 platform's server: the client's own machine, which also serves the console.
 
 Vendor engines underneath are implementation details and never appear in the UI:

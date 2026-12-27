@@ -3,11 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listApis, type StoredApi } from "./apis";
 import type { Caller } from "./dm";
 import { HostError } from "./errors";
+import { readEnv } from "./files";
 import type { Scope } from "./grants";
 import { callLocal } from "./local";
 import {
   PROTOCOL_VERSION,
   RPC,
+  asText,
   checkRate,
   handleMessage,
   hostAllowed,
@@ -68,6 +70,7 @@ const serving: Serving = {
   files: [],
   signed: {},
   dollars: {},
+  texts: {},
 };
 
 const scope = (held: Partial<Scope>): Scope => ({
@@ -306,6 +309,7 @@ describe("a filesystem’s toolset", () => {
     files: ["docs-files"],
     signed: {},
     dollars: {},
+    texts: {},
   };
   const ask = (held: Partial<Scope>, message: object) =>
     handleMessage(
@@ -317,10 +321,12 @@ describe("a filesystem’s toolset", () => {
     return (reply as { result: { tools: { name: string }[] } }).result.tools.map((t) => t.name);
   };
 
-  it("lists its two tools without the runtime, and one of them held by name", async () => {
+  it("lists its four tools without the runtime, and one of them held by name", async () => {
     expect(await listed({ toolsets: ["docs-files"] })).toEqual([
       "docs_list_files",
       "docs_read_file",
+      "docs_find_files",
+      "docs_search_files",
     ]);
     expect(await listed({ tools: ["docs_read_file"] })).toEqual(["docs_read_file"]);
     expect(ensureRunning).not.toHaveBeenCalled();
@@ -343,6 +349,7 @@ describe("tools/list", () => {
     files: [],
     signed: {},
     dollars: {},
+    texts: {},
   };
   const names = async () => {
     const reply = await handleMessage({ ...ctx, serving: own }, { id: 1, method: "tools/list" });
@@ -365,6 +372,7 @@ describe("an OAuth API’s tool", () => {
     files: [],
     signed: { canvas_list_courses: "canvas" },
     dollars: {},
+    texts: {},
   };
   const api: StoredApi = {
     name: "canvas",
@@ -469,6 +477,28 @@ describe("an OAuth API’s tool", () => {
     expect(said(await call({})).content[0].text).toBe("saw ********");
   });
 
+  it("is called with an OAuth 1.0a header made for each call, and asks for no token", async () => {
+    vi.mocked(listApis).mockResolvedValue([
+      { ...api, oauth: { ...api.oauth!, grant: "oauth1", tokenUrl: "", clientId: "ck-1" } },
+    ]);
+    vi.mocked(readEnv).mockResolvedValue({ CANVAS_OAUTH_CLIENT_SECRET: "cs-secret" });
+    try {
+      await call({ Authorization: "Bearer mine" });
+      await call({});
+    } finally {
+      vi.mocked(readEnv).mockResolvedValue({});
+    }
+    expect(tokenFor).not.toHaveBeenCalled();
+    const sent = vi.mocked(callTool).mock.calls.map((c) => String(c[3].Authorization));
+    for (const header of sent) {
+      expect(header).toMatch(/^OAuth oauth_consumer_key="ck-1", oauth_token="", oauth_nonce="/);
+      expect(header).toContain('oauth_signature_method="PLAINTEXT"');
+      expect(header).toContain('oauth_signature="cs-secret%26"');
+    }
+    const nonce = (header: string) => /oauth_nonce="([^"]+)"/.exec(header)?.[1];
+    expect(nonce(sent[0])).not.toBe(nonce(sent[1]));
+  });
+
   it("leaves another tool’s arguments as they came", async () => {
     const plain = { ...signed, signed: {} };
     const params = { name: "canvas_list_courses", arguments: { Authorization: "Bearer mine" } };
@@ -486,6 +516,7 @@ describe("a tool whose query names start with $", () => {
     files: [],
     signed: { outlook_list_messages: "outlook" },
     dollars: { outlook_list_messages: ["$filter", "$top"] },
+    texts: {},
   };
   const api: StoredApi = {
     name: "outlook",
@@ -560,6 +591,7 @@ describe("a tool whose query names start with $", () => {
       members: { "outlook-reads": ["constructor"] },
       signed: {},
       dollars: {},
+      texts: {},
     };
     const params = { name: "constructor", arguments: { a: "1" } };
     await handleMessage({ ...ctx, serving: own }, { id: 1, method: "tools/call", params });
@@ -571,5 +603,74 @@ describe("a tool whose query names start with $", () => {
     const plain = { ...graph, signed: {}, dollars: {} };
     await call({ filter: "x", $top: "2" }, plain);
     expect(vi.mocked(callTool).mock.calls[0][3]).toEqual({ filter: "x", $top: "2" });
+  });
+});
+
+describe("a number or boolean sent for a parameter the runtime takes as text", () => {
+  const names = ["retmax", "term", "flag", "page", "id"];
+
+  it("is written as the text the URL carries; a string is left as it is", () => {
+    expect(asText({ term: "asthma", retmax: 2, flag: true, page: "3" }, names)).toEqual({
+      term: "asthma",
+      retmax: "2",
+      flag: "true",
+      page: "3",
+    });
+    expect(asText({ flag: false }, names)).toEqual({ flag: "false" });
+  });
+
+  it("keeps a float, a negative and a large integer as plain digits", () => {
+    expect(asText({ retmax: 2.5, page: -7, id: 0 }, names)).toEqual({
+      retmax: "2.5",
+      page: "-7",
+      id: "0",
+    });
+    expect(asText({ id: 9007199254740991 }, names)).toEqual({ id: "9007199254740991" });
+    expect(asText({ id: 1e21 }, names)).toEqual({ id: "1000000000000000000000" });
+    expect(asText({ id: 123456789e15 }, names).id).not.toMatch(/e/i);
+  });
+
+  it("leaves null, an array and an object as the caller sent them", () => {
+    const args = { retmax: null, term: ["a"], page: { n: 1 } };
+    expect(asText(args, names)).toEqual(args);
+  });
+
+  it("changes only the declared names, adds none and keeps the caller's object", () => {
+    const args = { body: { n: 1 }, count: 5 };
+    const sent = asText(args, names);
+    expect(sent).toBe(args);
+    expect(asText({ retmax: 2 }, ["retmax", "absent"])).toEqual({ retmax: "2" });
+    const own = asText({ retmax: 2 }, ["constructor", "retmax"]);
+    expect(Object.keys(own)).toEqual(["retmax"]);
+  });
+});
+
+describe("a tools/call with a number for a text query value", () => {
+  const pubmed: Serving = {
+    draft: { toolsets: ["pubmed-reads"], auth: { platform: true }, origins: [], hosts: [] },
+    members: { "pubmed-reads": ["pubmed_search_articles"] },
+    writes: [],
+    files: [],
+    signed: {},
+    dollars: {},
+    texts: { pubmed_search_articles: ["term", "retmax"] },
+  };
+
+  beforeEach(() => {
+    vi.mocked(callTool).mockReset();
+    vi.mocked(callTool).mockResolvedValue({ content: [{ type: "text", text: "{}" }] });
+  });
+
+  it("reaches the runtime as text, and a body value keeps its JSON type", async () => {
+    const params = {
+      name: "pubmed_search_articles",
+      arguments: { term: "asthma", retmax: 2, body: { limit: 3 } },
+    };
+    await handleMessage({ ...ctx, serving: pubmed }, { id: 1, method: "tools/call", params });
+    expect(vi.mocked(callTool).mock.calls[0][3]).toEqual({
+      term: "asthma",
+      retmax: "2",
+      body: { limit: 3 },
+    });
   });
 });

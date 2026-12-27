@@ -1,0 +1,236 @@
+{
+  "id": "factset",
+  "name": "FactSet",
+  "abbr": "FS",
+  "color": "#005DA2",
+  "baseUrl": "https://api.factset.com/content",
+  "example": "https://api.factset.com/content",
+  "hint": "An API key made in the FactSet Developer Portal for a machine or serial account entitled to Fundamentals and Global Prices, given as the Base64 of USERNAME-SERIAL:API-KEY.",
+  "auth": {
+    "header": "Authorization: Basic "
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/factset/enterprise-sdk/main/specs/FactSetFundamentals.v2.yaml",
+      "version": "2.5.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/factset/enterprise-sdk/main/specs/FactSetGlobalPrices.v1.yaml",
+      "version": "1.12.0"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "get_fundamentals",
+      "method": "GET",
+      "path": "/factset-fundamentals/v2/fundamentals",
+      "description": "Returns FactSet Fundamentals values (e.g. FF_SALES, FF_EPS) for up to a few hundred securities over fiscal periods; ids are tickers, CUSIPs, SEDOLs, ISINs or FactSet IDs, periodicity ANN, QTR, SEMI, LTM and so on.",
+      "query": [
+        "ids",
+        "metrics",
+        "periodicity",
+        "fiscalPeriodStart",
+        "fiscalPeriodEnd",
+        "currency",
+        "updateType"
+      ],
+      "notes": {
+        "ids": "Returns a list of security identifiers. Accepted ID types include Market Tickers, SEDOLs, ISINs, CUSIPs, or FactSet Permanent Ids.<p>ids limit = 250 IDs per non-batch request (1 metric per ID, for 1 day) and 2000 IDs per batch request (1 metric per ID, for 1 day)</p> *<p>Make note, GET Method URL re",
+        "metrics": "Requested List of Financial Statement Items or Ratios. Use `/metrics` endpoint for a complete list of available FF_* metric items. <p>*When requesting multiple metrics, you cannot mix metric data types (e.g. strings and floats). Please use /metrics endpoints for context on metric dataType to avoid n",
+        "periodicity": "Periodicity or frequency of the fiscal periods, where * **ANN** = Annual - Original, * **ANN_R** = Annual - Latest - *Includes Restatements*, * **QTR** = Quarterly - Original, * **QTR_R** = Quarterly - Latest - *Includes Restatements*, * **SEMI** = Semi-Annual, * **SEMI_R** = Semi-Annual - Latest - ",
+        "fiscalPeriodStart": "The fiscal period start expressed as YYYY-MM-DD. Calendar date that will fall back to the most recent completed period during resolution.",
+        "fiscalPeriodEnd": "The fiscal period end expressed YYYY-MM-DD. Calendar date that will fall back to the most recently completed period during resolution.",
+        "currency": "Currency code for currency values. For a list of currency ISO codes, visit Online Assistant Page [OA1470](https://my.apps.factset.com/oa/pages/1470). Giving input as `DOC` would give the values in reporting currency for the requested ids.",
+        "updateType": "Update Status Flag: * **RP** = Include preliminary data, * **RF** = Only final data"
+      }
+    },
+    {
+      "name": "list_metrics",
+      "method": "GET",
+      "path": "/factset-fundamentals/v2/metrics",
+      "description": "Lists the available Fundamentals metrics and ratios with their codes, categories and data types; use it to find the metric codes get_fundamentals takes.",
+      "query": ["category", "subcategory", "metricDataType", "pitDataItems"],
+      "notes": {
+        "category": "Filters the list of FF_* metrics by major category - * **INCOME_STATEMENT** = Income Statement line items, such as Sales, Gross Profit, Net Income. * **BALANCE_SHEET** = Balance Sheet line items, such as Assets, Liabilities, and Shareholders Equity. * **CASH_FLOW** = Cash Flow Statement line items, ",
+        "subcategory": "Sub-Category Filter for the Primary Category Requested. Choose a related sub-category for the Category requested- * **INCOME_STATEMENT** - INCOME_STATEMENT, NON-OPERATING, PER_SHARE, SUPPLEMENTAL, EXPENSES, OPERATING_COST, NON-RECURRING_ITEMS, REVENUES, OTHER * **BALANCE_SHEET** - ASSETS, BALANCE_SH",
+        "metricDataType": "Returns general data type of the metrics like integer, float or strings. When left blank, metrics with all data types would be returned.",
+        "pitDataItems": "Filters the list of metrics based on whether they are available for Point-in-Time (PIT) historical data. * `true` - Returns metrics that are available in PIT datasets. These metrics can be used in the `/point-in-time` endpoint. * `false` (default) - Returns metrics that are available in non-PIT data"
+      }
+    },
+    {
+      "name": "get_segments",
+      "method": "GET",
+      "path": "/factset-fundamentals/v2/segments",
+      "description": "Returns business or geographic segment data (e.g. sales by segment) for securities over fiscal periods.",
+      "query": [
+        "ids",
+        "metrics",
+        "segmentType",
+        "periodicity",
+        "fiscalPeriodStart",
+        "fiscalPeriodEnd"
+      ],
+      "notes": {
+        "ids": "Returns a list of security identifiers. Accepted ID types include Market Tickers, SEDOLs, ISINs, CUSIPs, or FactSet Permanent Ids.<p>ids limit = 250 IDs per non-batch request (1 metric per ID, for 1 day) and 2000 IDs per batch request (1 metric per ID, for 1 day)</p> *<p>Make note, GET Method URL re",
+        "metrics": "Metrics are the data items available for business and geographic segments, where * **SALES** = Sales/Revenue - Total revenues from the business line/geographic region, * **OPINC** = Operating Income/Loss - Operating income generated from the business line/geographic region, * **ASSETS** = Total asse",
+        "segmentType": "Segment type for the metrics, where * **BUS** = Business, * **GEO** = Geographic",
+        "periodicity": "Periodicity or frequency of the fiscal periods, where * **ANN** = Annual - Original, * **ANN_R** = Annual - Latest - *Includes Restatements*",
+        "fiscalPeriodStart": "The fiscal period start expressed as YYYY-MM-DD. Calendar date that will fall back to the most recent completed period during resolution.",
+        "fiscalPeriodEnd": "The fiscal period end expressed YYYY-MM-DD. Calendar date that will fall back to the most recently completed period during resolution."
+      }
+    },
+    {
+      "name": "get_financial_statement",
+      "method": "GET",
+      "path": "/factset-fundamentals/v2/company-reports/financial-statement",
+      "description": "Returns one company's balance sheet, income statement or cash flow statement as reported lines, by period.",
+      "query": ["id", "statementType", "periodicity", "currency", "updateType", "limit"],
+      "notes": {
+        "id": "The requested security identifier. Accepted ID types include Market Ticker, SEDOL, ISIN, CUSIP, or FactSet Permanent Id.",
+        "statementType": "The type of financial statement being requested.",
+        "periodicity": "Periodicity or frequency of the fiscal periods, where * **ANN** = Annual - Original, * **ANN_R** = Annual - Latest - *Includes Restatements*, * **QTR** = Quarterly - Original, * **QTR_R** = Quarterly - Latest - *Includes Restatements*, * **SEMI** = Semi-Annual, * **SEMI_R** = Semi-Annual - Latest - ",
+        "currency": "Currency code for currency values. For a list of currency ISO codes, visit Online Assistant Page [OA1470](https://my.apps.factset.com/oa/pages/1470). Giving input as `DOC` would give the values in reporting currency for the requested ids.",
+        "updateType": "Update Status Flag: * **RP** = Include preliminary data, * **RF** = Only final data",
+        "limit": "The time period for the returned data. Within range of 1 to 100. If not specified default will be 4."
+      }
+    },
+    {
+      "name": "get_company_profile",
+      "method": "GET",
+      "path": "/factset-fundamentals/v2/company-reports/profile",
+      "description": "Returns company profile information (name, description, sector, industry, address and key figures) for a list of identifiers.",
+      "query": ["ids"],
+      "notes": {
+        "ids": "The requested list of security identifiers. Accepted ID types include Market Tickers, SEDOL, ISINs, CUSIPs, or FactSet Permanent Ids. <p>***ids limit** = 50 per request*</p>"
+      }
+    },
+    {
+      "name": "get_company_fundamentals",
+      "method": "GET",
+      "path": "/factset-fundamentals/v2/company-reports/fundamentals",
+      "description": "Returns a standard set of company fundamentals (valuation, profitability and per-share figures) for a list of identifiers.",
+      "query": ["ids", "currency", "periodicity"],
+      "notes": {
+        "ids": "The requested list of security identifiers. Accepted ID types include Market Tickers, SEDOL, ISINs, CUSIPs, or FactSet Permanent Ids. <p>***ids limit** = 50 per request*</p>",
+        "currency": "Currency code for currency values. For a list of currency ISO codes, visit Online Assistant Page [OA1470](https://my.apps.factset.com/oa/pages/1470). Giving input as `DOC` would give the values in reporting currency for the requested ids.",
+        "periodicity": "Periodicity or frequency of the fiscal periods. If omitted, will return the latest available data irrespective of the periodicity. * **ANN** = Annual - Original, * **QTR** = Quarterly - Original * **SEMI** = Semi-Annual"
+      }
+    },
+    {
+      "name": "get_prices",
+      "method": "GET",
+      "path": "/factset-global-prices/v1/prices",
+      "description": "Returns end-of-day open, high, low, close, volume and related fields for securities between startDate and endDate at a chosen frequency.",
+      "query": [
+        "ids",
+        "fields",
+        "startDate",
+        "endDate",
+        "frequency",
+        "calendar",
+        "currency",
+        "adjust",
+        "precision"
+      ],
+      "notes": {
+        "ids": "The requested list of security identifiers. Accepted ID types include Market Tickers, SEDOL, ISINs, CUSIPs, or FactSet Permanent IDs. **IDs limit** = 500 per non-batch request / 2000 per batch request for a single day and 50 per multi-day request for both batch and non-batch. The number of unique cu",
+        "fields": "Request available pricing data fields to be included in the response. Default is all fields. All responses will include the _fsymId_, _date_, and _currency_ fields. |field|description| |---|---| |price|Closing Price| |priceOpen|Opening Price| |priceHigh|High Price| |priceLow|Low Price| |volume|Volum",
+        "startDate": "The start date requested for a given date range in **YYYY-MM-DD** format. The input start date must be before the input end date. Future dates (T+1) are not accepted in this endpoint.",
+        "endDate": "The end date requested for a given date range in **YYYY-MM-DD** format. The input end date must be after the input start date. Future dates (T+1) are not accepted in this endpoint.",
+        "frequency": "Controls the display frequency of the data returned. * **D** = Daily * **AD** = Actual Daily * **W** = Weekly, based on the last day of the week of the start date. * **M** = Monthly, based on the last trading day of the month. * **AM** = Monthly, based on the start date (e.g., if the start date is J",
+        "calendar": "Calendar of data returned. SEVENDAY includes weekends.",
+        "currency": "Currency code for adjusting prices. Default is Local. For a list of currency ISO codes, visit [Online Assistant Page 1470](https://oa.apps.factset.com/pages/1470).",
+        "adjust": "Controls the split and spinoff adjustments for the prices. * **SPLIT** = Split ONLY Adjusted. This is used by default. * **SPLIT_SPINOFF** = Splits and Spinoff Adjusted. * **DIV_SPIN_SPLITS** = Dividend adjustments, Spinoff, and Splits combined. * **UNSPLIT** = No Adjustments.",
+        "precision": "Specifies the number of decimal places for price fields in the response."
+      }
+    },
+    {
+      "name": "get_returns",
+      "method": "GET",
+      "path": "/factset-global-prices/v1/returns",
+      "description": "Returns total returns for securities over a date range at a chosen frequency, with or without dividends reinvested.",
+      "query": ["ids", "startDate", "endDate", "frequency", "currency", "dividendAdjust"],
+      "notes": {
+        "ids": "The requested list of security identifiers. Accepted ID types include Market Tickers, SEDOL, ISINs, CUSIPs, or FactSet Permanent IDs.<p>***IDs limit** = 50 per non-batch request and 1000 per batch request*</p> *<p>Make note, GET Method URL request lines are also limited to a total length of 8192 byt",
+        "startDate": "The start date requested for a given date range in **YYYY-MM-DD** format. The input start date must be before the input end date. Future dates (T+1) are not accepted in this endpoint.",
+        "endDate": "The end date requested for a given date range in **YYYY-MM-DD** format. The input end date must be after the input start date. Future dates (T+1) are not accepted in this endpoint.",
+        "frequency": "Controls the display frequency of the data returned. * **D** = Daily * **AD** = Actual Daily * **W** = Weekly, based on the last day of the week of the start date. * **M** = Monthly, based on the last trading day of the month. * **AM** = Monthly, based on the start date (e.g., if the start date is J",
+        "currency": "Currency code for adjusting prices. Default is Local. For a list of currency ISO codes, visit [Online Assistant Page 1470](https://oa.apps.factset.com/pages/1470).",
+        "dividendAdjust": "Controls the dividend reinvestment for the returns calculation. * **PRICE** = Price Change - Dividends Excluded. * **EXDATE** = Simple Return - Dividends Received on exdate but not reinvested. * **PAYDATE** = Simple Return - Dividends Received on paydate but not reinvested. * **EXDATE_C** = Compound"
+      }
+    },
+    {
+      "name": "get_corporate_actions",
+      "method": "GET",
+      "path": "/factset-global-prices/v1/corporate-actions",
+      "description": "Returns corporate actions (dividends, splits, spin-offs, rights issues and distributions) for securities between startDate and endDate.",
+      "query": [
+        "ids",
+        "eventCategory",
+        "fields",
+        "startDate",
+        "endDate",
+        "currency",
+        "cancelledDividend"
+      ],
+      "notes": {
+        "ids": "The requested list of security identifiers. Accepted ID types include Market Tickers, SEDOL, ISINs, CUSIPs, or FactSet Permanent IDs.<p>***IDs limit** = 50 per non-batch request and 1000 per batch request*</p> *<p>Make note, GET Method URL request lines are also limited to a total length of 8192 byt",
+        "eventCategory": "Selects the Event Category to include in the response. * **CASH_DIVS** = Cash Dividends * **STOCK_DIST** = Stock Distributions * **SPINOFFS** = Spin Offs * **RIGHTS** = Rights Issue * **SPLITS** = Splits * **ALL** = Returns all Event Types. If omitted, the service will default to ALL.",
+        "fields": "Request available Corporate Actions data fields to be included in the response. Default is all fields. _fsymId_, _effectiveDate_, _eventTypeCode_ and _requestId_ are always included. |field|description| |---|---| |fsymId|Factset Regional Security Identifier| |eventTypeCode|Character code that denote",
+        "startDate": "The start date requested for a given date range in **YYYY-MM-DD** format. In the context of corporate actions, this filters the response to only include events within the date range. The frequency between the startDate and endDate is always set to the \"event\" frequency- meaning the service will retu",
+        "endDate": "The end date requested for a given date range in **YYYY-MM-DD** format. In the context of corporate actions, this filters the response to only include events within the date range. The frequency between the startDate and endDate is always set to the \"event\" frequency- meaning the service will return",
+        "currency": "Currency code for adjusting prices. Default is Local. For a list of currency ISO codes, visit [Online Assistant Page 1470](https://oa.apps.factset.com/pages/1470).",
+        "cancelledDividend": "The cancelled dividend returns the dividend details whether they are cancelled or active."
+      }
+    },
+    {
+      "name": "get_annualized_dividends",
+      "method": "GET",
+      "path": "/factset-global-prices/v1/annualized-dividends",
+      "description": "Returns each security's indicated annualized dividend.",
+      "query": ["ids", "currency"],
+      "notes": {
+        "ids": "The requested list of security identifiers. Accepted ID types include Market Tickers, SEDOL, ISINs, CUSIPs, or FactSet Permanent IDs.<p>***IDs limit** = 50 per non-batch request and 1000 per batch request*</p> *<p>Make note, GET Method URL request lines are also limited to a total length of 8192 byt",
+        "currency": "Currency code for adjusting prices. Default is Local. For a list of currency ISO codes, visit [Online Assistant Page 1470](https://oa.apps.factset.com/pages/1470)."
+      }
+    },
+    {
+      "name": "get_shares_outstanding",
+      "method": "GET",
+      "path": "/factset-global-prices/v1/security-shares",
+      "description": "Returns shares outstanding for securities between startDate and endDate.",
+      "query": ["ids", "startDate", "endDate", "frequency", "calendar"],
+      "notes": {
+        "ids": "The requested list of security identifiers. Accepted ID types include Market Tickers, SEDOL, ISINs, CUSIPs, or FactSet Permanent IDs.<p>***IDs limit** = 50 per non-batch request and 1000 per batch request*</p> *<p>Make note, GET Method URL request lines are also limited to a total length of 8192 byt",
+        "startDate": "The start date requested for a given date range in **YYYY-MM-DD** format. The input start date must be before the input end date. Future dates (T+1) are not accepted in this endpoint.",
+        "endDate": "The end date requested for a given date range in **YYYY-MM-DD** format. The input end date must be after the input start date. Future dates (T+1) are not accepted in this endpoint.",
+        "frequency": "Controls the display frequency of the data returned. * **D** = Daily * **AD** = Actual Daily * **W** = Weekly, based on the last day of the week of the start date. * **M** = Monthly, based on the last trading day of the month. * **AM** = Monthly, based on the start date (e.g., if the start date is J",
+        "calendar": "Calendar of data returned. SEVENDAY includes weekends."
+      }
+    },
+    {
+      "name": "get_market_value",
+      "method": "GET",
+      "path": "/factset-global-prices/v1/market-value",
+      "description": "Returns the current market value (capitalisation) of securities.",
+      "query": ["ids"],
+      "notes": {
+        "ids": "The requested list of security identifiers. Accepted ID types include Market Tickers, SEDOL, ISINs, CUSIPs, or FactSet Permanent IDs.<p>***IDs limit** = 50 per non-batch request and 400 per batch request*</p> *<p>Make note, GET Method URL request lines are also limited to a total length of 8192 byte"
+      }
+    },
+    {
+      "name": "get_corporate_action_calendar",
+      "method": "GET",
+      "path": "/factset-global-prices/v1/calendar/corporate-actions",
+      "description": "Returns the event calendar of upcoming and past corporate actions for securities or exchanges between startDate and endDate.",
+      "query": ["ids", "startDate", "endDate", "eventCategories", "exchanges"],
+      "notes": {
+        "ids": "The requested list of security identifiers. Accepted ID types include Market Tickers, SEDOL, ISINs, CUSIPs, or FactSet Permanent IDs. If not specified, the data related to all the IDs is returned.",
+        "startDate": "The start date requested for a given date range in **YYYY-MM-DD** format. If both start and end dates are omitted, the API will return data for the current week starting from Monday.",
+        "endDate": "The end date requested for a given date range in **YYYY-MM-DD** format. The max date range is 1 year for up to 100 identifiers. If IDs are more than 100 or omitted, the max range is restricted to 90 days.",
+        "eventCategories": "Select one or more Event Categories from the dropdown: - **CASH_DIVS:** Includes Dividends(DVC), Dividend with DRP Option(DVCD), Dividend Reinvestment(DRP) - **STOCK_DIST:** Includes Stock Dividend(DVS), Stock Dividend - Special(DVSS), Bonus(BNS), Bonus - Special(BNSS) - **SPINOFFS:** Includes Spin ",
+        "exchanges": "One or more exchange codes for which data is to be requested. When omitted, the data from all the supported exchanges is returned. See `/meta/exchanges` for available values."
+      }
+    }
+  ]
+}

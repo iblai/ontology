@@ -1,0 +1,38 @@
+{
+  "sector": "legal",
+  "name": "Legal",
+  "summary": "Law firms and legal departments: matters and billing, e-discovery, contracts and signatures.",
+  "systems": [
+    {
+      "system": "clio",
+      "clientId": "${CLIO_CLIENT_ID}",
+      "clientSecret": "${CLIO_SECRET}",
+      "refreshToken": "${CLIO_REFRESH_TOKEN}"
+    },
+    {
+      "system": "relativity",
+      "baseUrl": "${RELATIVITY_BASE_URL}",
+      "clientId": "${RELATIVITY_CLIENT_ID}",
+      "clientSecret": "${RELATIVITY_SECRET}"
+    },
+    {
+      "system": "everlaw",
+      "baseUrl": "${EVERLAW_BASE_URL}",
+      "key": "${EVERLAW_KEY}"
+    },
+    {
+      "system": "ironclad",
+      "baseUrl": "${IRONCLAD_BASE_URL}",
+      "clientId": "${IRONCLAD_CLIENT_ID}",
+      "clientSecret": "${IRONCLAD_SECRET}",
+      "key": "${IRONCLAD_KEY}"
+    },
+    {
+      "system": "docusign",
+      "baseUrl": "${DOCUSIGN_BASE_URL}",
+      "clientId": "${DOCUSIGN_CLIENT_ID}",
+      "clientSecret": "${DOCUSIGN_SECRET}",
+      "refreshToken": "${DOCUSIGN_REFRESH_TOKEN}"
+    }
+  ]
+}

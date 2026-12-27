@@ -28,10 +28,13 @@ function entered(ready: ReadyApi): HostApiInput {
   const endpoints = ready.endpoints.map((ep) => ({ ...ep, name: toolName(ready.id, ep.name) }));
   const base = { name: ready.id, baseUrl: ready.baseUrl || ready.example, endpoints };
   if ("header" in ready.auth) return { ...base, authHeader: `${ready.auth.header}key-123456` };
-  const { tokenExample, ...oauth } = ready.auth.oauth;
+  if ("query" in ready.auth) {
+    return { ...base, authHeader: "", authQuery: `${ready.auth.query}=key-123456` };
+  }
+  const { tokenExample, header, ...oauth } = ready.auth.oauth;
   return {
     ...base,
-    authHeader: "",
+    authHeader: header ? `${header}key-123456` : "",
     oauth: {
       ...oauth,
       tokenUrl: oauth.tokenUrl || tokenExample || "",
@@ -94,7 +97,21 @@ describe("the tiles’ logos", () => {
   });
 
   // Served from the console's origin, so one opened on its own must not run or fetch anything.
-  it.each(tiles.map((kind) => [kind.name, kind.logo ?? ""] as const))(
+  const vectors = tiles.filter((kind) => kind.logo?.endsWith(".svg"));
+  const rasters = tiles.filter((kind) => !kind.logo?.endsWith(".svg"));
+
+  // A PNG cannot run or fetch anything; it only has to be one, and small.
+  it.each(rasters.map((kind) => [kind.name, kind.logo ?? ""] as const))(
+    "%s’s is a small PNG",
+    (_name, logo) => {
+      const png = readFileSync(path.join(publicDir, logo));
+      expect(logo).toMatch(/\.png$/);
+      expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+      expect(png.length).toBeLessThan(10_000);
+    },
+  );
+
+  it.each(vectors.map((kind) => [kind.name, kind.logo ?? ""] as const))(
     "%s’s is a plain SVG",
     (_name, logo) => {
       const svg = readFileSync(path.join(publicDir, logo), "utf8");
@@ -119,7 +136,9 @@ describe("the setup steps behind the form’s ?", () => {
       const vendor =
         oauth?.tokenUrl === "https://oauth2.googleapis.com/token"
           ? "google"
-          : oauth?.tokenExample?.includes("login.microsoftonline.com")
+          : // Microsoft Graph only: the steps name Graph permissions, which a Dataverse tile has none of.
+            oauth?.tokenExample?.includes("login.microsoftonline.com") &&
+              oauth.scope === "https://graph.microsoft.com/.default"
             ? "microsoft"
             : undefined;
       const s = setup[id];

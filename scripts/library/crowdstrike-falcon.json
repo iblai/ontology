@@ -1,0 +1,192 @@
+{
+  "id": "crowdstrike-falcon",
+  "name": "CrowdStrike Falcon",
+  "abbr": "CS",
+  "color": "#FC0000",
+  "baseUrl": "",
+  "example": "https://api.crowdstrike.com",
+  "hint": "Your Falcon cloud's API address (api.crowdstrike.com for US-1, api.us-2, api.eu-1 or api.laggar.gcw for US-GOV-1) and an API client made on the API clients and keys page of the Falcon console, with Read scope only on Hosts, Host groups, Alerts, Vulnerabilities and, if licensed, Indicators and Actors (Falcon Intelligence).",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "/oauth2/token",
+      "clientAuth": "basic",
+      "scope": ""
+    }
+  },
+  "sources": [],
+  "pick": [],
+  "ask": ["get_alerts", "search_alerts", "get_network_address_history", "get_login_history"],
+  "extra": [
+    {
+      "name": "search_hosts",
+      "method": "GET",
+      "path": "/devices/combined/devices/v1",
+      "description": "Searches hosts by an FQL filter, e.g. platform_name:'Windows'+hostname:'WS*', and returns full host records: hostname, OS, agent version, IPs, last seen, policies and groups.",
+      "query": ["filter", "sort", "limit", "offset", "fields"],
+      "notes": {
+        "filter": "An FQL expression, e.g. hostname:'web-01' or last_seen:>='2026-12-01'.",
+        "sort": "A field and direction, e.g. hostname.asc or last_seen.desc; device_id.asc by default.",
+        "limit": "Records to return, 1 to 10000.",
+        "offset": "The next value from the previous call's meta.pagination; leave out on the first call.",
+        "fields": "Fields to return, comma-separated, e.g. hostname,device_id."
+      }
+    },
+    {
+      "name": "get_hosts",
+      "method": "GET",
+      "path": "/devices/entities/devices/v2",
+      "description": "Returns one host's full record by its host ID (device_id), as search_hosts gives it.",
+      "query": ["ids"],
+      "notes": {
+        "ids": "A host ID (device_id / aid); one per call."
+      }
+    },
+    {
+      "name": "get_online_state",
+      "method": "GET",
+      "path": "/devices/entities/online-state/v1",
+      "description": "Returns whether a host is online, offline or unknown.",
+      "query": ["ids"],
+      "notes": {
+        "ids": "A host ID (device_id / aid); one per call."
+      }
+    },
+    {
+      "name": "list_host_groups",
+      "method": "GET",
+      "path": "/devices/combined/host-groups/v1",
+      "description": "Lists host groups with their type, assignment rule and description; filter by FQL, e.g. name:'Servers'.",
+      "query": ["filter", "sort", "limit", "offset"],
+      "notes": {
+        "filter": "An FQL expression, e.g. name:'Servers'.",
+        "limit": "Records to return, 1 to 5000."
+      }
+    },
+    {
+      "name": "list_host_group_members",
+      "method": "GET",
+      "path": "/devices/combined/host-group-members/v1",
+      "description": "Lists the hosts in a host group, with their details.",
+      "query": ["id", "filter", "sort", "limit", "offset"],
+      "notes": {
+        "id": "The host group's ID, from list_host_groups.",
+        "limit": "Records to return, 1 to 5000."
+      }
+    },
+    {
+      "name": "search_alert_ids",
+      "method": "GET",
+      "path": "/alerts/queries/alerts/v2",
+      "description": "Searches alerts (endpoint detections and others) by an FQL filter or free text and returns their composite IDs, which get_alerts reads; up to 10000 by offset.",
+      "query": ["filter", "q", "sort", "limit", "offset", "include_hidden"],
+      "notes": {
+        "filter": "An FQL expression on alert fields, e.g. status:'new'+severity:>=70+product:'epp'.",
+        "q": "Text searched across all alert metadata.",
+        "sort": "A field and direction, e.g. created_timestamp|desc.",
+        "limit": "IDs to return, 100 by default, 10000 at most.",
+        "offset": "The first ID to return, from 0.",
+        "include_hidden": "true to include hidden alerts."
+      }
+    },
+    {
+      "name": "get_alerts",
+      "method": "POST",
+      "path": "/alerts/entities/alerts/v2",
+      "description": "Returns full alerts by their composite IDs: severity, tactic and technique, host, user, process tree, command line and status. Body: {\"composite_ids\": [\"…\"]}.",
+      "query": ["include_hidden"],
+      "notes": {
+        "include_hidden": "true to include hidden alerts."
+      }
+    },
+    {
+      "name": "search_alerts",
+      "method": "POST",
+      "path": "/alerts/combined/alerts/v1",
+      "description": "Searches alerts by an FQL filter and returns the full alerts, paged with an after token for large result sets. Body: {\"filter\": \"status:'new'+severity:>=70\", \"sort\": \"created_timestamp|desc\", \"limit\": 100, \"after\": \"…\"}.",
+      "query": []
+    },
+    {
+      "name": "get_network_address_history",
+      "method": "POST",
+      "path": "/devices/combined/devices/network-address-history/v1",
+      "description": "Returns the history of a host's IP and MAC addresses. Body: {\"ids\": [\"<host ID>\"]}.",
+      "query": []
+    },
+    {
+      "name": "get_login_history",
+      "method": "POST",
+      "path": "/devices/combined/devices/login-history/v2",
+      "description": "Returns recent interactive logins on up to ten hosts, with user and time. Body: {\"ids\": [\"<host ID>\"]}.",
+      "query": ["limit", "from", "to"],
+      "notes": {
+        "limit": "Logins to return, 1 to 100.",
+        "from": "The start of the window, inclusive.",
+        "to": "The end of the window, inclusive."
+      }
+    },
+    {
+      "name": "search_vulnerabilities",
+      "method": "GET",
+      "path": "/spotlight/combined/vulnerabilities/v1",
+      "description": "Searches Falcon Spotlight vulnerabilities on hosts by an FQL filter, e.g. status:'open'+cve.severity:'CRITICAL'; facet adds host, CVE and remediation details. A filter is required.",
+      "query": ["filter", "sort", "limit", "after", "facet"],
+      "notes": {
+        "filter": "Required. An FQL expression, e.g. status:'open'+cve.id:'CVE-2024-3400' or aid:'<host ID>'; wildcards are not supported.",
+        "sort": "e.g. updated_timestamp|asc.",
+        "limit": "Items to return, 100 by default, 5000 at most.",
+        "after": "The after token from the previous response's meta.pagination.",
+        "facet": "One of host_info, remediation, cve or evaluation_logic."
+      }
+    },
+    {
+      "name": "get_remediations",
+      "method": "GET",
+      "path": "/spotlight/entities/remediations/v2",
+      "description": "Returns a Spotlight remediation's details: the action to take, the patch or upgrade, and its reference.",
+      "query": ["ids"],
+      "notes": {
+        "ids": "A remediation ID, as search_vulnerabilities returns it with facet=remediation; one per call."
+      }
+    },
+    {
+      "name": "list_installed_patches",
+      "method": "GET",
+      "path": "/spotlight/combined/installed-patches/v1",
+      "description": "Lists the patches installed on hosts, and whether a reboot is required; filter by aid, hostname or reboot_required.",
+      "query": ["filter", "sort", "limit", "after"],
+      "notes": {
+        "filter": "An FQL expression on aid, cid, hostname or reboot_required, e.g. hostname:'web-01'.",
+        "sort": "hostname|asc or hostname|desc.",
+        "after": "The after token from the previous response."
+      }
+    },
+    {
+      "name": "search_indicators",
+      "method": "GET",
+      "path": "/intel/combined/indicators/v1",
+      "description": "Searches CrowdStrike threat-intelligence indicators (domains, IPs, hashes) with their malicious confidence, actors and malware families; needs a Falcon Intelligence subscription.",
+      "query": ["filter", "q", "sort", "limit", "offset", "include_deleted"],
+      "notes": {
+        "filter": "An FQL expression, e.g. indicator:'evil.example.com' or malicious_confidence:'high'.",
+        "q": "Text searched across all fields.",
+        "sort": "e.g. published_date|desc.",
+        "limit": "Indicators to return, 1 to 10000."
+      }
+    },
+    {
+      "name": "search_actors",
+      "method": "GET",
+      "path": "/intel/combined/actors/v1",
+      "description": "Searches CrowdStrike's threat-actor profiles: names, motivations, targeted industries and countries, first and last activity; needs a Falcon Intelligence subscription.",
+      "query": ["filter", "q", "sort", "limit", "offset", "fields"],
+      "notes": {
+        "filter": "An FQL expression, e.g. target_industries.value:'Education'.",
+        "q": "Text searched across all fields.",
+        "sort": "e.g. created_date|desc.",
+        "limit": "Actors to return, 1 to 5000.",
+        "fields": "Fields to return, or __full__ for every field; __basic__ by default."
+      }
+    }
+  ]
+}

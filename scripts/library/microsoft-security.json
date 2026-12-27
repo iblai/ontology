@@ -1,0 +1,77 @@
+{
+  "id": "microsoft-security",
+  "name": "Microsoft Defender & Sentinel",
+  "abbr": "Df",
+  "color": "#0078D4",
+  "baseUrl": "https://graph.microsoft.com/v1.0",
+  "example": "https://graph.microsoft.com/v1.0",
+  "hint": "An app registration in Microsoft Entra with these application permissions, admin-consented: SecurityAlert.Read.All, SecurityIncident.Read.All, ThreatHunting.Read.All, SecurityEvents.Read.All, AttackSimulation.Read.All, and SecurityIncident.ReadWrite.All for the write; the token address holds your directory ID.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "",
+      "tokenExample": "https://login.microsoftonline.com/your-directory-id/oauth2/v2.0/token",
+      "clientAuth": "body",
+      "scope": "https://graph.microsoft.com/.default"
+    }
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-sdk-powershell/main/openApiDocs/v1.0/Security.yml"
+    }
+  ],
+  "ask": ["run_hunting_query"],
+  "pick": [
+    {
+      "op": "GET /security/incidents",
+      "name": "list_incidents",
+      "says": "Lists Microsoft Defender XDR incidents, newest first, including Microsoft Sentinel’s once Sentinel is onboarded to the Defender portal; filter on status, severity, classification, determination, assignedTo, createdDateTime or lastUpdateDateTime, e.g. status eq 'active'; expand=alerts brings each incident’s alerts.",
+      "query": ["$filter", "$top", "$skip", "$count", "$expand"]
+    },
+    {
+      "op": "GET /security/incidents/{incident_id}",
+      "name": "get_incident",
+      "says": "Returns one incident: severity, status, classification, assignee, tags and its incidentWebUrl in the Defender portal; expand=alerts brings its alerts.",
+      "query": ["$expand"]
+    },
+    {
+      "op": "GET /security/alerts_v2",
+      "name": "list_alerts",
+      "says": "Lists alerts from the Defender products, and Sentinel once onboarded to the Defender portal, newest first; filter on status, severity, classification, determination, serviceSource, assignedTo, createdDateTime or lastUpdateDateTime, e.g. severity eq 'high'.",
+      "query": ["$filter", "$top", "$skip", "$count"]
+    },
+    {
+      "op": "GET /security/alerts_v2/{alert_id}",
+      "name": "get_alert",
+      "says": "Returns one alert with its evidence (devices, users, files, IPs, mailboxes), MITRE techniques and recommended actions."
+    },
+    {
+      "op": "POST /security/microsoft.graph.security.runHuntingQuery",
+      "name": "run_hunting_query",
+      "says": "Runs an advanced hunting query in KQL over the Defender XDR tables, and a Sentinel workspace’s tables given workspaceId; it changes nothing. Body: {\"Query\": \"DeviceProcessEvents | where InitiatingProcessFileName =~ 'powershell.exe' | take 10\", \"Timespan\": \"P7D\", \"workspaceId\"}; Timespan defaults to 30 days."
+    },
+    {
+      "op": "GET /security/secureScores",
+      "name": "list_secure_scores",
+      "says": "Lists the tenant’s daily Microsoft Secure Score snapshots, each with its current and maximum score and every control’s score.",
+      "query": ["$top", "$skip", "$filter"]
+    },
+    {
+      "op": "GET /security/secureScoreControlProfiles",
+      "name": "list_secure_score_controls",
+      "says": "Lists the Secure Score controls: what each checks, its maximum score, the threats it mitigates and how to implement it.",
+      "query": ["$top", "$filter"]
+    },
+    {
+      "op": "GET /security/attackSimulation/simulations",
+      "name": "list_attack_simulations",
+      "says": "Lists attack simulation training campaigns (simulated phishing) with their technique, status and launch and completion dates.",
+      "query": ["$filter", "$top", "$orderby", "$count", "$select"]
+    },
+    {
+      "op": "PATCH /security/incidents/{incident_id}",
+      "name": "update_incident",
+      "says": "Updates an incident’s triage fields, e.g. to assign or resolve it. Body: {\"status\": \"active\" | \"resolved\" | \"redirected\", \"assignedTo\", \"classification\": \"truePositive\" | \"falsePositive\" | \"informationalExpectedActivity\", \"determination\", \"customTags\": [], \"resolvingComment\"}."
+    }
+  ]
+}

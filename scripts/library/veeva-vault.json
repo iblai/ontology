@@ -1,0 +1,200 @@
+{
+  "id": "veeva-vault",
+  "name": "Veeva Vault",
+  "abbr": "VV",
+  "color": "#F7931D",
+  "baseUrl": "",
+  "example": "https://myvault.veevavault.com/api/v26.3",
+  "hint": "Your Vault's address with the API version (https://{vault}.veevavault.com/api/v26.3) and an API access token (it starts veeva-vault-) generated for a dedicated integration user with API access and read permissions.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "sources": [],
+  "pick": [],
+  "ask": ["query"],
+  "extra": [
+    {
+      "name": "query",
+      "method": "POST",
+      "path": "/query",
+      "description": "Runs a Vault Query Language (VQL) query and returns the matching records, e.g. q=SELECT id, name__v, status__v FROM documents WHERE type__v = 'Standard Operating Procedure' or SELECT id, name__v FROM product__v; no body is needed. Results page through next_page URLs in responseDetails.",
+      "query": ["q"],
+      "notes": {
+        "q": "A VQL query of up to 50,000 characters, e.g. SELECT id, name__v FROM documents. Sent as a query parameter."
+      }
+    },
+    {
+      "name": "get_document",
+      "method": "GET",
+      "path": "/objects/documents/{doc_id}",
+      "description": "Returns all metadata of a document's latest version: name, type, lifecycle, status, version numbers, owner and every field.",
+      "query": [],
+      "notes": {
+        "doc_id": "The document id field value."
+      }
+    },
+    {
+      "name": "list_document_versions",
+      "method": "GET",
+      "path": "/objects/documents/{doc_id}/versions",
+      "description": "Lists every version of a document, each with its major and minor version number and a link to it.",
+      "query": [],
+      "notes": {
+        "doc_id": "The document id field value."
+      }
+    },
+    {
+      "name": "get_document_version_text",
+      "method": "GET",
+      "path": "/objects/documents/{doc_id}/versions/{major_version}/{minor_version}/text",
+      "description": "Returns the plain text of one document version.",
+      "query": [],
+      "notes": {
+        "doc_id": "The document id field value.",
+        "major_version": "The document major_version_number__v field value.",
+        "minor_version": "The document minor_version_number__v field value."
+      }
+    },
+    {
+      "name": "list_document_relationships",
+      "method": "GET",
+      "path": "/objects/documents/{doc_id}/versions/{major_version}/{minor_version}/relationships",
+      "description": "Lists all relationships of one document version, such as supporting documents and references, with the target document and version.",
+      "query": [],
+      "notes": {
+        "doc_id": "The document id field value.",
+        "major_version": "The document major_version_number__v field value.",
+        "minor_version": "The document minor_version_number__v field value."
+      }
+    },
+    {
+      "name": "list_document_annotations",
+      "method": "GET",
+      "path": "/objects/documents/{doc_id}/versions/{major_version}/{minor_version}/annotations",
+      "description": "Lists the annotations on one document version (notes, links, anchors and more; replies only when asked), needing View Content permission on it.",
+      "query": ["annotation_types", "limit", "offset", "pagination_id"],
+      "notes": {
+        "doc_id": "The document id field value.",
+        "major_version": "The document major_version_number__v field value.",
+        "minor_version": "The document minor_version_number__v field value.",
+        "annotation_types": "Comma-separated types, e.g. note__sys,anchor__sys; omitted means all types except reply__sys.",
+        "limit": "Records per page, 1 to 500; defaults to 500.",
+        "offset": "Offset from the first record, for paging.",
+        "pagination_id": "The identifier Vault returned for a paginated result."
+      }
+    },
+    {
+      "name": "get_document_audit_trail",
+      "method": "GET",
+      "path": "/objects/documents/{doc_id}/audittrail",
+      "description": "Returns the complete audit history of one document, optionally between start_date and end_date and for chosen events.",
+      "query": ["start_date", "end_date", "events"],
+      "notes": {
+        "doc_id": "The document ID for which to retrieve audit history.",
+        "start_date": "YYYY-MM-DDTHH:MM:SSZ, e.g. 2018-01-15T07:00:00Z; defaults to the Vault's creation date.",
+        "end_date": "YYYY-MM-DDTHH:MM:SSZ; defaults to today.",
+        "events": "Comma-separated, case-sensitive audit events, e.g. WorkflowCompletion,TaskAssignment; omitted means all."
+      }
+    },
+    {
+      "name": "list_document_types",
+      "method": "GET",
+      "path": "/metadata/objects/documents/types",
+      "description": "Lists all document types, the top level of the Type > Subtype > Classification hierarchy.",
+      "query": [],
+      "notes": {}
+    },
+    {
+      "name": "list_objects",
+      "method": "GET",
+      "path": "/metadata/vobjects",
+      "description": "Lists all Vault objects in the Vault (standard and custom), with their names and labels.",
+      "query": ["loc"],
+      "notes": {
+        "loc": "true to include localized label strings."
+      }
+    },
+    {
+      "name": "get_object_metadata",
+      "method": "GET",
+      "path": "/metadata/vobjects/{object_name}",
+      "description": "Returns the metadata of one Vault object: its fields, relationships and settings.",
+      "query": ["loc"],
+      "notes": {
+        "object_name": "The object name__v field value, e.g. product__v, country__v, custom_object__c.",
+        "loc": "true to include localized label strings."
+      }
+    },
+    {
+      "name": "get_object_record",
+      "method": "GET",
+      "path": "/vobjects/{object_name}/{object_record_id}",
+      "description": "Returns one object record with its field values.",
+      "query": [],
+      "notes": {
+        "object_name": "The object name__v field value, e.g. product__v.",
+        "object_record_id": "The object record id field value."
+      }
+    },
+    {
+      "name": "get_binder",
+      "method": "GET",
+      "path": "/objects/binders/{binder_id}",
+      "description": "Returns a binder's fields and the first level of its structure; depth=all returns every level.",
+      "query": ["depth"],
+      "notes": {
+        "binder_id": "The binder id field value.",
+        "depth": "all to retrieve every level; omitted means the first level only."
+      }
+    },
+    {
+      "name": "list_workflows",
+      "method": "GET",
+      "path": "/objects/objectworkflows",
+      "description": "Lists current, cancelled and completed workflow instances, either for one object record (object__v and record_id__v) or for a participant (participant=me() for the caller).",
+      "query": ["object__v", "record_id__v", "participant", "status__v", "offset", "page_size"],
+      "notes": {
+        "object__v": "The Vault object name__v; required with record_id__v when participant is not used.",
+        "record_id__v": "The object record id.",
+        "participant": "A user id, or me() for the caller's own workflows.",
+        "status__v": "One or more of active__v, completed__v, cancelled__v, comma-separated.",
+        "offset": "Offset from the first record, for paging.",
+        "page_size": "Records per page, 200 by default, up to 1000."
+      }
+    },
+    {
+      "name": "list_workflow_tasks",
+      "method": "GET",
+      "path": "/objects/objectworkflows/tasks",
+      "description": "Lists workflow tasks, either for one object record (object__v and record_id__v) or for an assignee (assignee__v=me() for the caller's own tasks).",
+      "query": ["object__v", "record_id__v", "assignee__v", "status__v", "offset", "page_size"],
+      "notes": {
+        "object__v": "The Vault object name__v; required with record_id__v when assignee__v is not used.",
+        "record_id__v": "The object record id.",
+        "assignee__v": "A user id, or me() for the caller's own tasks.",
+        "status__v": "One or more status names, e.g. available__v,completed__v.",
+        "offset": "Offset from the first record, for paging.",
+        "page_size": "Records per page, 200 by default, up to 1000."
+      }
+    },
+    {
+      "name": "get_workflow_task",
+      "method": "GET",
+      "path": "/objects/objectworkflows/tasks/{task_id}",
+      "description": "Returns the details of one workflow task: its workflow, assignee, status, due date and the record it is on.",
+      "query": ["loc"],
+      "notes": {
+        "task_id": "The task id field value.",
+        "loc": "true to include localized strings."
+      }
+    },
+    {
+      "name": "get_current_user",
+      "method": "GET",
+      "path": "/objects/users/me",
+      "description": "Returns the user the token belongs to; a check that the sign-in works.",
+      "query": [],
+      "notes": {}
+    }
+  ]
+}

@@ -249,7 +249,7 @@ export function catalogFrom({ reading, apis, actions, env, locals = [] }: Catalo
     );
   }
 
-  // A filesystem's two tools are the gateway's own: a toolset with no document, added last so a
+  // A filesystem's four tools are the gateway's own: a toolset with no document, added last so a
   // toolset that has one keeps the name.
   for (const local of locals) {
     const name = filesToolset(local.name);

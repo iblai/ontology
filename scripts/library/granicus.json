@@ -1,0 +1,110 @@
+{
+  "id": "granicus",
+  "name": "Granicus govDelivery",
+  "abbr": "Gd",
+  "color": "#0B6E4F",
+  "baseUrl": "",
+  "example": "https://api.govdelivery.com/api/account/ACCOUNT_CODE",
+  "hint": "https://api.govdelivery.com/api/account/ followed by your account code (Account Settings in the Communications Cloud admin; stage-api.govdelivery.com for the stage environment), and the Base64 of user:password for a dedicated Communications Cloud web services administrator with the least role that can read topics, subscribers and bulletins.",
+  "auth": {
+    "header": "Authorization: Basic "
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "list_topics",
+      "method": "GET",
+      "path": "/topics.xml",
+      "description": "Lists all topics of the account as XML: each topic's code, name, short name, description and visibility.",
+      "query": [],
+      "notes": {}
+    },
+    {
+      "name": "get_topic",
+      "method": "GET",
+      "path": "/topics/{topic_code}.xml",
+      "description": "Returns one topic as XML: name, description, visibility, subscriber count, page watch and RSS settings.",
+      "query": [],
+      "notes": {
+        "topic_code": "The topic's code, as list_topics gives it."
+      }
+    },
+    {
+      "name": "list_topic_categories",
+      "method": "GET",
+      "path": "/topics/{topic_code}/categories.xml",
+      "description": "Lists the categories a topic belongs to, as XML.",
+      "query": [],
+      "notes": {
+        "topic_code": "The topic's code, as list_topics gives it."
+      }
+    },
+    {
+      "name": "list_categories",
+      "method": "GET",
+      "path": "/categories.xml",
+      "description": "Lists all categories of the account as XML: code, name, short name, description and whether subscriptions are allowed.",
+      "query": [],
+      "notes": {}
+    },
+    {
+      "name": "get_category",
+      "method": "GET",
+      "path": "/categories/{category_code}.xml",
+      "description": "Returns one category as XML, including its parent category.",
+      "query": [],
+      "notes": {
+        "category_code": "The category's code, as list_categories gives it."
+      }
+    },
+    {
+      "name": "get_subscriber",
+      "method": "GET",
+      "path": "/subscribers/{encoded_subscriber_id}.xml",
+      "description": "Returns one subscriber as XML: id, email or phone, digest setting and links to their topics, categories and question responses.",
+      "query": [],
+      "notes": {
+        "encoded_subscriber_id": "The Base64 of the subscriber's email address, or for a wireless subscriber of country code, +, and the digits of the number (e.g. 1+5555555555)."
+      }
+    },
+    {
+      "name": "list_subscriber_topics",
+      "method": "GET",
+      "path": "/subscribers/{encoded_subscriber_id}/topics.xml",
+      "description": "Lists the topics a subscriber is subscribed to, as XML.",
+      "query": [],
+      "notes": {
+        "encoded_subscriber_id": "The Base64 of the subscriber's email address, or for a wireless subscriber of country code, +, and the digits of the number (e.g. 1+5555555555)."
+      }
+    },
+    {
+      "name": "list_sent_bulletins",
+      "method": "GET",
+      "path": "/bulletins/sent.xml",
+      "description": "Lists sent bulletins as XML, 25 at a time, newest first: subject, ID (to-param), sent date and public landing page link.",
+      "query": ["start_at"],
+      "notes": {
+        "start_at": "The ID (to-param) of the last bulletin of the previous page, for the next 25."
+      }
+    },
+    {
+      "name": "list_draft_bulletins",
+      "method": "GET",
+      "path": "/bulletins/draft.xml",
+      "description": "Lists draft bulletins as XML: subject, ID (to-param), creation time, creator and landing page link.",
+      "query": [],
+      "notes": {}
+    },
+    {
+      "name": "get_bulletin",
+      "method": "GET",
+      "path": "/bulletins/{bulletin_id}.xml",
+      "description": "Returns one bulletin as XML: subject, body, header, footer, SMS body, send and sent times and its topics.",
+      "query": [],
+      "notes": {
+        "bulletin_id": "The bulletin's ID (to-param), as list_sent_bulletins or list_draft_bulletins gives it."
+      }
+    }
+  ]
+}

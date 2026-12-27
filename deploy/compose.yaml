@@ -265,6 +265,9 @@ services:
       OPENAI_API_BASE_URL: *openai-base
       OPENAI_MODEL: *openai-model
       OPENAI_EMBEDDING_MODEL: *openai-embedding
+      # Sectors seeded at start (docs/sectors): ONTOLOGY_SEED_SECTORS and the systems' credentials,
+      # KEY=value lines in seed/env beside this file. Absent, nothing is seeded.
+      ONTOLOGY_SEED_ENV_FILE: /seed/env
     volumes:
       - ontology_data:/data
       - secrets:/secrets:ro
@@ -274,6 +277,12 @@ services:
         read_only: true
         bind:
           create_host_path: true # a folder that is not there yet is made, empty
+      - type: bind # read-only; made, empty, when it is not there
+        source: ./seed
+        target: /seed
+        read_only: true
+        bind:
+          create_host_path: true
     healthcheck:
       # The image has no curl; health answers without a sign-in.
       test:

@@ -1,0 +1,187 @@
+{
+  "id": "tenable",
+  "name": "Tenable Vulnerability Management",
+  "abbr": "Tn",
+  "color": "#00A1E0",
+  "baseUrl": "https://cloud.tenable.com",
+  "example": "https://cloud.tenable.com",
+  "hint": "An API key pair from Tenable Vulnerability Management (profile icon > My Account > API Keys > Generate) for a user with the Basic role or higher, entered as one key in the form accessKey=YOUR_ACCESS_KEY;secretKey=YOUR_SECRET_KEY.",
+  "auth": {
+    "header": "X-ApiKeys: "
+  },
+  "sources": [
+    {
+      "url": "https://developer.tenable.com/openapi/vulnerability-management.json",
+      "version": "1.0.0"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "list_vulnerabilities",
+      "method": "GET",
+      "path": "/workbenches/vulnerabilities",
+      "description": "Lists the vulnerabilities found across assets, grouped by plugin, with severity, VPR and CVSS scores and a count; up to 5,000 and data under 15 months old. One filter per call, e.g. filter.0.filter=severity, filter.0.quality=eq, filter.0.value=Critical; list_vulnerability_filters names the filters.",
+      "query": ["date_range", "filter.0.filter", "filter.0.quality", "filter.0.value"],
+      "notes": {
+        "date_range": "The number of days of data prior to and including today that should be returned.",
+        "filter.0.filter": "The name of the filter to apply to the exported scan report. You can find available filters by using the [GET /filters/workbenches/vulnerabilities](ref:io-filters-vulnerabilities-workbench-list) endpoint. For more information about the format of this parameter, see [Workbench Filters](doc:workbench-",
+        "filter.0.quality": "The operator of the filter to apply to the exported scan report. You can find the operators for the filter using the [GET /filters/workbenches/vulnerabilities](ref:io-filters-vulnerabilities-workbench-list) endpoint. For more information about the format of this parameter, see [Workbench Filters](do",
+        "filter.0.value": "The value of the filter to apply to the exported scan report. You can find valid values for the filter in the 'control' attribute of the objects returned by the [GET /filters/workbenches/vulnerabilities](ref:io-filters-vulnerabilities-workbench-list) endpoint. For more information about the format o"
+      }
+    },
+    {
+      "name": "get_vulnerability",
+      "method": "GET",
+      "path": "/workbenches/vulnerabilities/{plugin_id}/info",
+      "description": "Returns one vulnerability (plugin) as seen in this account: description, solution, CVEs, CVSS and VPR scores, exploitability, and when it was first and last seen.",
+      "query": ["date_range"],
+      "notes": {
+        "plugin_id": "The ID of the plugin. You can find the plugin ID by examining the output of the [GET /workbenches/vulnerabilities](ref:workbenches-vulnerabilities) endpoint.",
+        "date_range": "The number of days of data prior to and including today that should be returned."
+      }
+    },
+    {
+      "name": "list_vulnerability_outputs",
+      "method": "GET",
+      "path": "/workbenches/vulnerabilities/{plugin_id}/outputs",
+      "description": "Lists the plugin output of one vulnerability on each affected asset, with port and protocol; up to 5,000.",
+      "query": ["date_range", "filter.0.filter", "filter.0.quality", "filter.0.value"],
+      "notes": {
+        "plugin_id": "The ID of the plugin. You can find the plugin ID by examining the output of the [GET /workbenches/vulnerabilities](ref:workbenches-vulnerabilities) endpoint.",
+        "date_range": "The number of days of data prior to and including today that should be returned.",
+        "filter.0.filter": "The name of the filter to apply to the exported scan report. You can find available filters by using the [GET /filters/workbenches/vulnerabilities](ref:io-filters-vulnerabilities-workbench-list) endpoint. For more information about the format of this parameter, see [Workbench Filters](doc:workbench-",
+        "filter.0.quality": "The operator of the filter to apply to the exported scan report. You can find the operators for the filter using the [GET /filters/workbenches/vulnerabilities](ref:io-filters-vulnerabilities-workbench-list) endpoint. For more information about the format of this parameter, see [Workbench Filters](do",
+        "filter.0.value": "The value of the filter to apply to the exported scan report. You can find valid values for the filter in the 'control' attribute of the objects returned by the [GET /filters/workbenches/vulnerabilities](ref:io-filters-vulnerabilities-workbench-list) endpoint. For more information about the format o"
+      }
+    },
+    {
+      "name": "search_assets",
+      "method": "GET",
+      "path": "/workbenches/assets",
+      "description": "Lists assets with their IPs, FQDNs, OS, agent, sources, last seen and ACR and exposure scores, up to 5,000; one filter per call, e.g. filter.0.filter=ipv4, filter.0.quality=eq, filter.0.value=10.0.0.5 (list_asset_filters names the filters); all_fields=full returns every attribute.",
+      "query": [
+        "date_range",
+        "filter.0.filter",
+        "filter.0.quality",
+        "filter.0.value",
+        "all_fields"
+      ],
+      "notes": {
+        "date_range": "The number of days of data prior to and including today that should be returned.",
+        "filter.0.filter": "The name of the filter to apply to the exported scan report. You can find available filters by using the [GET /filters/workbenches/assets](ref:io-filters-assets-list) endpoint. If you specify the name of the filter, you must specify the operator as the filter.0.quality parameter and the value as the",
+        "filter.0.quality": "The operator of the filter to apply to the exported scan report. You can find the operators for the filter using the [GET /filters/workbenches/assets](ref:io-filters-assets-list) endpoint. For more information about the format of this parameter, see [Workbench Filters](doc:workbench-filters).",
+        "filter.0.value": "The value of the filter to apply to the exported scan report. You can find valid values for the filter in the 'control' attribute of the objects returned by the [GET /filters/workbenches/assets](ref:io-filters-assets-list) endpoint. For more information about the format of this parameter, see [Workb",
+        "all_fields": "Specifies whether to return all asset fields or only the default fields. When this parameter is present in the request (for example, `all_fields=full`), the system returns the full set of asset attributes. When this parameter is absent, the system returns only the default fields. The schema for this"
+      }
+    },
+    {
+      "name": "get_asset",
+      "method": "GET",
+      "path": "/workbenches/assets/{asset_id}/info",
+      "description": "Returns one asset's information: hostnames, IPs, MAC addresses, OS, sources, tags, cloud identifiers, ACR and exposure scores, vulnerability counts, and first and last seen.",
+      "query": ["all_fields"],
+      "notes": {
+        "asset_id": "The unique identifier of the asset. You can find the UUID by examining the output of the [GET /workbenches/assets](ref:workbenches-assets) endpoint.",
+        "all_fields": "Specifies whether to return all asset fields or only the default fields. When this parameter is present in the request (for example, `all_fields=full`), the system returns the full set of asset attributes. When this parameter is absent, the system returns only the default fields. The schema for this"
+      }
+    },
+    {
+      "name": "list_asset_vulnerabilities",
+      "method": "GET",
+      "path": "/workbenches/assets/{asset_id}/vulnerabilities",
+      "description": "Lists the vulnerabilities recorded on one asset, by plugin with severity and VPR score, most numerous first; up to 5,000.",
+      "query": ["date_range", "filter.0.filter", "filter.0.quality", "filter.0.value"],
+      "notes": {
+        "asset_id": "The unique identifier of the asset. You can find the UUID by examining the output of the [GET /workbenches/assets](ref:workbenches-assets) endpoint.",
+        "date_range": "The number of days of data prior to and including today that should be returned.",
+        "filter.0.filter": "The name of the filter to apply to the exported scan report. You can find available filters by using the [GET /filters/workbenches/assets](ref:io-filters-assets-list) endpoint. For more information about the format of this parameter, see [Workbench Filters](doc:workbench-filters).",
+        "filter.0.quality": "The operator of the filter to apply to the exported scan report. You can find the operators for the filter using the [GET /filters/workbenches/assets](ref:io-filters-assets-list) endpoint. For more information about the format of this parameter, see [Workbench Filters](doc:workbench-filters).",
+        "filter.0.value": "The value of the filter to apply to the exported scan report. You can find valid values for the filter in the 'control' attribute of the objects returned by the [GET /filters/workbenches/assets](ref:io-filters-assets-list) endpoint. For more information about the format of this parameter, see [Workb"
+      }
+    },
+    {
+      "name": "get_asset_vulnerability",
+      "method": "GET",
+      "path": "/workbenches/assets/{asset_id}/vulnerabilities/{plugin_id}/info",
+      "description": "Returns the details of one vulnerability on one asset: description, solution, risk information, references and discovery dates.",
+      "query": ["date_range"],
+      "notes": {
+        "asset_id": "The unique identifier of the asset.",
+        "plugin_id": "The ID of the plugin.",
+        "date_range": "The number of days of data prior to and including today that should be returned."
+      }
+    },
+    {
+      "name": "get_asset_activity",
+      "method": "GET",
+      "path": "/workbenches/assets/{asset_uuid}/activity",
+      "description": "Returns an asset's activity log: when it was discovered, seen, tagged, had attributes change or was updated, and by which scan or source.",
+      "query": [],
+      "notes": {
+        "asset_uuid": "The unique identifier of the asset. You can find the UUID by examining the output of the [GET /workbenches/assets](ref:workbenches-assets) endpoint."
+      }
+    },
+    {
+      "name": "get_plugin",
+      "method": "GET",
+      "path": "/plugins/plugin/{id}",
+      "description": "Returns a plugin's details from Tenable's plugin database: its name, family and attributes such as description, solution, CVSS, CVEs and publication dates.",
+      "query": [],
+      "notes": {
+        "id": "The ID of the plugin."
+      }
+    },
+    {
+      "name": "list_vulnerability_filters",
+      "method": "GET",
+      "path": "/filters/workbenches/vulnerabilities",
+      "description": "Lists the filters the vulnerability tools take: each one's name, its operators (quality) and the values it allows (control).",
+      "query": []
+    },
+    {
+      "name": "list_asset_filters",
+      "method": "GET",
+      "path": "/filters/workbenches/assets",
+      "description": "Lists the filters the asset tools take: each one's name, its operators (quality) and the values it allows (control).",
+      "query": []
+    },
+    {
+      "name": "list_scans",
+      "method": "GET",
+      "path": "/scans",
+      "description": "Lists the scans the user may view, with name, status, owner, schedule and last run; started_from and started_to (Unix seconds) narrow by the latest run's start.",
+      "query": ["folder_id", "last_modification_date", "started_from", "started_to"],
+      "notes": {
+        "folder_id": "The unique identifier of the folder to filter by. When provided, only scans within this folder are returned.",
+        "last_modification_date": "Filters results to scans that are either currently active or were executed on or after the specified Unix timestamp (in seconds). **Note:** Despite the parameter name, this refers to the scan execution time, not the date the scan configuration was last modified.",
+        "started_from": "Filters results to scans whose most recent run started on or after the specified Unix timestamp (in seconds). The response returns this start time in the `creation_date` property. Scans that have never run are excluded. If you also specify `started_to`, this value must be less than or equal to `star",
+        "started_to": "Filters results to scans whose most recent run started before the specified Unix timestamp (in seconds). Scans whose most recent run started at exactly the specified time are excluded, so to include an entire day, specify the first second of the following day. The response returns this start time in"
+      }
+    },
+    {
+      "name": "get_scan",
+      "method": "GET",
+      "path": "/scans/{scan_id}",
+      "description": "Returns a scan's results from its latest run, or from the run given by history_id: hosts with counts by severity, vulnerabilities and scan information.",
+      "query": ["history_id"],
+      "notes": {
+        "scan_id": "The unique identifier for the scan. You can use either the `schedule_uuid` (string) or the `id` (integer) retrieved from the [List Scans](ref:scans-list) endpoint. **Note:** Tenable recommends using the `schedule_uuid` for consistency across scan instances.",
+        "history_id": "The unique identifier of the specific scan historical instance you want to retrieve. This value enables you to access data from a previous execution of the scan and corresponds to the `id` attribute from the [Get scan history](ref:scans-history) endpoint."
+      }
+    },
+    {
+      "name": "list_scan_history",
+      "method": "GET",
+      "path": "/scans/{scan_id}/history",
+      "description": "Lists the runs of a scan with each one's ID, status and start and end time; sort e.g. start_date:desc.",
+      "query": ["limit", "offset", "sort", "exclude_rollover"],
+      "notes": {
+        "scan_id": "The unique identifier for the scan. This identifier can be either the `scans.schedule_uuid` or the `scans.id` attribute in the response message from the [List scans](ref:scans-list) endpoint. Tenable recommends that you use `scans.schedule_uuid`.",
+        "limit": "The number of records to retrieve. If this parameter is omitted, Tenable Vulnerability Management uses the default value of `50`.",
+        "offset": "The starting record to retrieve. If this parameter is omitted, Tenable Vulnerability Management uses the default value of `0`.",
+        "sort": "The field you want to use to sort the results by along with the sort order. The field is specified first, followed by a colon, and the order is specified second (`asc` or `desc`). For example, `start_date:desc` would sort results by the `start_date` field in descending order. If you specify multiple",
+        "exclude_rollover": "Indicates whether or not to exclude rollover scans from the scan history. If no value is provided for this parameter, Tenable Vulnerability Management uses the default value `false`."
+      }
+    }
+  ]
+}

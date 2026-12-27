@@ -1,0 +1,99 @@
+{
+  "id": "tenable",
+  "name": "Tenable Vulnerability Management",
+  "abbr": "Tn",
+  "color": "#00A1E0",
+  "baseUrl": "https://cloud.tenable.com",
+  "example": "https://cloud.tenable.com",
+  "hint": "An API key pair from Tenable Vulnerability Management (profile icon > My Account > API Keys > Generate) for a user with the Basic role or higher, entered as one key in the form accessKey=YOUR_ACCESS_KEY;secretKey=YOUR_SECRET_KEY.",
+  "auth": {
+    "header": "X-ApiKeys: "
+  },
+  "sources": [
+    {
+      "url": "https://developer.tenable.com/openapi/vulnerability-management.json"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /workbenches/vulnerabilities",
+      "name": "list_vulnerabilities",
+      "says": "Lists the vulnerabilities found across assets, grouped by plugin, with severity, VPR and CVSS scores and a count; up to 5,000 and data under 15 months old. One filter per call, e.g. filter.0.filter=severity, filter.0.quality=eq, filter.0.value=Critical; list_vulnerability_filters names the filters.",
+      "query": ["date_range", "filter.0.filter", "filter.0.quality", "filter.0.value"]
+    },
+    {
+      "op": "GET /workbenches/vulnerabilities/{plugin_id}/info",
+      "name": "get_vulnerability",
+      "says": "Returns one vulnerability (plugin) as seen in this account: description, solution, CVEs, CVSS and VPR scores, exploitability, and when it was first and last seen.",
+      "query": ["date_range"]
+    },
+    {
+      "op": "GET /workbenches/vulnerabilities/{plugin_id}/outputs",
+      "name": "list_vulnerability_outputs",
+      "says": "Lists the plugin output of one vulnerability on each affected asset, with port and protocol; up to 5,000.",
+      "query": ["date_range", "filter.0.filter", "filter.0.quality", "filter.0.value"]
+    },
+    {
+      "op": "GET /workbenches/assets",
+      "name": "search_assets",
+      "says": "Lists assets with their IPs, FQDNs, OS, agent, sources, last seen and ACR and exposure scores, up to 5,000; one filter per call, e.g. filter.0.filter=ipv4, filter.0.quality=eq, filter.0.value=10.0.0.5 (list_asset_filters names the filters); all_fields=full returns every attribute.",
+      "query": ["date_range", "filter.0.filter", "filter.0.quality", "filter.0.value", "all_fields"]
+    },
+    {
+      "op": "GET /workbenches/assets/{asset_id}/info",
+      "name": "get_asset",
+      "says": "Returns one asset's information: hostnames, IPs, MAC addresses, OS, sources, tags, cloud identifiers, ACR and exposure scores, vulnerability counts, and first and last seen.",
+      "query": ["all_fields"]
+    },
+    {
+      "op": "GET /workbenches/assets/{asset_id}/vulnerabilities",
+      "name": "list_asset_vulnerabilities",
+      "says": "Lists the vulnerabilities recorded on one asset, by plugin with severity and VPR score, most numerous first; up to 5,000.",
+      "query": ["date_range", "filter.0.filter", "filter.0.quality", "filter.0.value"]
+    },
+    {
+      "op": "GET /workbenches/assets/{asset_id}/vulnerabilities/{plugin_id}/info",
+      "name": "get_asset_vulnerability",
+      "says": "Returns the details of one vulnerability on one asset: description, solution, risk information, references and discovery dates.",
+      "query": ["date_range"]
+    },
+    {
+      "op": "GET /workbenches/assets/{asset_uuid}/activity",
+      "name": "get_asset_activity",
+      "says": "Returns an asset's activity log: when it was discovered, seen, tagged, had attributes change or was updated, and by which scan or source."
+    },
+    {
+      "op": "GET /plugins/plugin/{id}",
+      "name": "get_plugin",
+      "says": "Returns a plugin's details from Tenable's plugin database: its name, family and attributes such as description, solution, CVSS, CVEs and publication dates."
+    },
+    {
+      "op": "GET /filters/workbenches/vulnerabilities",
+      "name": "list_vulnerability_filters",
+      "says": "Lists the filters the vulnerability tools take: each one's name, its operators (quality) and the values it allows (control)."
+    },
+    {
+      "op": "GET /filters/workbenches/assets",
+      "name": "list_asset_filters",
+      "says": "Lists the filters the asset tools take: each one's name, its operators (quality) and the values it allows (control)."
+    },
+    {
+      "op": "GET /scans",
+      "name": "list_scans",
+      "says": "Lists the scans the user may view, with name, status, owner, schedule and last run; started_from and started_to (Unix seconds) narrow by the latest run's start.",
+      "query": ["folder_id", "last_modification_date", "started_from", "started_to"]
+    },
+    {
+      "op": "GET /scans/{scan_id}",
+      "name": "get_scan",
+      "says": "Returns a scan's results from its latest run, or from the run given by history_id: hosts with counts by severity, vulnerabilities and scan information.",
+      "query": ["history_id"]
+    },
+    {
+      "op": "GET /scans/{scan_id}/history",
+      "name": "list_scan_history",
+      "says": "Lists the runs of a scan with each one's ID, status and start and end time; sort e.g. start_date:desc.",
+      "query": ["limit", "offset", "sort", "exclude_rollover"]
+    }
+  ]
+}

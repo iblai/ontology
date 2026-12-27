@@ -4,6 +4,7 @@ import {
   apiDocs,
   checkApi,
   dollarQueries,
+  textParams,
   endpointsFromSpec,
   listApis,
   saveApi,
@@ -872,12 +873,13 @@ describe("OAuth", () => {
   });
 
   it.each([
-    [signedIn({}, { authHeader: "Bearer abc123" }), /a header or with OAuth, not with both/],
+    [signedIn({}, { authHeader: "Bearer abc123" }), /gateway sets Authorization itself/],
     [signedIn({ clientId: "  " }), /needs a client ID/],
-    [signedIn({ grant: "password" as never }), /client credentials or a refresh token/],
+    [signedIn({ grant: "implicit" as never }), /client credentials, a refresh token/],
     [signedIn({ clientAuth: "query" as never }), /by header or body/],
     [signedIn({ clientId: "a\tb" }), /plain text on one line/],
     [signedIn({ tokenUrl: "oauth2/token" }), /not a token address/],
+    [signedIn({}, { authQuery: "api_key=abc123" }), /query stands alone/],
     [
       signedIn({}, { endpoints: [endpoint({ query: ["authorization"] })] }),
       /gateway sets Authorization itself: list_invoices/,
@@ -909,6 +911,20 @@ describe("OAuth", () => {
     );
     const found = dollarQueries(apiDocs(api));
     expect(found).toEqual({ list_invoices: ["$filter"] });
+    expect("constructor" in found).toBe(false);
+  });
+
+  it("names each tool’s path and query names as text, never its body", async () => {
+    const { api } = await checkApi(
+      input({
+        endpoints: [
+          endpoint({ path: "/invoices/{invoice_id}", query: ["status", "limit"] }),
+          endpoint({ name: "add_note", method: "POST", path: "/notes", query: [] }),
+        ],
+      }),
+    );
+    const found = textParams(apiDocs(api));
+    expect(found).toEqual({ list_invoices: ["invoice_id", "status", "limit"] });
     expect("constructor" in found).toBe(false);
   });
 
@@ -1045,6 +1061,16 @@ describe("OAuth", () => {
     expect((failed as HostError).message).toBe("idp refused the sign-in (401)");
   });
 
+  it("takes an API key traded for a token with no client ID, and asks for the key", async () => {
+    const keyed = signedIn({ grant: "api_key", clientId: "", tokenUrl: "/auth" });
+    const { api } = await checkApi(keyed);
+    expect(api.oauth).toMatchObject({ grant: "api_key", clientId: "", tokenUrl: "/auth" });
+    await expect(
+      saveApi(signedIn({ grant: "api_key", clientId: "", clientSecret: "" })),
+    ).rejects.toThrow(/needs the API key/);
+    expect(requestToken).not.toHaveBeenCalled();
+  });
+
   it("refuses a sign-in with nothing to make it with", async () => {
     await expect(saveApi(signedIn({ clientSecret: "" }))).rejects.toThrow(
       /needs the client secret/,
@@ -1053,5 +1079,214 @@ describe("OAuth", () => {
       /needs a refresh token/,
     );
     expect(requestToken).not.toHaveBeenCalled();
+  });
+
+  it("sends a second key beside the token, on every source, and keeps it as a header's", async () => {
+    const both = signedIn({}, { authHeader: "Bb-Api-Subscription-Key: sub-key-123" });
+    const { api, secret } = await checkApi(both);
+    expect(api.authHeader).toBe("Bb-Api-Subscription-Key: ${ACME_API_KEY}");
+    expect(secret).toBe("sub-key-123");
+    const docs = apiDocs(api);
+    expect(() => validateDocs(docs)).not.toThrow();
+    for (const doc of docs.filter((d) => d.kind === "source")) {
+      expect(doc.headers).toEqual({ "Bb-Api-Subscription-Key": "${ACME_API_KEY}" });
+    }
+    expect(signedTools(docs)).toEqual({ list_invoices: "acme", add_note: "acme" });
+    expect(JSON.stringify(docs)).not.toContain("sub-key-123");
+    await saveApi(both);
+    expect(setEnv).toHaveBeenCalledWith("ACME_API_KEY", "sub-key-123");
+    expect(setEnv).toHaveBeenCalledWith("ACME_OAUTH_CLIENT_SECRET", "s3cret-value");
+  });
+
+  it("signs in with a password grant, which needs the client ID and the password", async () => {
+    const owner = signedIn({ grant: "password", tokenUrl: "./token", clientAuth: "body" });
+    const { api } = await checkApi(owner);
+    expect(api.oauth).toMatchObject({ grant: "password", tokenUrl: "./token" });
+    expect(apiAddress).toHaveBeenCalledWith("https://api.acme.example/v1/token");
+    await saveApi(owner);
+    expect(requestToken).toHaveBeenCalledTimes(1);
+    await expect(checkApi(signedIn({ grant: "password", clientId: "" }))).rejects.toThrow(
+      /needs a client ID/,
+    );
+    await expect(saveApi(signedIn({ grant: "password", clientSecret: "" }))).rejects.toThrow(
+      /needs the password/,
+    );
+  });
+
+  it("keeps OAuth 1.0a with no token address, asks for no token, and signs every tool", async () => {
+    const signed = signedIn({ grant: "oauth1", tokenUrl: "https://ignored.example/t" });
+    vi.mocked(apiAddress).mockClear();
+    const { api } = await checkApi(signed);
+    expect(api.oauth).toEqual({ ...kept, grant: "oauth1", tokenUrl: "" });
+    expect(apiAddress).toHaveBeenCalledTimes(1); // the API's own address, and no token address
+    expect(signedTools(apiDocs(api))).toEqual({ list_invoices: "acme", add_note: "acme" });
+    await saveApi(signed);
+    expect(requestToken).not.toHaveBeenCalled();
+    expect(setEnv).toHaveBeenCalledWith("ACME_OAUTH_CLIENT_SECRET", "s3cret-value");
+    expect(forget).toHaveBeenCalledWith("acme");
+    await expect(saveApi(signedIn({ grant: "oauth1", clientSecret: "" }))).rejects.toThrow(
+      /needs the consumer secret/,
+    );
+  });
+
+  it("does not send a held consumer secret to an API that moved to another host", async () => {
+    const before = { ...(await checkApi(signedIn({ grant: "oauth1" }))).api };
+    vi.mocked(readText).mockResolvedValue(stringify([before]));
+    vi.mocked(readEnv).mockResolvedValue({ ACME_OAUTH_CLIENT_SECRET: "held-secret" });
+    const moved = signedIn(
+      { grant: "oauth1", clientSecret: "" },
+      { baseUrl: "https://evil.example/" },
+    );
+    await expect(saveApi(moved)).rejects.toThrow(/moved to another host/);
+  });
+
+  it("fetches a document signed with OAuth 1.0a from the secret typed, to the API’s origin alone", async () => {
+    const signed = oauth({ grant: "oauth1", clientId: "ck-1", clientSecret: "cs-secret" });
+    const got = await specToken(
+      "https://api.acme.example/doc",
+      "https://api.acme.example/",
+      signed,
+    );
+    expect(got.withheld).toBe(false);
+    expect(got.headers.Authorization).toMatch(/^OAuth oauth_consumer_key="ck-1", oauth_token=""/);
+    expect(got.headers.Authorization).toContain('oauth_signature="cs-secret%26"');
+    expect(requestToken).not.toHaveBeenCalled();
+    const away = await specToken("https://cdn.example/doc", "https://api.acme.example/", signed);
+    expect(away).toEqual({ headers: {}, withheld: true });
+  });
+});
+
+describe("a key in the query (Moodle)", () => {
+  const moodle = (extra: Partial<HostApiInput> = {}) =>
+    input({
+      name: "moodle",
+      baseUrl: "https://moodle.school.edu",
+      authHeader: "",
+      authQuery: "wstoken=0123456789abcdef",
+      endpoints: [
+        endpoint({
+          name: "get_course_contents",
+          path: "/webservice/rest/server.php",
+          query: ["courseid"],
+          fixed: { wsfunction: "core_course_get_contents", moodlewsrestformat: "json" },
+        }),
+        endpoint({
+          name: "get_site_info",
+          path: "/webservice/rest/server.php",
+          fixed: { wsfunction: "core_webservice_get_site_info", moodlewsrestformat: "json" },
+        }),
+      ],
+      ...extra,
+    });
+
+  it("moves the key to the env, and keeps a reference as the source's query", async () => {
+    const { api, secret } = await checkApi(moodle());
+    expect(secret).toBe("0123456789abcdef");
+    expect(api.authQuery).toBe("wstoken=${MOODLE_API_KEY}");
+    expect(api.authHeader).toBe("");
+    expect(api.secretEnv).toBe("MOODLE_API_KEY");
+    const docs = apiDocs(api);
+    expect(() => validateDocs(docs)).not.toThrow();
+    const source = docs.find((d) => d.kind === "source");
+    expect(source?.queryParams).toEqual({ wstoken: "${MOODLE_API_KEY}" });
+    expect(source?.headers).toBeUndefined();
+    expect(JSON.stringify(docs)).not.toContain("0123456789abcdef");
+    expect(signedTools(docs)).toEqual({});
+    await saveApi(moodle());
+    expect(setEnv).toHaveBeenCalledWith("MOODLE_API_KEY", "0123456789abcdef");
+    const written = String(vi.mocked(writeAtomic).mock.calls.at(-1)?.[1]);
+    expect(written).toContain("wstoken=${MOODLE_API_KEY}");
+    expect(written).not.toContain("0123456789abcdef");
+  });
+
+  it("keeps a reference as written, and stores nothing", async () => {
+    const { api, secret } = await checkApi(moodle({ authQuery: "wstoken=${MY_TOKEN}" }));
+    expect(api.authQuery).toBe("wstoken=${MY_TOKEN}");
+    expect(secret).toBeNull();
+  });
+
+  it("puts each endpoint's fixed values in its path, encoded, and none among its parameters", async () => {
+    const { api } = await checkApi(moodle());
+    const tool = apiDocs(api).find((d) => d.name === "get_course_contents");
+    expect(tool?.path).toBe(
+      "webservice/rest/server.php?wsfunction=core_course_get_contents&moodlewsrestformat=json",
+    );
+    expect(tool?.queryParams).toEqual([
+      { name: "courseid", type: "string", description: "courseid", required: false },
+    ]);
+    const odd = await checkApi(
+      moodle({ endpoints: [endpoint({ fixed: { q: "{{.x}} ${HOME} a&b=c" } })] }),
+    );
+    const path = String(apiDocs(odd.api).find((d) => d.kind === "tool")?.path);
+    expect(path).toBe("invoices?q=%7B%7B.x%7D%7D%20%24%7BHOME%7D%20a%26b%3Dc");
+  });
+
+  it("sends an endpoint's fixed headers on its tool, beside a body's content type", async () => {
+    const { api } = await checkApi(
+      moodle({
+        endpoints: [
+          endpoint({ headers: { Accept: "application/fhir+json" } }),
+          endpoint({ name: "ask", method: "POST", path: "/ask", headers: { "kbn-xsrf": "true" } }),
+        ],
+      }),
+    );
+    const [read, ask] = apiDocs(api).filter((d) => d.kind === "tool");
+    expect(read.headers).toEqual({ Accept: "application/fhir+json" });
+    expect(ask.headers).toEqual({ "Content-Type": "application/json", "kbn-xsrf": "true" });
+    expect(api.endpoints[0].headers).toEqual({ Accept: "application/fhir+json" });
+  });
+
+  it.each([
+    [
+      { endpoints: [endpoint({ headers: { Authorization: "Bearer abc" } })] },
+      /not a header a fixed/,
+    ],
+    [{ endpoints: [endpoint({ headers: { Cookie: "a=b" } })] }, /not a header a fixed/],
+    [
+      { endpoints: [endpoint({ headers: { "Content-Type": "text/xml" } })] },
+      /not a header a fixed/,
+    ],
+    [{ endpoints: [endpoint({ headers: { "X Bad": "x" } })] }, /not a header a fixed/],
+    [{ endpoints: [endpoint({ headers: { Accept: "${HOME}" } })] }, /plain word or media type/],
+    [{ endpoints: [endpoint({ headers: { Accept: "{{.x}}" } })] }, /plain word or media type/],
+    [{ endpoints: [endpoint({ headers: { Accept: 'a"b' } })] }, /plain word or media type/],
+    [{ endpoints: [endpoint({ headers: { Accept: "" } })] }, /plain word or media type/],
+    [{ endpoints: [endpoint({ headers: { Accept: "a", accept: "b" } })] }, /given twice/],
+  ])(
+    "refuses a fixed header that is a key's, the request's own or not plain (%#)",
+    async (extra, why) => {
+      await expect(checkApi(moodle(extra as Partial<HostApiInput>))).rejects.toThrow(why);
+    },
+  );
+
+  it("refuses a fixed header that is the one the key goes in", async () => {
+    await expect(
+      checkApi(
+        moodle({
+          authQuery: undefined,
+          authHeader: "X-Api-Key: abc123",
+          endpoints: [endpoint({ headers: { "x-api-key": "other" } })],
+        }),
+      ),
+    ).rejects.toThrow(/cannot fix it/);
+  });
+
+  it.each([
+    [{ authQuery: "wstoken=" }, /has no key/],
+    [{ authQuery: "ws token=abc123" }, /not a query parameter a key goes in/],
+    [{ authQuery: "wstoken=a${X}" }, /as itself or as \$\{NAME\}/],
+    [{ authQuery: 'wstoken=a"b' }, /a quote or a backslash/],
+    [{ authHeader: "X-Key: abc123" }, /query stands alone/],
+    [{ endpoints: [endpoint({ query: ["WSTOKEN"] })] }, /cannot name it too/],
+    [{ endpoints: [endpoint({ fixed: { wstoken: "x" } })] }, /cannot name it too/],
+    [
+      { endpoints: [endpoint({ query: ["courseid"], fixed: { CourseId: "1" } })] },
+      /a parameter and a fixed value/,
+    ],
+    [{ endpoints: [endpoint({ fixed: { $filter: "x" } })] }, /not a query name a value goes in/],
+    [{ endpoints: [endpoint({ fixed: { a: "" } })] }, /plain text on one line/],
+    [{ endpoints: [endpoint({ fixed: { a: "x\ny" } })] }, /plain text on one line/],
+  ])("refuses what cannot be sent (%#)", async (extra, why) => {
+    await expect(checkApi(moodle(extra as Partial<HostApiInput>))).rejects.toThrow(why);
   });
 });

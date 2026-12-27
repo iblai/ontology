@@ -13,7 +13,7 @@ import {
   setEnv,
   writeAtomic,
 } from "./files";
-import { forget, requestToken, tokenUrlOf } from "./oauth";
+import { forget, oauth1Header, requestToken, tokenUrlOf } from "./oauth";
 import {
   BODIES,
   METHODS,
@@ -68,9 +68,13 @@ const OWN_HEADERS = new Set([
 const ENV_REF = /^(?:([A-Za-z][A-Za-z0-9-]*) )?\$\{([A-Z0-9_]+)\}$/;
 const SCHEME = /^([A-Za-z][A-Za-z0-9-]*) +(\S.*)$/;
 const TOOL = /^[a-z][a-z0-9_-]*$/;
-const GRANTS = ["client_credentials", "refresh_token"];
+const GRANTS = ["client_credentials", "refresh_token", "api_key", "password", "oauth1"];
 // A client ID or a scope: one line of printable characters.
 const ONE_LINE = /^[\x20-\x7e]*$/;
+// A query parameter the key goes in, or one with a fixed value: a plain name, no $.
+const QUERY_KEY = /^[A-Za-z][A-Za-z0-9_.-]{0,63}$/;
+const FIXED_MAX = 20; // fixed values on one endpoint; Moodle's have two
+const FIXED_VALUE_MAX = 200;
 
 const bad = (message: string) => new HostError(400, message);
 
@@ -83,21 +87,56 @@ export async function checkApi(
 ): Promise<{ api: StoredApi; secret: string | null; oauth: OAuthSecrets | null }> {
   const name = assertName(input.name.trim());
   const { address, private: inside, local } = await apiAddress(input.baseUrl);
-  if (input.oauth && input.authHeader.trim()) {
-    throw bad("An API signs in with a header or with OAuth, not with both.");
+  const typedQuery = (input.authQuery ?? "").trim();
+  if (typedQuery && (input.oauth || input.authHeader.trim())) {
+    throw bad("A key in the query stands alone: no auth header and no OAuth beside it.");
   }
-  const header = splitHeader(input.authHeader, envName(name, "API_KEY"));
+  // With OAuth, a header is a second key sent beside the token, never the token's own header.
+  const header = typedQuery
+    ? splitQuery(typedQuery, envName(name, "API_KEY"))
+    : splitHeader(input.authHeader, envName(name, "API_KEY"));
+  if (input.oauth && header.stored.toLowerCase().startsWith(`${SIGNED_HEADER.toLowerCase()}:`)) {
+    throw bad(
+      `With OAuth the gateway sets ${SIGNED_HEADER} itself: a header beside it is another one, ` +
+        "such as a subscription key.",
+    );
+  }
   const endpoints = input.endpoints.map(checkEndpoint);
   const seen = new Set<string>();
   for (const endpoint of endpoints) {
     if (seen.has(endpoint.name)) throw bad(`Two endpoints are named ${endpoint.name}.`);
     seen.add(endpoint.name);
   }
+  if (typedQuery) {
+    const key = header.stored.slice(0, header.stored.indexOf("=")).toLowerCase();
+    const named = endpoints.find((endpoint) =>
+      [...endpoint.query.map(agentName), ...Object.keys(endpoint.fixed ?? {})].some(
+        (param) => param.toLowerCase() === key,
+      ),
+    );
+    if (named) {
+      throw bad(`The key goes in the query as ${key}: ${named.name} cannot name it too.`);
+    }
+  }
+  // A fixed header is never the one the key travels in.
+  const keyHeader = typedQuery
+    ? ""
+    : header.stored
+        .slice(0, Math.max(0, header.stored.indexOf(":")))
+        .trim()
+        .toLowerCase();
+  if (keyHeader) {
+    const named = endpoints.find((endpoint) =>
+      Object.keys(endpoint.headers ?? {}).some((h) => h.toLowerCase() === keyHeader),
+    );
+    if (named) throw bad(`The key goes in the ${keyHeader} header: ${named.name} cannot fix it.`);
+  }
   const oauth = input.oauth ? await checkOAuth(input.oauth, address, endpoints) : null;
   const api: StoredApi = {
     name,
     baseUrl: address,
-    authHeader: header.stored,
+    authHeader: typedQuery ? "" : header.stored,
+    ...(typedQuery ? { authQuery: header.stored } : {}),
     endpoints,
     tools: endpoints.length,
     secretEnv: header.env,
@@ -120,14 +159,19 @@ async function checkOAuth(
   const clientId = entered.clientId.trim();
   const scope = words(entered.scope);
   if (!GRANTS.includes(entered.grant) || !["basic", "body"].includes(entered.clientAuth)) {
-    throw bad("OAuth signs in with client credentials or a refresh token, by header or body.");
+    throw bad(
+      "OAuth signs in with client credentials, a refresh token, an API key, a password or " +
+        "OAuth 1.0a, by header or body.",
+    );
   }
-  if (!clientId) throw bad("OAuth needs a client ID.");
+  // A key traded for a token has no client: nothing is asked of the fields it does not use.
+  if (!clientId && entered.grant !== "api_key") throw bad("OAuth needs a client ID.");
   if (!ONE_LINE.test(clientId) || !ONE_LINE.test(scope)) {
     throw bad("A client ID and a scope are plain text on one line.");
   }
-  const tokenUrl = entered.tokenUrl.trim();
-  await apiAddress(tokenUrlOf(tokenUrl, baseUrl));
+  // OAuth 1.0a asks for no token: there is no address to check, and none is kept.
+  const tokenUrl = entered.grant === "oauth1" ? "" : entered.tokenUrl.trim();
+  if (entered.grant !== "oauth1") await apiAddress(tokenUrlOf(tokenUrl, baseUrl));
   const named = endpoints.find((endpoint) =>
     [...endpoint.query.map(agentName), ...placesOf(endpoint.path)].some(
       (param) => param.toLowerCase() === SIGNED_HEADER.toLowerCase(),
@@ -179,9 +223,17 @@ export async function specToken(
 ): Promise<{ headers: Record<string, string>; withheld: boolean }> {
   const origin = originOf(url);
   if (!origin || origin !== originOf(baseUrl)) return { headers: {}, withheld: true };
-  if (oauth.grant !== "client_credentials") return { headers: {}, withheld: false };
-  const { address } = await apiAddress(baseUrl);
+  if (oauth.grant === "refresh_token") return { headers: {}, withheld: false };
   const { clientSecret, refreshToken, ...kept } = oauth;
+  if (oauth.grant === "oauth1") {
+    // Signed as a call is, from the secret typed: one held by the host is not read here.
+    if (!clientSecret) return { headers: {}, withheld: false };
+    return {
+      headers: { [SIGNED_HEADER]: oauth1Header(oauth.clientId, clientSecret) },
+      withheld: false,
+    };
+  }
+  const { address } = await apiAddress(baseUrl);
   try {
     const { token } = await requestToken({
       oauth: kept,
@@ -208,6 +260,25 @@ function originOf(address: string): string | null {
   } catch {
     return null;
   }
+}
+
+// "wstoken=<secret>" → "wstoken=${ENV}" and the secret; a ${NAME} is kept as is.
+function splitQuery(
+  query: string,
+  env: string,
+): { stored: string; secret: string | null; env: string | null } {
+  const equals = query.indexOf("=");
+  const name = equals < 0 ? query : query.slice(0, equals).trim();
+  const value = equals < 0 ? "" : query.slice(equals + 1).trim();
+  if (!QUERY_KEY.test(name)) throw bad(`“${name}” is not a query parameter a key goes in.`);
+  if (!value) throw bad(`The ${name} parameter has no key.`);
+  const ref = /^\$\{([A-Z0-9_]+)\}$/.exec(value);
+  if (ref) return { stored: `${name}=${value}`, secret: null, env: ref[1] };
+  if (value.includes("${")) throw bad("A key is written as itself or as ${NAME}, nothing between.");
+  // Kept in the env file inside a double-quoted value, as a header's key is.
+  const unfit = [...value].some((c) => c < " " || c === "\u007f" || c === '"' || c === "\\");
+  if (unfit) throw bad("The key holds a character it cannot carry, a quote or a backslash.");
+  return { stored: `${name}=\${${env}}`, secret: value, env };
 }
 
 /** Why a request for a document came to nothing: its status, or why there was no answer. */
@@ -304,6 +375,8 @@ function checkEndpoint(entered: HostApiEndpoint): HostApiEndpoint {
         "(without '$') and 'body' must differ, whatever their case.",
     );
   }
+  const fixed = fixedOf(name, entered.fixed, [...placesOf(path), ...query.map(agentName), "body"]);
+  const headers = headersOf(name, entered.headers);
   const notes: Record<string, string> = {};
   for (const [param, said] of Object.entries(entered.notes ?? {})) {
     const kept = noteOf(said);
@@ -317,7 +390,74 @@ function checkEndpoint(entered: HostApiEndpoint): HostApiEndpoint {
     description,
     query,
     ...(Object.keys(notes).length ? { notes } : {}),
+    ...(fixed ? { fixed } : {}),
+    ...(headers ? { headers } : {}),
   };
+}
+
+// A value a fixed header takes: what a media type, a word or a flag is written with. No quote,
+// brace or '$', so the runtime reads no template or setting in it, and no room for a key.
+const HEADER_VALUE = /^[A-Za-z0-9][A-Za-z0-9 .,;=+*/_-]{0,99}$/;
+// Never a fixed header: the request's own, and the ones a sign-in or a session travels in.
+const KEY_HEADERS = new Set(["authorization", "proxy-authorization", "cookie"]);
+
+// An endpoint's fixed headers as kept, or why not. A key never goes here: these are stored and
+// shown as written.
+function headersOf(
+  tool: string,
+  entered: Record<string, string> | undefined,
+): Record<string, string> | null {
+  if (entered === undefined) return null;
+  const found = Object.entries(entered);
+  if (found.length > FIXED_MAX) throw bad(`${tool} has more than ${FIXED_MAX} fixed headers.`);
+  const kept: Record<string, string> = Object.create(null);
+  const taken = new Set<string>();
+  for (const [name, raw] of found) {
+    const value = typeof raw === "string" ? raw.trim() : "";
+    const lower = name.toLowerCase();
+    if (!HEADER.test(name) || OWN_HEADERS.has(lower) || KEY_HEADERS.has(lower)) {
+      throw bad(`${tool}: “${name}” is not a header a fixed value goes in.`);
+    }
+    if (!HEADER_VALUE.test(value)) {
+      throw bad(
+        `${tool}: the fixed value of the ${name} header is a plain word or media type, ` +
+          "100 characters at most; a key goes in the sign-in.",
+      );
+    }
+    if (taken.has(lower)) throw bad(`${tool}: the ${name} header is given twice.`);
+    taken.add(lower);
+    kept[name] = value;
+  }
+  return found.length ? { ...kept } : null;
+}
+
+// An endpoint's fixed query values as kept, or why not: plain names apart from its parameters.
+function fixedOf(
+  tool: string,
+  entered: Record<string, string> | undefined,
+  params: string[],
+): Record<string, string> | null {
+  if (entered === undefined) return null;
+  const found = Object.entries(entered);
+  if (found.length > FIXED_MAX) throw bad(`${tool} has more than ${FIXED_MAX} fixed values.`);
+  const taken = new Set(params.map((param) => param.toLowerCase()));
+  // No prototype: a fixed name may be "constructor".
+  const kept: Record<string, string> = Object.create(null);
+  for (const [name, raw] of found) {
+    const value = typeof raw === "string" ? raw.trim() : "";
+    if (!QUERY_KEY.test(name)) throw bad(`${tool}: “${name}” is not a query name a value goes in.`);
+    if (!value || value.length > FIXED_VALUE_MAX || !ONE_LINE.test(value)) {
+      throw bad(
+        `${tool}: the fixed value of ${name} is plain text on one line, 200 characters at most.`,
+      );
+    }
+    if (taken.has(name.toLowerCase())) {
+      throw bad(`${tool}: ${name} is a parameter and a fixed value at once.`);
+    }
+    taken.add(name.toLowerCase());
+    kept[name] = value;
+  }
+  return found.length ? { ...kept } : null;
 }
 
 /**
@@ -332,11 +472,18 @@ export function apiDocs(api: StoredApi): ToolboxDoc[] {
   const tools = api.endpoints.map((endpoint) =>
     toolOf(endpoint, endpoint.method === "GET" ? sides[0] : sides[1], signed),
   );
+  // With OAuth too: a header beside the token is a second key (Bb-Api-Subscription-Key).
   const colon = api.authHeader.indexOf(":");
   const headers =
-    signed || colon < 0
+    colon < 0
       ? undefined
       : { [api.authHeader.slice(0, colon).trim()]: api.authHeader.slice(colon + 1).trim() };
+  // A key in the query: the runtime adds it to every call from the env file, out of any tool.
+  const equals = (api.authQuery ?? "").indexOf("=");
+  const keyQuery =
+    api.authQuery && equals > 0
+      ? { [api.authQuery.slice(0, equals)]: api.authQuery.slice(equals + 1) }
+      : undefined;
   const ranges = [...(api.private ? PRIVATE : []), ...(api.local ? LOOPBACK : [])];
   const sources: ToolboxDoc[] = [];
   const toolsets: ToolboxDoc[] = [];
@@ -352,6 +499,7 @@ export function apiDocs(api: StoredApi): ToolboxDoc[] {
       // A refusal reaches the agent in the API's own words.
       returnFullError: true,
       ...(headers ? { headers } : {}),
+      ...(keyQuery ? { queryParams: keyQuery } : {}),
       ...(ranges.length ? { allowedIpRanges: ranges } : {}),
     });
     toolsets.push(toolsetDoc(side, mine));
@@ -386,6 +534,27 @@ export function dollarQueries(docs: ToolboxDoc[]): Record<string, string[]> {
   return found;
 }
 
+/**
+ * The path and query names of a config's http tools that the runtime takes as text, by tool. A
+ * caller may send such a value as a JSON number or boolean (`"retmax": 2`), which the runtime
+ * refuses; the gateway turns those into the text the URL carries anyway. Body and header values
+ * are left as they are.
+ */
+export function textParams(docs: ToolboxDoc[]): Record<string, string[]> {
+  // No prototype: a tool may be named "constructor".
+  const found: Record<string, string[]> = Object.create(null);
+  for (const doc of docs) {
+    if (doc.kind !== "tool" || doc.type !== "http") continue;
+    const named = [doc.pathParams, doc.queryParams]
+      .flatMap((params) => (Array.isArray(params) ? params : []))
+      .filter((param) => isRecord(param) && param.type === "string")
+      .map((param) => (typeof param.name === "string" ? param.name : ""))
+      .filter(Boolean);
+    if (named.length) found[doc.name] = [...new Set(named)];
+  }
+  return found;
+}
+
 // An endpoint as the runtime's http tool on the API's source for its kind.
 function toolOf(endpoint: HostApiEndpoint, source: string, signed: boolean): ToolboxDoc {
   const doc: ToolboxDoc = {
@@ -395,8 +564,10 @@ function toolOf(endpoint: HostApiEndpoint, source: string, signed: boolean): Too
     source,
     description: endpoint.description,
     method: endpoint.method,
-    // Under the address, and each value escaped: a "/" in one stays part of the value.
-    path: endpoint.path.replace(/^\/+/, "").replace(PLACE, "{{pathEscape .$1}}"),
+    // Under the address, and each value escaped: a "/" in one stays part of the value. Fixed
+    // values ride in the path's query, encoded, so no template or ${…} can stand in one.
+    path:
+      endpoint.path.replace(/^\/+/, "").replace(PLACE, "{{pathEscape .$1}}") + fixedQuery(endpoint),
   };
   // Own notes only: a parameter may be named "constructor".
   const said = (param: string) =>
@@ -425,12 +596,24 @@ function toolOf(endpoint: HostApiEndpoint, source: string, signed: boolean): Too
     ];
     doc.requestBody = "{{json .body}}";
   }
+  if (endpoint.headers && Object.keys(endpoint.headers).length) {
+    doc.headers = { ...(doc.headers as Record<string, string> | undefined), ...endpoint.headers };
+  }
   if (signed) {
     doc.headerParams = [
       { name: SIGNED_HEADER, type: "string", description: "Set by the gateway." },
     ];
   }
   return doc;
+}
+
+// "?wsfunction=core_course_get_contents&moodlewsrestformat=json", or "" when there are none.
+function fixedQuery(endpoint: HostApiEndpoint): string {
+  const pairs = Object.entries(endpoint.fixed ?? {});
+  if (!pairs.length) return "";
+  const plain = (text: string) =>
+    encodeURIComponent(text).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`);
+  return `?${pairs.map(([name, value]) => `${plain(name)}=${plain(value)}`).join("&")}`;
 }
 
 /** Every API in apis.yaml; an absent file is none. */
@@ -478,11 +661,12 @@ export async function saveApi(input: HostApiInput): Promise<HostApi> {
   });
   // After the write: a token asked for from here on is asked with the new sign-in.
   if (signed) forget(api.name);
-  const { name, baseUrl, authHeader, endpoints, tools } = api;
+  const { name, baseUrl, authHeader, authQuery, endpoints, tools } = api;
   return {
     name,
     baseUrl,
     authHeader,
+    ...(authQuery ? { authQuery } : {}),
     endpoints,
     tools,
     ...(api.oauth ? { oauth: api.oauth } : {}),
@@ -509,6 +693,9 @@ async function keepOAuth(
   if (oauth.grant === "client_credentials" && !clientSecret) {
     throw bad("OAuth needs the client secret.");
   }
+  if (oauth.grant === "api_key" && !clientSecret) throw bad("This sign-in needs the API key.");
+  if (oauth.grant === "password" && !clientSecret) throw bad("This sign-in needs the password.");
+  if (oauth.grant === "oauth1" && !clientSecret) throw bad("OAuth 1.0a needs the consumer secret.");
   if (oauth.grant === "refresh_token" && !refreshToken) {
     throw bad("This sign-in needs a refresh token.");
   }
@@ -516,8 +703,10 @@ async function keepOAuth(
   if (!typed && before?.oauth && before.baseUrl === baseUrl && sameSignIn(before.oauth, oauth)) {
     return false;
   }
-  // A held secret goes to the token address it was entered for, and no other.
-  const tokenOrigin = (o: HostApiOAuth, base: string) => originOf(tokenUrlOf(o.tokenUrl, base));
+  // A held secret goes to the token address it was entered for, and no other; OAuth 1.0a's goes
+  // with every call, to the API's own.
+  const tokenOrigin = (o: HostApiOAuth, base: string) =>
+    originOf(o.grant === "oauth1" ? base : tokenUrlOf(o.tokenUrl, base));
   const moved =
     before?.oauth && tokenOrigin(before.oauth, before.baseUrl) !== tokenOrigin(oauth, baseUrl);
   const held =
@@ -525,6 +714,11 @@ async function keepOAuth(
     (oauth.grant === "refresh_token" && !entered.refreshToken && env[refreshEnv]);
   if (moved && held) {
     throw bad("The token address moved to another host: type the client secret and token again.");
+  }
+  if (oauth.grant === "oauth1") {
+    // No token to prove it with: each call is signed, and its first answer says whether it took.
+    if (entered.clientSecret) await setEnv(secretEnv, clientSecret);
+    return true;
   }
   let answer: Awaited<ReturnType<typeof requestToken>>;
   try {

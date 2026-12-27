@@ -1,0 +1,109 @@
+{
+  "id": "slack",
+  "name": "Slack",
+  "abbr": "Sl",
+  "color": "#4A154B",
+  "baseUrl": "https://slack.com/api",
+  "example": "https://slack.com/api",
+  "hint": "A bot token (xoxb-…) from the OAuth & Permissions page of a Slack app installed in your workspace, with the read and chat:write scopes the tools need; searching messages takes a user token (xoxp-…) with search:read.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /conversations.list",
+      "name": "list_channels",
+      "says": "Lists channels with their IDs; types is public_channel by default, or public_channel,private_channel,mpim,im. Page with the response’s next_cursor.",
+      "query": ["types", "exclude_archived", "limit", "cursor"]
+    },
+    {
+      "op": "GET /conversations.info",
+      "name": "get_channel",
+      "says": "Returns one channel: name, topic, purpose and, with include_num_members, its size.",
+      "query": ["channel", "include_num_members"]
+    },
+    {
+      "op": "GET /conversations.history",
+      "name": "channel_history",
+      "says": "Lists a channel’s messages, newest first, between optional oldest and latest timestamps. The bot must be in the channel.",
+      "query": ["channel", "oldest", "latest", "inclusive", "limit", "cursor"]
+    },
+    {
+      "op": "GET /conversations.replies",
+      "name": "thread_replies",
+      "says": "Lists a thread: the parent message, by its ts, and every reply.",
+      "query": ["channel", "ts", "oldest", "latest", "limit", "cursor"]
+    },
+    {
+      "op": "GET /conversations.members",
+      "name": "list_channel_members",
+      "says": "Lists the user IDs of a channel’s members.",
+      "query": ["channel", "limit", "cursor"]
+    },
+    {
+      "op": "GET /search.messages",
+      "name": "search_messages",
+      "says": "Searches messages with Slack’s search syntax, e.g. budget in:#finance from:@dana after:2026-01-01. Needs a user token, not a bot token.",
+      "query": ["query", "sort", "sort_dir", "count", "page"]
+    },
+    {
+      "op": "GET /users.list",
+      "name": "list_users",
+      "says": "Lists the workspace’s members, with names, titles and time zones.",
+      "query": ["limit", "cursor"]
+    },
+    {
+      "op": "GET /users.info",
+      "name": "get_user",
+      "says": "Returns one user by ID.",
+      "query": ["user"]
+    },
+    {
+      "op": "GET /users.lookupByEmail",
+      "name": "find_user_by_email",
+      "says": "Finds a user by email address; needs the users:read.email scope.",
+      "query": ["email"]
+    },
+    {
+      "op": "GET /chat.getPermalink",
+      "name": "get_permalink",
+      "says": "Returns a link to one message, by channel and ts.",
+      "query": ["channel", "message_ts"]
+    },
+    {
+      "op": "GET /pins.list",
+      "name": "list_pins",
+      "says": "Lists the items pinned in a channel.",
+      "query": ["channel"]
+    },
+    {
+      "op": "GET /auth.test",
+      "name": "auth_test",
+      "says": "Returns the workspace and the user or bot this token acts as.",
+      "query": []
+    },
+    {
+      "op": "POST /chat.postMessage",
+      "name": "post_message",
+      "says": "Posts a message to a channel, or as a thread reply with thread_ts. Body: {\"channel\", \"text\" (Slack mrkdwn), \"thread_ts\"}.",
+      "query": []
+    },
+    {
+      "op": "POST /chat.update",
+      "name": "update_message",
+      "says": "Edits a message the app posted. Body: {\"channel\", \"ts\", \"text\"}.",
+      "query": []
+    },
+    {
+      "op": "POST /reactions.add",
+      "name": "add_reaction",
+      "says": "Adds an emoji reaction to a message. Body: {\"channel\", \"timestamp\", \"name\": \"white_check_mark\"}.",
+      "query": []
+    }
+  ]
+}

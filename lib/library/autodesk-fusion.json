@@ -1,0 +1,166 @@
+{
+  "id": "autodesk-fusion",
+  "name": "Autodesk Fusion",
+  "abbr": "Fu",
+  "color": "#FF6B00",
+  "baseUrl": "https://developer.api.autodesk.com",
+  "example": "https://developer.api.autodesk.com",
+  "hint": "The client ID and secret of a Traditional Web App you create at aps.autodesk.com (My Applications) with the Data Management API, and a refresh token from signing a Fusion user in to it once with the data:read scope.",
+  "auth": {
+    "oauth": {
+      "grant": "refresh_token",
+      "tokenUrl": "https://developer.api.autodesk.com/authentication/v2/token",
+      "clientAuth": "basic",
+      "scope": "data:read"
+    }
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/autodesk-platform-services/aps-sdk-openapi/main/datamanagement/datamanagement.yaml",
+      "version": "1.0"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "list_hubs",
+      "method": "GET",
+      "path": "/project/v1/hubs",
+      "description": "Lists the hubs the signed-in user can reach: Fusion team hubs, personal hubs and BIM 360 or Forma accounts, with each hub's ID.",
+      "query": []
+    },
+    {
+      "name": "get_hub",
+      "method": "GET",
+      "path": "/project/v1/hubs/{hub_id}",
+      "description": "Returns one hub by its ID, with its name and type.",
+      "query": [],
+      "notes": {
+        "hub_id": "The unique identifier of a hub."
+      }
+    },
+    {
+      "name": "list_projects",
+      "method": "GET",
+      "path": "/project/v1/hubs/{hub_id}/projects",
+      "description": "Lists the projects in a hub that the user can reach.",
+      "query": [],
+      "notes": {
+        "hub_id": "The unique identifier of a hub."
+      }
+    },
+    {
+      "name": "get_project",
+      "method": "GET",
+      "path": "/project/v1/hubs/{hub_id}/projects/{project_id}",
+      "description": "Returns one project of a hub, with links to its root folder.",
+      "query": [],
+      "notes": {
+        "hub_id": "The unique identifier of a hub.",
+        "project_id": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+      }
+    },
+    {
+      "name": "list_top_folders",
+      "method": "GET",
+      "path": "/project/v1/hubs/{hub_id}/projects/{project_id}/topFolders",
+      "description": "Lists the top-level folders of a project that the user can reach; the starting point for browsing its files.",
+      "query": ["excludeDeleted", "projectFilesOnly"],
+      "notes": {
+        "hub_id": "The unique identifier of a hub.",
+        "project_id": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+        "excludeDeleted": "Specifies whether deleted folders are excluded from the response for BIM 360 Docs and Forma Data Management projects, when user context is provided. - ``true``: Response excludes deleted folders. - ``false``: (Default) Response will not exclude deleted folders.",
+        "projectFilesOnly": "Specifies whether only the Project Files folder and its subfolders are returned for BIM 360 Docs and Forma Data Management projects, when user context is provided. - ``true``: Response will be restricted to folder and subfolders containing project files. - ``false``: (Default) Response will include "
+      }
+    },
+    {
+      "name": "get_folder",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/folders/{folder_id}",
+      "description": "Returns one folder of a project by its ID.",
+      "query": [],
+      "notes": {
+        "project_id": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+        "folder_id": "The unique identifier of a folder."
+      }
+    },
+    {
+      "name": "list_folder_contents",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/folders/{folder_id}/contents",
+      "description": "Lists the items (designs and files) and subfolders directly inside a folder.",
+      "query": ["includeHidden"],
+      "notes": {
+        "project_id": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+        "folder_id": "The unique identifier of a folder.",
+        "includeHidden": "``true``: Response will contain items and folders that were deleted from BIM 360 Docs projects. ``false``: (Default): Response will not contain items and folders that were deleted from BIM 360 Docs projects. To return only items and folders that were deleted from BIM 360 Docs projects, see the docum"
+      }
+    },
+    {
+      "name": "search_folder",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/folders/{folder_id}/search",
+      "description": "Lists the tip versions of the items in a folder and all its subfolders.",
+      "query": [],
+      "notes": {
+        "project_id": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+        "folder_id": "The unique identifier of a folder."
+      }
+    },
+    {
+      "name": "get_item",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/items/{item_id}",
+      "description": "Returns one item (a design or file) by its ID, with its tip version.",
+      "query": ["includePathInProject"],
+      "notes": {
+        "project_id": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+        "item_id": "The unique identifier of an item.",
+        "includePathInProject": "Specify whether to return ``pathInProject`` attribute in response for BIM 360 Docs projects. ``pathInProject`` is the relative path of the item starting from project’s root folder. - ``true``: Response will include the ``pathInProject`` attribute for BIM 360 Docs projects. - ``false``: (Default) Res"
+      }
+    },
+    {
+      "name": "get_item_tip",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/items/{item_id}/tip",
+      "description": "Returns the latest (tip) version of an item.",
+      "query": [],
+      "notes": {
+        "project_id": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+        "item_id": "The unique identifier of an item."
+      }
+    },
+    {
+      "name": "list_item_versions",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/items/{item_id}/versions",
+      "description": "Lists every version of an item, with who saved each and when.",
+      "query": [],
+      "notes": {
+        "project_id": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+        "item_id": "The unique identifier of an item."
+      }
+    },
+    {
+      "name": "get_version",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/versions/{version_id}",
+      "description": "Returns one version of an item by its version ID (URL-encoded).",
+      "query": [],
+      "notes": {
+        "project_id": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+        "version_id": "The URL encoded unique identifier of a version."
+      }
+    },
+    {
+      "name": "list_item_refs",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/items/{item_id}/refs",
+      "description": "Lists the resources an item is related to, such as the designs a Fusion assembly references.",
+      "query": [],
+      "notes": {
+        "project_id": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+        "item_id": "The unique identifier of an item."
+      }
+    }
+  ]
+}

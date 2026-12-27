@@ -1,0 +1,50 @@
+{
+  "sector": "manufacturing",
+  "name": "Manufacturing",
+  "summary": "Manufacturers: the ERP, asset maintenance, plant process data, product design data and service tickets.",
+  "systems": [
+    {
+      "system": "sap-s4hana",
+      "baseUrl": "${SAP_S4HANA_BASE_URL}",
+      "key": "${SAP_S4HANA_KEY}"
+    },
+    {
+      "system": "oracle-netsuite",
+      "baseUrl": "${ORACLE_NETSUITE_BASE_URL}",
+      "clientId": "${ORACLE_NETSUITE_CLIENT_ID}",
+      "clientSecret": "${ORACLE_NETSUITE_SECRET}",
+      "refreshToken": "${ORACLE_NETSUITE_REFRESH_TOKEN}"
+    },
+    {
+      "system": "ibm-maximo",
+      "baseUrl": "${IBM_MAXIMO_BASE_URL}",
+      "key": "${IBM_MAXIMO_KEY}"
+    },
+    {
+      "system": "aveva-pi",
+      "baseUrl": "${AVEVA_PI_BASE_URL}",
+      "key": "${AVEVA_PI_KEY}"
+    },
+    {
+      "system": "plex",
+      "key": "${PLEX_KEY}"
+    },
+    {
+      "system": "autodesk-fusion",
+      "clientId": "${AUTODESK_FUSION_CLIENT_ID}",
+      "clientSecret": "${AUTODESK_FUSION_SECRET}",
+      "refreshToken": "${AUTODESK_FUSION_REFRESH_TOKEN}"
+    },
+    {
+      "system": "ptc-windchill",
+      "baseUrl": "${PTC_WINDCHILL_BASE_URL}",
+      "key": "${PTC_WINDCHILL_KEY}"
+    },
+    {
+      "system": "servicenow",
+      "baseUrl": "${SERVICENOW_BASE_URL}",
+      "clientId": "${SERVICENOW_CLIENT_ID}",
+      "clientSecret": "${SERVICENOW_SECRET}"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "id": "oracle-netsuite",
+  "name": "Oracle NetSuite",
+  "abbr": "Ns",
+  "color": "#C74634",
+  "baseUrl": "",
+  "example": "https://1234567.suitetalk.api.netsuite.com/services/rest",
+  "hint": "An OAuth 2.0 integration record’s client ID and secret, a refresh token from its authorization code grant issued to a read-only role, and your account ID in the base address.",
+  "auth": {
+    "oauth": {
+      "grant": "refresh_token",
+      "tokenUrl": "/services/rest/auth/oauth2/v1/token",
+      "clientAuth": "basic",
+      "scope": ""
+    }
+  },
+  "sources": [],
+  "endpoints": [
+    {
+      "name": "list_customers",
+      "method": "GET",
+      "path": "/record/v1/customer",
+      "description": "Lists customers: each item is only an id and a link, so read one with its get tool; q filters.",
+      "query": ["q", "limit", "offset"],
+      "notes": {
+        "q": "A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER \"1/1/2026\" or email START_WITH ana; only filterable body fields.",
+        "limit": "Results per page, at most 1000; 1000 if left out.",
+        "offset": "The first result’s index; a multiple of limit."
+      }
+    },
+    {
+      "name": "get_customer",
+      "method": "GET",
+      "path": "/record/v1/customer/{id}",
+      "description": "Returns one customer: name, contact details, terms, balance and credit limit.",
+      "query": ["expandSubResources", "fields"],
+      "notes": {
+        "id": "The record’s internal ID.",
+        "expandSubResources": "true to include sublists, such as an invoice’s lines, in full.",
+        "fields": "The fields and sublists to return, comma-separated."
+      }
+    },
+    {
+      "name": "list_vendors",
+      "method": "GET",
+      "path": "/record/v1/vendor",
+      "description": "Lists vendors: each item is only an id and a link, so read one with its get tool; q filters.",
+      "query": ["q", "limit", "offset"],
+      "notes": {
+        "q": "A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER \"1/1/2026\" or email START_WITH ana; only filterable body fields.",
+        "limit": "Results per page, at most 1000; 1000 if left out.",
+        "offset": "The first result’s index; a multiple of limit."
+      }
+    },
+    {
+      "name": "get_vendor",
+      "method": "GET",
+      "path": "/record/v1/vendor/{id}",
+      "description": "Returns one vendor: name, contact details, terms and balance.",
+      "query": ["expandSubResources", "fields"],
+      "notes": {
+        "id": "The record’s internal ID.",
+        "expandSubResources": "true to include sublists, such as an invoice’s lines, in full.",
+        "fields": "The fields and sublists to return, comma-separated."
+      }
+    },
+    {
+      "name": "list_invoices",
+      "method": "GET",
+      "path": "/record/v1/invoice",
+      "description": "Lists customer invoices: each item is only an id and a link, so read one with its get tool; q filters.",
+      "query": ["q", "limit", "offset"],
+      "notes": {
+        "q": "A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER \"1/1/2026\" or email START_WITH ana; only filterable body fields.",
+        "limit": "Results per page, at most 1000; 1000 if left out.",
+        "offset": "The first result’s index; a multiple of limit."
+      }
+    },
+    {
+      "name": "get_invoice",
+      "method": "GET",
+      "path": "/record/v1/invoice/{id}",
+      "description": "Returns one customer invoice: customer, dates, status, totals and, with expandSubResources, its lines.",
+      "query": ["expandSubResources", "fields"],
+      "notes": {
+        "id": "The record’s internal ID.",
+        "expandSubResources": "true to include sublists, such as an invoice’s lines, in full.",
+        "fields": "The fields and sublists to return, comma-separated."
+      }
+    },
+    {
+      "name": "list_vendor_bills",
+      "method": "GET",
+      "path": "/record/v1/vendorBill",
+      "description": "Lists vendor bills: each item is only an id and a link, so read one with its get tool; q filters.",
+      "query": ["q", "limit", "offset"],
+      "notes": {
+        "q": "A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER \"1/1/2026\" or email START_WITH ana; only filterable body fields.",
+        "limit": "Results per page, at most 1000; 1000 if left out.",
+        "offset": "The first result’s index; a multiple of limit."
+      }
+    },
+    {
+      "name": "get_vendor_bill",
+      "method": "GET",
+      "path": "/record/v1/vendorBill/{id}",
+      "description": "Returns one vendor bill: vendor, dates, status, totals and, with expandSubResources, its lines.",
+      "query": ["expandSubResources", "fields"],
+      "notes": {
+        "id": "The record’s internal ID.",
+        "expandSubResources": "true to include sublists, such as an invoice’s lines, in full.",
+        "fields": "The fields and sublists to return, comma-separated."
+      }
+    },
+    {
+      "name": "list_sales_orders",
+      "method": "GET",
+      "path": "/record/v1/salesOrder",
+      "description": "Lists sales orders: each item is only an id and a link, so read one with its get tool; q filters.",
+      "query": ["q", "limit", "offset"],
+      "notes": {
+        "q": "A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER \"1/1/2026\" or email START_WITH ana; only filterable body fields.",
+        "limit": "Results per page, at most 1000; 1000 if left out.",
+        "offset": "The first result’s index; a multiple of limit."
+      }
+    },
+    {
+      "name": "list_purchase_orders",
+      "method": "GET",
+      "path": "/record/v1/purchaseOrder",
+      "description": "Lists purchase orders: each item is only an id and a link, so read one with its get tool; q filters.",
+      "query": ["q", "limit", "offset"],
+      "notes": {
+        "q": "A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER \"1/1/2026\" or email START_WITH ana; only filterable body fields.",
+        "limit": "Results per page, at most 1000; 1000 if left out.",
+        "offset": "The first result’s index; a multiple of limit."
+      }
+    },
+    {
+      "name": "list_accounts",
+      "method": "GET",
+      "path": "/record/v1/account",
+      "description": "Lists the chart of accounts: each item is only an id and a link, so read one with its get tool; q filters.",
+      "query": ["q", "limit", "offset"],
+      "notes": {
+        "q": "A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER \"1/1/2026\" or email START_WITH ana; only filterable body fields.",
+        "limit": "Results per page, at most 1000; 1000 if left out.",
+        "offset": "The first result’s index; a multiple of limit."
+      }
+    },
+    {
+      "name": "list_journal_entries",
+      "method": "GET",
+      "path": "/record/v1/journalEntry",
+      "description": "Lists journal entries: each item is only an id and a link, so read one with its get tool; q filters.",
+      "query": ["q", "limit", "offset"],
+      "notes": {
+        "q": "A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER \"1/1/2026\" or email START_WITH ana; only filterable body fields.",
+        "limit": "Results per page, at most 1000; 1000 if left out.",
+        "offset": "The first result’s index; a multiple of limit."
+      }
+    },
+    {
+      "name": "list_records",
+      "method": "GET",
+      "path": "/record/v1/{recordType}",
+      "description": "Lists the records of any type, e.g. customerPayment, vendorPayment, creditMemo, employee or item: each item is only an id and a link; q filters.",
+      "query": ["q", "limit", "offset"],
+      "notes": {
+        "recordType": "The record type’s REST name, as list_record_types gives it, e.g. creditMemo.",
+        "q": "A filter on body fields: field, operator, value, joined by AND or OR, e.g. dateCreated ON_OR_AFTER \"1/1/2026\" or email START_WITH ana; only filterable body fields.",
+        "limit": "Results per page, at most 1000; 1000 if left out.",
+        "offset": "The first result’s index; a multiple of limit."
+      }
+    },
+    {
+      "name": "get_record",
+      "method": "GET",
+      "path": "/record/v1/{recordType}/{id}",
+      "description": "Returns one record of any type, e.g. a sales order, purchase order, journal entry or account.",
+      "query": ["expandSubResources", "fields"],
+      "notes": {
+        "recordType": "The record type’s REST name, e.g. salesOrder or journalEntry.",
+        "id": "The record’s internal ID.",
+        "expandSubResources": "true to include sublists, such as an invoice’s lines, in full.",
+        "fields": "The fields and sublists to return, comma-separated."
+      }
+    },
+    {
+      "name": "list_record_types",
+      "method": "GET",
+      "path": "/record/v1/metadata-catalog",
+      "description": "Lists the record types REST web services exposes in this account, custom records included.",
+      "query": ["select"],
+      "notes": {
+        "select": "Record types to list, comma-separated, e.g. customer,journalEntry."
+      }
+    }
+  ]
+}

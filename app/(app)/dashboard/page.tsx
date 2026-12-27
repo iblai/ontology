@@ -48,7 +48,7 @@ export default function DashboardPage() {
         <div>
           <div className="eyebrow">{tenantName} · Ontology</div>
           <h1 className="mt-1.5 text-[26px] leading-[1.15] font-semibold tracking-tight text-balance text-gray-900">
-            One ontology of the institution.
+            One ontology of the organization.
             <br />
             Every system, one set of definitions, available to every agent.
           </h1>

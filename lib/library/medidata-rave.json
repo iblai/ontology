@@ -1,0 +1,171 @@
+{
+  "id": "medidata-rave",
+  "name": "Medidata Rave EDC",
+  "abbr": "MR",
+  "color": "#0E3B62",
+  "baseUrl": "",
+  "example": "https://innovate.mdsol.com/RaveWebServices",
+  "hint": "Your Rave URL with /RaveWebServices after it and a dedicated Rave (not iMedidata) integration user with read rights on the studies, given as the Base64 of username:password.",
+  "auth": {
+    "header": "Authorization: Basic "
+  },
+  "sources": [],
+  "endpoints": [
+    {
+      "name": "get_version",
+      "method": "GET",
+      "path": "/version",
+      "description": "Returns the Rave Web Services version as plain text; it needs no sign-in, so it checks only that the address is right.",
+      "query": [],
+      "notes": {}
+    },
+    {
+      "name": "list_studies",
+      "method": "GET",
+      "path": "/studies",
+      "description": "Lists the clinical studies (with their environments) the signed-in Rave user can see as an EDC user, as ODM XML.",
+      "query": [],
+      "notes": {}
+    },
+    {
+      "name": "list_architect_studies",
+      "method": "GET",
+      "path": "/metadata/studies",
+      "description": "Lists the Architect (study design) projects the user can see, as ODM XML.",
+      "query": [],
+      "notes": {}
+    },
+    {
+      "name": "list_study_versions",
+      "method": "GET",
+      "path": "/metadata/studies/{project_name}/versions",
+      "description": "Lists the published CRF versions of an Architect project, as ODM XML.",
+      "query": [],
+      "notes": {
+        "project_name": "The Rave project (study) name, without an environment."
+      }
+    },
+    {
+      "name": "get_study_version",
+      "method": "GET",
+      "path": "/metadata/studies/{project_name}/versions/{version_oid}",
+      "description": "Returns the full study design (forms, fields, folders, data dictionaries) of one CRF version as ODM metadata XML.",
+      "query": [],
+      "notes": {
+        "project_name": "The Rave project (study) name.",
+        "version_oid": "The CRF version number (an integer) from list_study_versions."
+      }
+    },
+    {
+      "name": "list_study_drafts",
+      "method": "GET",
+      "path": "/metadata/studies/{project_name}/drafts",
+      "description": "Lists the CRF drafts of an Architect project, as ODM XML.",
+      "query": [],
+      "notes": {
+        "project_name": "The Rave project (study) name."
+      }
+    },
+    {
+      "name": "list_subjects",
+      "method": "GET",
+      "path": "/studies/{study_env}/subjects",
+      "description": "Lists the subjects of a study environment as ODM XML; status=all adds subject workflow status, include adds inactive or deleted subjects.",
+      "query": ["status", "include", "subjectKeyType", "links"],
+      "notes": {
+        "study_env": "The study and environment as Rave writes them, project(environment), e.g. Mediflex(Prod).",
+        "status": "all to add subject-level workflow status.",
+        "include": "inactive, deleted or inactiveAndDeleted.",
+        "subjectKeyType": "SubjectName (default) or SubjectUUID.",
+        "links": "all to add deep links to the output."
+      }
+    },
+    {
+      "name": "get_study_data",
+      "method": "GET",
+      "path": "/studies/{study_env}/datasets/{dataset_type}",
+      "description": "Returns the clinical data of a whole study environment as ODM XML (can be large: use start for changes since a date).",
+      "query": ["start", "rawsuffix", "versionitem", "codelistsuffix", "decodesuffix", "stdsuffix"],
+      "notes": {
+        "study_env": "The study and environment as Rave writes them, project(environment), e.g. Mediflex(Prod).",
+        "dataset_type": "regular (coded values) or raw.",
+        "start": "Only data changed since this date, YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS, for an incremental extract.",
+        "rawsuffix": "Adds raw values, each marked with this suffix.",
+        "versionitem": "Adds the subject's CRF version, marked with this name.",
+        "codelistsuffix": "Adds code list OIDs, marked with this suffix.",
+        "decodesuffix": "Adds decoded values of coded items, marked with this suffix.",
+        "stdsuffix": "Adds standard data values, marked with this suffix."
+      }
+    },
+    {
+      "name": "get_study_form_data",
+      "method": "GET",
+      "path": "/studies/{study_env}/datasets/{dataset_type}/{form_oid}",
+      "description": "Returns the clinical data of one form across a study environment as ODM XML.",
+      "query": ["start", "rawsuffix", "versionitem", "codelistsuffix", "decodesuffix", "stdsuffix"],
+      "notes": {
+        "study_env": "The study and environment as Rave writes them, project(environment), e.g. Mediflex(Prod).",
+        "form_oid": "The form's OID from the study design.",
+        "dataset_type": "regular (coded values) or raw.",
+        "start": "Only data changed since this date, YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS, for an incremental extract.",
+        "rawsuffix": "Adds raw values, each marked with this suffix.",
+        "versionitem": "Adds the subject's CRF version, marked with this name.",
+        "codelistsuffix": "Adds code list OIDs, marked with this suffix.",
+        "decodesuffix": "Adds decoded values of coded items, marked with this suffix.",
+        "stdsuffix": "Adds standard data values, marked with this suffix."
+      }
+    },
+    {
+      "name": "get_subject_data",
+      "method": "GET",
+      "path": "/studies/{study_env}/subjects/{subject_key}/datasets/{dataset_type}",
+      "description": "Returns all clinical data of one subject as ODM XML.",
+      "query": ["start", "rawsuffix", "versionitem", "codelistsuffix", "decodesuffix", "stdsuffix"],
+      "notes": {
+        "study_env": "The study and environment as Rave writes them, project(environment), e.g. Mediflex(Prod).",
+        "subject_key": "The subject's name (or UUID).",
+        "dataset_type": "regular (coded values) or raw.",
+        "start": "Only data changed since this date, YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS, for an incremental extract.",
+        "rawsuffix": "Adds raw values, each marked with this suffix.",
+        "versionitem": "Adds the subject's CRF version, marked with this name.",
+        "codelistsuffix": "Adds code list OIDs, marked with this suffix.",
+        "decodesuffix": "Adds decoded values of coded items, marked with this suffix.",
+        "stdsuffix": "Adds standard data values, marked with this suffix."
+      }
+    },
+    {
+      "name": "get_audit_records",
+      "method": "GET",
+      "path": "/datasets/ClinicalAuditRecords.odm",
+      "description": "Returns the clinical audit trail of a study environment as ODM XML, paged by audit ID: startid where to begin, per_page how many.",
+      "query": ["studyoid", "startid", "per_page", "mode"],
+      "notes": {
+        "studyoid": "The study and environment as Rave writes them, project(environment), e.g. Mediflex(Prod).",
+        "startid": "The audit ID to start from; 1 by default.",
+        "per_page": "Audit records per page; 100 by default.",
+        "mode": "default, all or enhanced, for more audit subcategories."
+      }
+    },
+    {
+      "name": "list_sites",
+      "method": "GET",
+      "path": "/datasets/Sites.odm",
+      "description": "Lists study sites as ODM XML; studyoid narrows to one study environment.",
+      "query": ["studyoid"],
+      "notes": {
+        "studyoid": "The study and environment as Rave writes them, project(environment), e.g. Mediflex(Prod)."
+      }
+    },
+    {
+      "name": "list_study_users",
+      "method": "GET",
+      "path": "/datasets/Users.odm",
+      "description": "Lists the users of a study environment as ODM XML; locationoid narrows to one site.",
+      "query": ["studyoid", "locationoid"],
+      "notes": {
+        "studyoid": "The study and environment as Rave writes them, project(environment), e.g. Mediflex(Prod).",
+        "locationoid": "The study site name to filter by."
+      }
+    }
+  ]
+}

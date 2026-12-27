@@ -1,0 +1,240 @@
+{
+  "id": "qualys",
+  "name": "Qualys VMDR",
+  "abbr": "Qu",
+  "color": "#ED2E26",
+  "baseUrl": "",
+  "example": "https://qualysapi.qualys.com",
+  "hint": "Your Qualys platform's API server (Help > About in Qualys, e.g. https://qualysapi.qualys.com) and, after Authorization: Basic, the Base64 of username:password for a Qualys user with API access and a Reader role, e.g. printf 'user:password' | base64.",
+  "auth": {
+    "header": "Authorization: Basic "
+  },
+  "headers": {
+    "X-Requested-With": "ibl.ai gateway"
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "list_hosts",
+      "method": "GET",
+      "path": "/api/6.0/fo/asset/host/",
+      "description": "Lists the scanned hosts the user may see, as XML: host ID, IP, tracking method, DNS and NetBIOS names and OS (details=All adds last scan dates, All/AGs asset groups), sorted by host ID.",
+      "query": [
+        "ids",
+        "id_min",
+        "ips",
+        "ag_titles",
+        "os_pattern",
+        "details",
+        "vm_scan_since",
+        "no_vm_scan_since",
+        "show_asset_id",
+        "show_tags",
+        "show_trurisk",
+        "truncation_limit"
+      ],
+      "notes": {
+        "ids": "Host IDs or ranges, comma-separated, e.g. 190-400.",
+        "id_min": "Only hosts with an ID at least this; for the next page.",
+        "ips": "IPs or ranges, comma-separated, e.g. 10.10.10.1-10.10.10.100.",
+        "ag_titles": "Asset group titles, comma-separated.",
+        "os_pattern": "A URL-encoded PCRE regular expression the OS must match.",
+        "details": "Basic (default), Basic/AGs, All, All/AGs or None.",
+        "vm_scan_since": "Only hosts VM-scanned since this date. A date, YYYY-MM-DD[THH:MM:SSZ] in UTC.",
+        "no_vm_scan_since": "Only hosts not VM-scanned since this date. A date, YYYY-MM-DD[THH:MM:SSZ] in UTC.",
+        "show_asset_id": "1 to show each host's asset ID.",
+        "show_tags": "1 to show asset tags.",
+        "show_trurisk": "1 to show the TruRisk score.",
+        "truncation_limit": "Most records per call, 1,000 by default; the XML's WARNING element carries the URL of the next page."
+      },
+      "fixed": {
+        "action": "list"
+      }
+    },
+    {
+      "name": "list_host_detections",
+      "method": "GET",
+      "path": "/api/6.0/fo/asset/host/vm/detection/",
+      "description": "Lists hosts with their latest vulnerability detections, as XML: each detection's QID, severity, status (New, Active, Re-Opened, Fixed), first and last found, results and Qualys Detection Score (QDS).",
+      "query": [
+        "ids",
+        "id_min",
+        "ips",
+        "ag_titles",
+        "qids",
+        "severities",
+        "status",
+        "include_vuln_type",
+        "detection_updated_since",
+        "show_igs",
+        "show_results",
+        "show_qds",
+        "qds_min",
+        "truncation_limit"
+      ],
+      "notes": {
+        "ids": "Host IDs or ranges, comma-separated.",
+        "id_min": "Only hosts with an ID at least this; for the next page.",
+        "ips": "IPs or ranges, comma-separated.",
+        "ag_titles": "Asset group titles, comma-separated.",
+        "qids": "QIDs or ranges, comma-separated, e.g. 68518-68522.",
+        "severities": "Severities 1 to 5, comma-separated or a range, e.g. 4-5.",
+        "status": "New, Active, Re-Opened and/or Fixed, comma-separated.",
+        "include_vuln_type": "confirmed or potential.",
+        "detection_updated_since": "Only detections whose status changed since this date. A date, YYYY-MM-DD[THH:MM:SSZ] in UTC.",
+        "show_igs": "1 to include information-gathered records.",
+        "show_results": "0 to leave out each detection's result text.",
+        "show_qds": "1 to show the Qualys Detection Score.",
+        "qds_min": "Only detections with a QDS at least this, 1 to 100.",
+        "truncation_limit": "Most hosts per call, 1,000 by default; the XML's WARNING element carries the URL of the next page."
+      },
+      "fixed": {
+        "action": "list"
+      }
+    },
+    {
+      "name": "list_knowledge_base",
+      "method": "GET",
+      "path": "/api/4.0/fo/knowledge_base/vuln/",
+      "description": "Lists vulnerabilities in the Qualys KnowledgeBase by QID, as XML: title, severity, category, CVEs, CVSS scores and, with details=All, diagnosis, consequence and solution.",
+      "query": [
+        "ids",
+        "id_min",
+        "id_max",
+        "details",
+        "is_patchable",
+        "last_modified_after",
+        "published_after"
+      ],
+      "notes": {
+        "ids": "QIDs or ranges, comma-separated.",
+        "id_min": "Only QIDs at least this.",
+        "id_max": "Only QIDs at most this.",
+        "details": "Basic (default), All or None.",
+        "is_patchable": "1 for patchable only, 0 for not patchable.",
+        "last_modified_after": "Only QIDs modified after this date. A date, YYYY-MM-DD[THH:MM:SSZ] in UTC.",
+        "published_after": "Only QIDs published after this date. A date, YYYY-MM-DD[THH:MM:SSZ] in UTC."
+      },
+      "fixed": {
+        "action": "list"
+      }
+    },
+    {
+      "name": "list_scans",
+      "method": "GET",
+      "path": "/api/3.0/fo/scan/",
+      "description": "Lists vulnerability scans, as XML, launched in the past 30 days by default: scan reference, title, type, user, launch time, state and target.",
+      "query": [
+        "scan_ref",
+        "state",
+        "processed",
+        "type",
+        "target",
+        "user_login",
+        "launched_after_datetime",
+        "launched_before_datetime",
+        "show_ags",
+        "show_op",
+        "show_status",
+        "show_last"
+      ],
+      "notes": {
+        "scan_ref": "A scan reference, e.g. scan/987659876.19876.",
+        "state": "Running, Paused, Canceled, Finished, Error, Queued or Loading; comma-separated.",
+        "processed": "1 for processed scans only, 0 for unprocessed.",
+        "type": "On-Demand, Scheduled or API.",
+        "target": "IPs or ranges the scan targeted.",
+        "user_login": "Only scans launched by this user login.",
+        "launched_after_datetime": "Only scans launched after this date. A date, YYYY-MM-DD[THH:MM:SSZ] in UTC.",
+        "launched_before_datetime": "Only scans launched before this date. A date, YYYY-MM-DD[THH:MM:SSZ] in UTC.",
+        "show_ags": "1 to show the asset groups scanned.",
+        "show_op": "1 to show the option profile.",
+        "show_status": "0 to hide each scan's status.",
+        "show_last": "1 to show only the most recent scan."
+      },
+      "fixed": {
+        "action": "list"
+      }
+    },
+    {
+      "name": "get_scan_results",
+      "method": "GET",
+      "path": "/api/3.0/fo/scan/",
+      "description": "Returns a finished, canceled, paused or errored scan's results as JSON: per host and QID, IP, DNS and NetBIOS names and test results; mode=extended adds protocol, port, SSL and FQDN.",
+      "query": ["scan_ref", "ips", "mode"],
+      "notes": {
+        "scan_ref": "Required. The scan reference, e.g. scan/987659876.19876, from list_scans.",
+        "ips": "Only these IPs or ranges, comma-separated.",
+        "mode": "brief (default) or extended."
+      },
+      "fixed": {
+        "action": "fetch",
+        "output_format": "json"
+      }
+    },
+    {
+      "name": "list_scan_schedules",
+      "method": "GET",
+      "path": "/api/5.0/fo/schedule/scan/",
+      "description": "Lists scheduled vulnerability scans, as XML, with their target, option profile, scanner, schedule and next launch.",
+      "query": ["id", "active", "show_notifications", "show_cloud_details"],
+      "notes": {
+        "id": "One schedule's ID.",
+        "active": "1 for active schedules only, 0 for deactivated.",
+        "show_notifications": "1 to show notification settings.",
+        "show_cloud_details": "1 to show cloud provider, connector and target."
+      },
+      "fixed": {
+        "action": "list"
+      }
+    },
+    {
+      "name": "list_reports",
+      "method": "GET",
+      "path": "/api/3.0/fo/report/",
+      "description": "Lists the reports saved in Report Share, as XML, with ID, title, type, user, launch time, output format, size, state and expiry.",
+      "query": ["id", "state", "user_login", "expires_before_datetime"],
+      "notes": {
+        "id": "One report's ID.",
+        "state": "Running, Finished, Submitted, Canceled or Errors.",
+        "user_login": "Only reports launched by this user login.",
+        "expires_before_datetime": "Only reports expiring before this date. A date, YYYY-MM-DD[THH:MM:SSZ] in UTC."
+      },
+      "fixed": {
+        "action": "list"
+      }
+    },
+    {
+      "name": "list_asset_groups",
+      "method": "GET",
+      "path": "/api/2.0/fo/asset/group/",
+      "description": "Lists asset groups, as XML, with ID and title; show_attributes=ALL adds owner, IPs, domains, scanners and other attributes.",
+      "query": ["ids", "title", "show_attributes", "truncation_limit"],
+      "notes": {
+        "ids": "Asset group IDs, comma-separated.",
+        "title": "An exact asset group title.",
+        "show_attributes": "ALL, or a comma-separated list such as ID,TITLE,OWNER_USER_NAME,NETWORK_IDS.",
+        "truncation_limit": "Most records per call, 1,000 by default."
+      },
+      "fixed": {
+        "action": "list"
+      }
+    },
+    {
+      "name": "list_ips",
+      "method": "GET",
+      "path": "/api/2.0/fo/asset/ip/",
+      "description": "Lists the IP addresses and ranges in the subscription, as XML.",
+      "query": ["ips", "tracking_method", "network_id"],
+      "notes": {
+        "ips": "Only these IPs or ranges, comma-separated.",
+        "tracking_method": "IP, DNS or NETBIOS.",
+        "network_id": "A custom network's ID (Network Support only)."
+      },
+      "fixed": {
+        "action": "list"
+      }
+    }
+  ]
+}

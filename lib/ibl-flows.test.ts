@@ -91,7 +91,7 @@ describe("holds", () => {
 });
 
 describe("matchRegistration", () => {
-  const origin = "https://ontology.example.edu";
+  const origin = "https://ontology.example.com";
 
   it("reads the slug and the agent label", () => {
     const url = `${origin}/university/advising/mcp?agent=advising-bot`;
@@ -108,13 +108,13 @@ describe("matchRegistration", () => {
 
   it.each([
     ["https://other.example.edu/university/advising/mcp"],
-    ["https://ontology.example.edu.evil.com/university/advising/mcp"],
-    ["https://ontology.example.edu/college/advising/mcp"],
-    ["https://ontology.example.edu/advising/mcp"],
-    ["https://ontology.example.edu/university/advising/sse"],
-    ["https://ontology.example.edu/university/advising/mcp/"],
-    ["https://ontology.example.edu/university/x/advising/mcp"],
-    ["https://ontology.example.edu/university/mcp"],
+    ["https://ontology.example.com.evil.com/university/advising/mcp"],
+    ["https://ontology.example.com/college/advising/mcp"],
+    ["https://ontology.example.com/advising/mcp"],
+    ["https://ontology.example.com/university/advising/sse"],
+    ["https://ontology.example.com/university/advising/mcp/"],
+    ["https://ontology.example.com/university/x/advising/mcp"],
+    ["https://ontology.example.com/university/mcp"],
   ])("refuses %s", (url) => {
     expect(matchRegistration(url, origin, "university")).toBeNull();
   });
@@ -249,7 +249,7 @@ describe("attachAgent", () => {
   });
 
   it("gives the agent an Owner key and names its toolsets to the gateway", async () => {
-    const url = "https://ontology.example.edu/university/campus/mcp?agent=Bot";
+    const url = "https://ontology.example.com/university/campus/mcp?agent=Bot";
     await attachAgent({
       agentId: "a-1",
       agentName: "Bot",

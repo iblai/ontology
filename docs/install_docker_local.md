@@ -14,18 +14,26 @@ To build ibl.ai/ontology from source and run it with systemd instead, follow
 [install.md](install.md). Use one or the other on a server, never both. On a machine of your own,
 with no host name, follow [dev_local.md](dev_local.md).
 
+To come up with a sector's systems and its MCP server already in place, put
+`ONTOLOGY_SEED_SECTORS` and the systems' credentials in `/opt/iblai-ontology/seed/env`, readable by
+uid 1000: [docs/sectors](sectors/README.md#seeding-at-install). It needs no token.
+
 A Filesystem source reads only inside `ONTOLOGY_LOCAL_ROOT`, mounted read-only into the container:
 `/opt/iblai-ontology/files` unless `.env` names another folder (Docker makes it, empty, if it is
 not there). The files must be readable by uid 1000, the image's `node` account.
+
+The whole path, from demo mode to a live server with its connectors seeded and an assistant
+calling it, is in [run locally, then deploy](guides/run-locally-and-deploy.md); this page is one
+step of it.
 
 ## Before you start
 
 - **An Ubuntu server**: 22.04, 24.04 or 26.04 on x86-64, with 4 GB of memory and 15 GB free, and
   a user who can `sudo`. A fresh one is best.
-- **A host name** that points to the server, such as `ontology.example.edu`, with ports 80 and
+- **A host name** that points to the server, such as `ontology.example.com`, with ports 80 and
   443 open to the internet. Create the DNS record first: the certificate cannot be issued until
   the name resolves to the server.
-- **Your ibl.ai platform key**, such as `example-university`, and an administrator of that
+- **Your ibl.ai platform key**, such as `example-company`, and an administrator of that
   platform. Check [login.iblai.app/me](https://login.iblai.app/me) for this info.
 
 Paste each block into a terminal on the server and press Enter. Only the first one needs your
@@ -33,14 +41,14 @@ values.
 
 ## 1. Name the platform and the host
 
-Replace `example-university` and `ontology.example.edu` with yours, and allow 80 and 443 ports via
+Replace `example-company` and `ontology.example.com` with yours, and allow 80 and 443 ports via
 `ufw`. Run this block once: a second run writes the file anew.
 
 ```bash
 sudo mkdir -p /opt/iblai-ontology
 sudo tee /opt/iblai-ontology/.env <<'EOF'
-ONTOLOGY_PLATFORM=example-university
-ONTOLOGY_HOST=ontology.example.edu
+ONTOLOGY_PLATFORM=example-company
+ONTOLOGY_HOST=ontology.example.com
 COMPOSE_PROFILES=all-in-one
 EOF
 sudo chmod 600 /opt/iblai-ontology/.env
@@ -90,7 +98,7 @@ last line prints `{"ok":true}` once ibl.ai/ontology is up.
 
 ## 5. Let people sign in
 
-Open `https://ontology.example.edu/` (your host) and sign in with your ibl.ai account on that platform.
+Open `https://ontology.example.com/` (your host) and sign in with your ibl.ai account on that platform.
 
 ## If a step fails
 

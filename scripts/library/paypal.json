@@ -1,0 +1,144 @@
+{
+  "id": "paypal",
+  "name": "PayPal",
+  "abbr": "Pp",
+  "color": "#003087",
+  "baseUrl": "https://api-m.paypal.com",
+  "example": "https://api-m.paypal.com",
+  "hint": "A REST app’s client ID and secret from the PayPal Developer Dashboard, under Apps & Credentials, Live, with Transaction search turned on.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "/v1/oauth2/token",
+      "clientAuth": "basic",
+      "scope": ""
+    }
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/reporting_transactions_v1.json"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/invoicing_v2.json"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/customer_disputes_v1.json"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payment_v2.json"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/checkout_orders_v2.json"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/billing_subscriptions_v1.json"
+    }
+  ],
+  "ask": ["search_invoices"],
+  "pick": [
+    {
+      "op": "GET /v1/reporting/transactions",
+      "name": "list_transactions",
+      "says": "Lists the account’s transactions between start_date and end_date (RFC 3339, at most 31 days apart, within the last three years); fields=all returns payer, cart and shipping details too.",
+      "query": [
+        "start_date",
+        "end_date",
+        "transaction_id",
+        "transaction_type",
+        "transaction_status",
+        "transaction_amount",
+        "transaction_currency",
+        "balance_affecting_records_only",
+        "fields",
+        "page_size",
+        "page"
+      ]
+    },
+    {
+      "op": "GET /v1/reporting/balances",
+      "name": "get_balances",
+      "says": "Returns the account’s balances by currency, now or as_of_time.",
+      "query": ["as_of_time", "currency_code"]
+    },
+    {
+      "op": "GET /v2/invoicing/invoices",
+      "name": "list_invoices",
+      "says": "Lists the account’s invoices.",
+      "query": ["page", "page_size", "total_required", "fields"]
+    },
+    {
+      "op": "POST /v2/invoicing/search-invoices",
+      "name": "search_invoices",
+      "says": "Finds invoices matching every criterion given; it changes nothing. Body: {\"status\": [\"SENT\", \"UNPAID\"], \"recipient_email\", \"invoice_number\", \"due_date_range\": {\"start\": \"2026-01-01\", \"end\": \"2026-01-31\"}}.",
+      "query": ["page", "page_size", "total_required"]
+    },
+    {
+      "op": "GET /v2/invoicing/invoices/{invoice_id}",
+      "name": "get_invoice",
+      "says": "Returns one invoice with its items, payments and refunds."
+    },
+    {
+      "op": "GET /v1/customer/disputes",
+      "name": "list_disputes",
+      "says": "Lists disputes in summary; start_time (within the last 180 days) and disputed_transaction_id cannot be used together; the next page’s token is in the answer’s links.",
+      "query": [
+        "start_time",
+        "disputed_transaction_id",
+        "dispute_state",
+        "update_time_after",
+        "update_time_before",
+        "page_size",
+        "next_page_token"
+      ]
+    },
+    {
+      "op": "GET /v1/customer/disputes/{id}",
+      "name": "get_dispute",
+      "says": "Returns one dispute in full: reason, amount, messages, evidence and offers."
+    },
+    {
+      "op": "GET /v2/payments/captures/{capture_id}",
+      "name": "get_capture",
+      "says": "Returns one captured payment, with its fees and net amount."
+    },
+    {
+      "op": "GET /v2/payments/refunds/{refund_id}",
+      "name": "get_refund",
+      "says": "Returns one refund."
+    },
+    {
+      "op": "GET /v2/payments/authorizations/{authorization_id}",
+      "name": "get_authorization",
+      "says": "Returns one authorized payment and its status."
+    },
+    {
+      "op": "GET /v2/checkout/orders/{id}",
+      "name": "get_order",
+      "says": "Returns one order with its purchase units and payments.",
+      "query": ["fields"]
+    },
+    {
+      "op": "GET /v1/billing/plans",
+      "name": "list_plans",
+      "says": "Lists subscription plans, for one product or all.",
+      "query": ["product_id", "page_size", "page", "total_required"]
+    },
+    {
+      "op": "GET /v1/billing/plans/{id}",
+      "name": "get_plan",
+      "says": "Returns one subscription plan with its billing cycles and prices."
+    },
+    {
+      "op": "GET /v1/billing/subscriptions/{id}",
+      "name": "get_subscription",
+      "says": "Returns one subscription: its status, plan, subscriber and next billing time.",
+      "query": ["fields"]
+    },
+    {
+      "op": "GET /v1/billing/subscriptions/{id}/transactions",
+      "name": "list_subscription_transactions",
+      "says": "Lists the payments made on a subscription between start_time and end_time (RFC 3339).",
+      "query": ["start_time", "end_time"]
+    }
+  ]
+}

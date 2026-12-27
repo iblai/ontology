@@ -1,0 +1,206 @@
+{
+  "id": "anthology-reach",
+  "name": "Anthology Reach",
+  "abbr": "AR",
+  "color": "#E2231A",
+  "baseUrl": "",
+  "example": "https://school.crm.dynamics.com/api/data/v9.2",
+  "hint": "An app registration in your Microsoft Entra tenant bound to a Dataverse application user with a read-only security role in the Reach environment; the scope is the environment URL followed by /.default.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "",
+      "tokenExample": "https://login.microsoftonline.com/your-directory-id/oauth2/v2.0/token",
+      "clientAuth": "body",
+      "scope": ""
+    }
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "who_am_i",
+      "method": "GET",
+      "path": "/WhoAmI",
+      "description": "Returns the signed-in application user's ID, business unit and organization; a check that the sign-in works.",
+      "query": []
+    },
+    {
+      "name": "list_tables",
+      "method": "GET",
+      "path": "/EntityDefinitions",
+      "description": "Lists the environment's table definitions, including Reach's own tables; EntitySetName is the name list_rows takes.",
+      "query": ["$select", "$filter"],
+      "notes": {
+        "$select": "The definition properties to return, e.g. LogicalName,EntitySetName,DisplayName; leave out and the answer is very large.",
+        "$filter": "An OData filter on definition properties, e.g. IsCustomEntity eq true."
+      }
+    },
+    {
+      "name": "list_rows",
+      "method": "GET",
+      "path": "/{entity_set}",
+      "description": "Lists rows of any table by its entity set name, such as a Reach table that list_tables shows.",
+      "query": ["$select", "$filter", "$orderby", "$top", "$expand", "$count"],
+      "notes": {
+        "entity_set": "The table's EntitySetName, as list_tables returns it, e.g. contacts or a Reach table's plural name.",
+        "$select": "The columns to return, by logical name, separated by commas, e.g. fullname,emailaddress1; leave out for all.",
+        "$filter": "An OData filter on logical names, e.g. lastname eq 'Rivera' or createdon ge 2027-01-01.",
+        "$orderby": "The columns to sort by, e.g. createdon desc.",
+        "$top": "How many rows to return; without it Dataverse returns up to 5,000.",
+        "$expand": "Related rows to include through a navigation property, e.g. parentcustomerid_account($select=name).",
+        "$count": "true to include the number of matching rows in @odata.count."
+      }
+    },
+    {
+      "name": "list_contacts",
+      "method": "GET",
+      "path": "/contacts",
+      "description": "Lists contacts: prospects, applicants, students and other people the institution tracks.",
+      "query": ["$select", "$filter", "$orderby", "$top", "$expand", "$count"],
+      "notes": {
+        "$select": "The columns to return, by logical name, separated by commas, e.g. fullname,emailaddress1; leave out for all.",
+        "$filter": "An OData filter on logical names, e.g. lastname eq 'Rivera' or createdon ge 2027-01-01.",
+        "$orderby": "The columns to sort by, e.g. createdon desc.",
+        "$top": "How many rows to return; without it Dataverse returns up to 5,000.",
+        "$expand": "Related rows to include through a navigation property, e.g. parentcustomerid_account($select=name).",
+        "$count": "true to include the number of matching rows in @odata.count."
+      }
+    },
+    {
+      "name": "list_leads",
+      "method": "GET",
+      "path": "/leads",
+      "description": "Lists leads: inquiries not yet qualified to contacts.",
+      "query": ["$select", "$filter", "$orderby", "$top", "$expand", "$count"],
+      "notes": {
+        "$select": "The columns to return, by logical name, separated by commas, e.g. fullname,emailaddress1; leave out for all.",
+        "$filter": "An OData filter on logical names, e.g. lastname eq 'Rivera' or createdon ge 2027-01-01.",
+        "$orderby": "The columns to sort by, e.g. createdon desc.",
+        "$top": "How many rows to return; without it Dataverse returns up to 5,000.",
+        "$expand": "Related rows to include through a navigation property, e.g. parentcustomerid_account($select=name).",
+        "$count": "true to include the number of matching rows in @odata.count."
+      }
+    },
+    {
+      "name": "list_accounts",
+      "method": "GET",
+      "path": "/accounts",
+      "description": "Lists accounts: organizations such as high schools, employers and partner institutions.",
+      "query": ["$select", "$filter", "$orderby", "$top", "$expand", "$count"],
+      "notes": {
+        "$select": "The columns to return, by logical name, separated by commas, e.g. fullname,emailaddress1; leave out for all.",
+        "$filter": "An OData filter on logical names, e.g. lastname eq 'Rivera' or createdon ge 2027-01-01.",
+        "$orderby": "The columns to sort by, e.g. createdon desc.",
+        "$top": "How many rows to return; without it Dataverse returns up to 5,000.",
+        "$expand": "Related rows to include through a navigation property, e.g. parentcustomerid_account($select=name).",
+        "$count": "true to include the number of matching rows in @odata.count."
+      }
+    },
+    {
+      "name": "list_activities",
+      "method": "GET",
+      "path": "/activitypointers",
+      "description": "Lists activities of every type (emails, calls, tasks, appointments); filter on _regardingobjectid_value for one record's history.",
+      "query": ["$select", "$filter", "$orderby", "$top", "$expand", "$count"],
+      "notes": {
+        "$select": "The columns to return, by logical name, separated by commas, e.g. fullname,emailaddress1; leave out for all.",
+        "$filter": "An OData filter on logical names, e.g. lastname eq 'Rivera' or createdon ge 2027-01-01.",
+        "$orderby": "The columns to sort by, e.g. createdon desc.",
+        "$top": "How many rows to return; without it Dataverse returns up to 5,000.",
+        "$expand": "Related rows to include through a navigation property, e.g. parentcustomerid_account($select=name).",
+        "$count": "true to include the number of matching rows in @odata.count."
+      }
+    },
+    {
+      "name": "list_emails",
+      "method": "GET",
+      "path": "/emails",
+      "description": "Lists email activities with their subject, sender, recipients and status.",
+      "query": ["$select", "$filter", "$orderby", "$top", "$expand", "$count"],
+      "notes": {
+        "$select": "The columns to return, by logical name, separated by commas, e.g. fullname,emailaddress1; leave out for all.",
+        "$filter": "An OData filter on logical names, e.g. lastname eq 'Rivera' or createdon ge 2027-01-01.",
+        "$orderby": "The columns to sort by, e.g. createdon desc.",
+        "$top": "How many rows to return; without it Dataverse returns up to 5,000.",
+        "$expand": "Related rows to include through a navigation property, e.g. parentcustomerid_account($select=name).",
+        "$count": "true to include the number of matching rows in @odata.count."
+      }
+    },
+    {
+      "name": "list_phone_calls",
+      "method": "GET",
+      "path": "/phonecalls",
+      "description": "Lists phone call activities with their subject, direction and outcome.",
+      "query": ["$select", "$filter", "$orderby", "$top", "$expand", "$count"],
+      "notes": {
+        "$select": "The columns to return, by logical name, separated by commas, e.g. fullname,emailaddress1; leave out for all.",
+        "$filter": "An OData filter on logical names, e.g. lastname eq 'Rivera' or createdon ge 2027-01-01.",
+        "$orderby": "The columns to sort by, e.g. createdon desc.",
+        "$top": "How many rows to return; without it Dataverse returns up to 5,000.",
+        "$expand": "Related rows to include through a navigation property, e.g. parentcustomerid_account($select=name).",
+        "$count": "true to include the number of matching rows in @odata.count."
+      }
+    },
+    {
+      "name": "list_tasks",
+      "method": "GET",
+      "path": "/tasks",
+      "description": "Lists task activities with their subject, due date and status.",
+      "query": ["$select", "$filter", "$orderby", "$top", "$expand", "$count"],
+      "notes": {
+        "$select": "The columns to return, by logical name, separated by commas, e.g. fullname,emailaddress1; leave out for all.",
+        "$filter": "An OData filter on logical names, e.g. lastname eq 'Rivera' or createdon ge 2027-01-01.",
+        "$orderby": "The columns to sort by, e.g. createdon desc.",
+        "$top": "How many rows to return; without it Dataverse returns up to 5,000.",
+        "$expand": "Related rows to include through a navigation property, e.g. parentcustomerid_account($select=name).",
+        "$count": "true to include the number of matching rows in @odata.count."
+      }
+    },
+    {
+      "name": "list_appointments",
+      "method": "GET",
+      "path": "/appointments",
+      "description": "Lists appointment activities with their subject, start and end.",
+      "query": ["$select", "$filter", "$orderby", "$top", "$expand", "$count"],
+      "notes": {
+        "$select": "The columns to return, by logical name, separated by commas, e.g. fullname,emailaddress1; leave out for all.",
+        "$filter": "An OData filter on logical names, e.g. lastname eq 'Rivera' or createdon ge 2027-01-01.",
+        "$orderby": "The columns to sort by, e.g. createdon desc.",
+        "$top": "How many rows to return; without it Dataverse returns up to 5,000.",
+        "$expand": "Related rows to include through a navigation property, e.g. parentcustomerid_account($select=name).",
+        "$count": "true to include the number of matching rows in @odata.count."
+      }
+    },
+    {
+      "name": "list_notes",
+      "method": "GET",
+      "path": "/annotations",
+      "description": "Lists notes; filter on _objectid_value for the notes on one record.",
+      "query": ["$select", "$filter", "$orderby", "$top", "$expand", "$count"],
+      "notes": {
+        "$select": "The columns to return, by logical name, separated by commas, e.g. fullname,emailaddress1; leave out for all.",
+        "$filter": "An OData filter on logical names, e.g. lastname eq 'Rivera' or createdon ge 2027-01-01.",
+        "$orderby": "The columns to sort by, e.g. createdon desc.",
+        "$top": "How many rows to return; without it Dataverse returns up to 5,000.",
+        "$expand": "Related rows to include through a navigation property, e.g. parentcustomerid_account($select=name).",
+        "$count": "true to include the number of matching rows in @odata.count."
+      }
+    },
+    {
+      "name": "list_users",
+      "method": "GET",
+      "path": "/systemusers",
+      "description": "Lists the environment's users, such as admissions counselors and advisors.",
+      "query": ["$select", "$filter", "$orderby", "$top", "$expand", "$count"],
+      "notes": {
+        "$select": "The columns to return, by logical name, separated by commas, e.g. fullname,emailaddress1; leave out for all.",
+        "$filter": "An OData filter on logical names, e.g. lastname eq 'Rivera' or createdon ge 2027-01-01.",
+        "$orderby": "The columns to sort by, e.g. createdon desc.",
+        "$top": "How many rows to return; without it Dataverse returns up to 5,000.",
+        "$expand": "Related rows to include through a navigation property, e.g. parentcustomerid_account($select=name).",
+        "$count": "true to include the number of matching rows in @odata.count."
+      }
+    }
+  ]
+}

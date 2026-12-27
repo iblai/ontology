@@ -63,10 +63,14 @@ function entered(ready: ReadyApi, tokenUrl: string): HostApiInput {
   const endpoints = ready.endpoints.map((ep) => ({ ...ep, name: toolName(ready.id, ep.name) }));
   const base = { name: ready.id, baseUrl: ready.baseUrl || ready.example, endpoints };
   if ("header" in ready.auth) return { ...base, authHeader: `${ready.auth.header}key-123456` };
-  const { grant, clientAuth, scope } = ready.auth.oauth;
+  if ("query" in ready.auth) {
+    return { ...base, authHeader: "", authQuery: `${ready.auth.query}=key-123456` };
+  }
+  const { grant, clientAuth, scope, header } = ready.auth.oauth;
   const refreshToken = grant === "refresh_token" ? "refresh-value" : "";
   const secrets = { clientId: "console", clientSecret: "s3cret-value", refreshToken };
-  return { ...base, authHeader: "", oauth: { grant, tokenUrl, clientAuth, scope, ...secrets } };
+  const authHeader = header ? `${header}key-123456` : "";
+  return { ...base, authHeader, oauth: { grant, tokenUrl, clientAuth, scope, ...secrets } };
 }
 
 describe.skipIf(!installed)("every ready-made API through the runtime", () => {

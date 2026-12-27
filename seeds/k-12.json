@@ -1,0 +1,70 @@
+{
+  "sector": "k-12",
+  "name": "K-12",
+  "summary": "School districts: rostering, the student information systems and the learning management systems schools use.",
+  "systems": [
+    {
+      "system": "clever",
+      "key": "${CLEVER_KEY}"
+    },
+    {
+      "system": "classlink",
+      "baseUrl": "${CLASSLINK_BASE_URL}",
+      "key": "${CLASSLINK_KEY}"
+    },
+    {
+      "system": "google-classroom",
+      "clientId": "${GOOGLE_CLASSROOM_CLIENT_ID}",
+      "clientSecret": "${GOOGLE_CLASSROOM_SECRET}",
+      "refreshToken": "${GOOGLE_CLASSROOM_REFRESH_TOKEN}"
+    },
+    {
+      "system": "infinite-campus",
+      "baseUrl": "${INFINITE_CAMPUS_BASE_URL}",
+      "tokenUrl": "${INFINITE_CAMPUS_TOKEN_URL}",
+      "clientId": "${INFINITE_CAMPUS_CLIENT_ID}",
+      "clientSecret": "${INFINITE_CAMPUS_SECRET}"
+    },
+    {
+      "system": "skyward",
+      "baseUrl": "${SKYWARD_BASE_URL}",
+      "clientId": "${SKYWARD_CLIENT_ID}",
+      "clientSecret": "${SKYWARD_SECRET}"
+    },
+    {
+      "system": "schoology",
+      "clientId": "${SCHOOLOGY_CLIENT_ID}",
+      "clientSecret": "${SCHOOLOGY_SECRET}"
+    },
+    {
+      "system": "canvas",
+      "baseUrl": "${CANVAS_BASE_URL}",
+      "key": "${CANVAS_KEY}"
+    },
+    {
+      "system": "moodle",
+      "baseUrl": "${MOODLE_BASE_URL}",
+      "key": "${MOODLE_KEY}"
+    },
+    {
+      "system": "brightspace",
+      "baseUrl": "${BRIGHTSPACE_BASE_URL}",
+      "clientId": "${BRIGHTSPACE_CLIENT_ID}",
+      "clientSecret": "${BRIGHTSPACE_SECRET}",
+      "refreshToken": "${BRIGHTSPACE_REFRESH_TOKEN}"
+    },
+    {
+      "system": "blackboard",
+      "baseUrl": "${BLACKBOARD_BASE_URL}",
+      "clientId": "${BLACKBOARD_CLIENT_ID}",
+      "clientSecret": "${BLACKBOARD_SECRET}"
+    },
+    {
+      "system": "oneroster",
+      "baseUrl": "${ONEROSTER_BASE_URL}",
+      "tokenUrl": "${ONEROSTER_TOKEN_URL}",
+      "clientId": "${ONEROSTER_CLIENT_ID}",
+      "clientSecret": "${ONEROSTER_SECRET}"
+    }
+  ]
+}

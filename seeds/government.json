@@ -1,0 +1,29 @@
+{
+  "sector": "government",
+  "name": "Government",
+  "summary": "Public agencies: federal spending, federal awards and entities, open data portals and maps.",
+  "systems": [
+    {
+      "system": "usaspending"
+    },
+    {
+      "system": "sam-gov",
+      "key": "${SAM_GOV_KEY}"
+    },
+    {
+      "system": "socrata",
+      "baseUrl": "${SOCRATA_BASE_URL}",
+      "key": "${SOCRATA_KEY}"
+    },
+    {
+      "system": "esri-arcgis",
+      "baseUrl": "${ESRI_ARCGIS_BASE_URL}",
+      "key": "${ESRI_ARCGIS_KEY}"
+    },
+    {
+      "system": "granicus",
+      "baseUrl": "${GRANICUS_BASE_URL}",
+      "key": "${GRANICUS_KEY}"
+    }
+  ]
+}

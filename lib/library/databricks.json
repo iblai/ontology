@@ -1,0 +1,178 @@
+{
+  "id": "databricks",
+  "name": "Databricks",
+  "abbr": "Db",
+  "color": "#FF3621",
+  "baseUrl": "",
+  "example": "https://dbc-a1b2c3d4-e5f6.cloud.databricks.com",
+  "hint": "A service principal’s client ID and OAuth secret from the workspace’s Identity and access settings, with CAN USE on a SQL warehouse and read grants on the catalogs the agent may see.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "/oidc/v1/token",
+      "clientAuth": "basic",
+      "scope": "sql unity-catalog jobs clusters query-history"
+    }
+  },
+  "sources": [],
+  "endpoints": [
+    {
+      "name": "execute_sql",
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "description": "Runs a SQL statement on a SQL warehouse and waits up to wait_timeout for its result; a statement still running returns its statement_id to poll. Body: {\"warehouse_id\", \"statement\": \"SELECT … LIMIT 100\", \"catalog\", \"schema\", \"wait_timeout\": \"30s\", \"parameters\": [{\"name\", \"value\"}]}.",
+      "query": []
+    },
+    {
+      "name": "get_statement",
+      "method": "GET",
+      "path": "/api/2.0/sql/statements/{statement_id}",
+      "description": "Returns a statement’s status and, once it has succeeded, the first chunk of its result.",
+      "query": [],
+      "notes": {
+        "statement_id": "The statement_id execute_sql returned."
+      }
+    },
+    {
+      "name": "get_result_chunk",
+      "method": "GET",
+      "path": "/api/2.0/sql/statements/{statement_id}/result/chunks/{chunk_index}",
+      "description": "Returns one later chunk of a statement’s result; the chunk before names the next in next_chunk_index.",
+      "query": [],
+      "notes": {
+        "statement_id": "The statement’s ID.",
+        "chunk_index": "The chunk’s number, from 0."
+      }
+    },
+    {
+      "name": "list_warehouses",
+      "method": "GET",
+      "path": "/api/2.0/sql/warehouses",
+      "description": "Lists the workspace’s SQL warehouses with their IDs, sizes and states.",
+      "query": ["page_size", "page_token"]
+    },
+    {
+      "name": "list_query_history",
+      "method": "GET",
+      "path": "/api/2.0/sql/history/queries",
+      "description": "Lists queries run on SQL warehouses and serverless compute, most recent first.",
+      "query": [
+        "filter_by.warehouse_ids",
+        "filter_by.user_ids",
+        "filter_by.statuses",
+        "filter_by.query_start_time_range.start_time_ms",
+        "filter_by.query_start_time_range.end_time_ms",
+        "include_metrics",
+        "max_results",
+        "page_token"
+      ],
+      "notes": {
+        "filter_by.statuses": "A query status, e.g. FINISHED, FAILED, RUNNING or CANCELED.",
+        "filter_by.query_start_time_range.start_time_ms": "The earliest start time, in milliseconds since the epoch.",
+        "filter_by.query_start_time_range.end_time_ms": "The latest start time, in milliseconds since the epoch.",
+        "max_results": "At most 1000; 100 if left out."
+      }
+    },
+    {
+      "name": "list_catalogs",
+      "method": "GET",
+      "path": "/api/2.1/unity-catalog/catalogs",
+      "description": "Lists the Unity Catalog catalogs the principal can see.",
+      "query": ["max_results", "page_token"]
+    },
+    {
+      "name": "list_schemas",
+      "method": "GET",
+      "path": "/api/2.1/unity-catalog/schemas",
+      "description": "Lists the schemas in a catalog.",
+      "query": ["catalog_name", "max_results", "page_token"],
+      "notes": {
+        "catalog_name": "The catalog’s name."
+      }
+    },
+    {
+      "name": "list_tables",
+      "method": "GET",
+      "path": "/api/2.1/unity-catalog/tables",
+      "description": "Lists the tables and views in a schema, with their columns unless omit_columns is true.",
+      "query": ["catalog_name", "schema_name", "omit_columns", "max_results", "page_token"],
+      "notes": {
+        "catalog_name": "The catalog’s name.",
+        "schema_name": "The schema’s name."
+      }
+    },
+    {
+      "name": "get_table",
+      "method": "GET",
+      "path": "/api/2.1/unity-catalog/tables/{full_name}",
+      "description": "Returns one table: its columns and their types, owner, comment and storage.",
+      "query": [],
+      "notes": {
+        "full_name": "catalog.schema.table"
+      }
+    },
+    {
+      "name": "list_jobs",
+      "method": "GET",
+      "path": "/api/2.2/jobs/list",
+      "description": "Lists the workspace’s jobs; name matches a job’s name exactly.",
+      "query": ["name", "limit", "page_token"],
+      "notes": {
+        "limit": "1 to 100; 20 if left out."
+      }
+    },
+    {
+      "name": "get_job",
+      "method": "GET",
+      "path": "/api/2.2/jobs/get",
+      "description": "Returns one job’s settings: its tasks, schedule and owner.",
+      "query": ["job_id"]
+    },
+    {
+      "name": "list_job_runs",
+      "method": "GET",
+      "path": "/api/2.2/jobs/runs/list",
+      "description": "Lists job runs, newest first, for one job or all; start_time_from and start_time_to are milliseconds since the epoch.",
+      "query": [
+        "job_id",
+        "active_only",
+        "completed_only",
+        "start_time_from",
+        "start_time_to",
+        "limit",
+        "page_token"
+      ],
+      "notes": {
+        "limit": "1 to 25; 20 if left out."
+      }
+    },
+    {
+      "name": "get_job_run",
+      "method": "GET",
+      "path": "/api/2.2/jobs/runs/get",
+      "description": "Returns one job run: its state, result, timing and tasks.",
+      "query": ["run_id"]
+    },
+    {
+      "name": "get_run_output",
+      "method": "GET",
+      "path": "/api/2.2/jobs/runs/get-output",
+      "description": "Returns the output and any error of one task run; a job with several tasks takes a task’s run_id from get_job_run.",
+      "query": ["run_id"]
+    },
+    {
+      "name": "list_clusters",
+      "method": "GET",
+      "path": "/api/2.1/clusters/list",
+      "description": "Lists the workspace’s pinned and active clusters and those terminated in the last 30 days.",
+      "query": ["page_size", "page_token"]
+    },
+    {
+      "name": "run_job",
+      "method": "POST",
+      "path": "/api/2.2/jobs/run-now",
+      "description": "Starts a run of an existing job now. Body: {\"job_id\", \"job_parameters\": {\"name\": \"value\"}}.",
+      "query": []
+    }
+  ]
+}

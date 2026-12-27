@@ -1,0 +1,110 @@
+{
+  "id": "hubspot",
+  "name": "HubSpot CRM",
+  "abbr": "Hs",
+  "color": "#FF7A59",
+  "baseUrl": "https://api.hubapi.com",
+  "example": "https://api.hubapi.com",
+  "hint": "A service key from Development, Keys, Service keys in your HubSpot account, with the CRM read scopes (and write scopes for contacts, tickets and notes) the tools need; an existing legacy private app’s token works too.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "sources": [
+    { "url": "https://api.hubspot.com/public/api/spec/v2/specs/release/165139/version/2026-09" },
+    { "url": "https://api.hubspot.com/public/api/spec/v2/specs/release/165147/version/2026-09" },
+    { "url": "https://api.hubspot.com/public/api/spec/v2/specs/release/165146/version/2026-09" },
+    { "url": "https://api.hubspot.com/public/api/spec/v2/specs/release/165150/version/2026-09" },
+    { "url": "https://api.hubspot.com/public/api/spec/v2/specs/release/165172/version/2026-09" },
+    { "url": "https://api.hubspot.com/public/api/spec/v2/specs/release/165161/version/2026-09" },
+    { "url": "https://api.hubspot.com/public/api/spec/v2/specs/release/211252/version/2026-09" },
+    { "url": "https://api.hubspot.com/public/api/spec/v2/specs/release/165192/version/2026-09" },
+    { "url": "https://api.hubspot.com/public/api/spec/v2/specs/release/211231/version/2026-09" }
+  ],
+  "pick": [
+    {
+      "op": "POST /crm/objects/2026-09/{objectType}/search",
+      "name": "search_records",
+      "says": "Searches CRM records of one type (contacts, companies, deals, tickets, notes) by text or filters. Body: {\"query\": \"acme\", \"filterGroups\": [{\"filters\": [{\"propertyName\": \"dealstage\", \"operator\": \"EQ\", \"value\"}]}], \"properties\": [\"dealname\", \"amount\"], \"sorts\": [{\"propertyName\": \"hs_lastmodifieddate\", \"direction\": \"DESCENDING\"}], \"limit\": 100, \"after\"}.",
+      "query": []
+    },
+    {
+      "op": "GET /crm/objects/2026-09/contacts/{contactId}",
+      "name": "get_contact",
+      "says": "Returns one contact; only a few default properties come back unless properties names more, e.g. firstname,lastname,email,phone,jobtitle,hubspot_owner_id. associations names types to list alongside, e.g. companies,deals.",
+      "query": ["properties", "associations", "idProperty"]
+    },
+    {
+      "op": "GET /crm/objects/2026-09/companies/{companyId}",
+      "name": "get_company",
+      "says": "Returns one company; properties names the fields, e.g. name,domain,industry,numberofemployees,annualrevenue.",
+      "query": ["properties", "associations"]
+    },
+    {
+      "op": "GET /crm/objects/2026-09/0-3/{dealId}",
+      "name": "get_deal",
+      "says": "Returns one deal; properties names the fields, e.g. dealname,amount,dealstage,pipeline,closedate,hubspot_owner_id.",
+      "query": ["properties", "associations"]
+    },
+    {
+      "op": "GET /crm/objects/2026-09/tickets/{ticketId}",
+      "name": "get_ticket",
+      "says": "Returns one ticket; properties names the fields, e.g. subject,content,hs_pipeline_stage,hs_ticket_priority.",
+      "query": ["properties", "associations"]
+    },
+    {
+      "op": "GET /crm/objects/2026-09/{objectType}",
+      "name": "list_records",
+      "says": "Lists the records of one type (contacts, companies, deals, tickets), a page at a time; page with the after value of the response’s paging.next.",
+      "query": ["properties", "associations", "limit", "after", "archived"]
+    },
+    {
+      "op": "GET /crm/objects/2026-09/{objectType}/{objectId}/associations/{toObjectType}",
+      "name": "list_associations",
+      "says": "Lists the records of another type linked to one record, e.g. a company’s contacts or a contact’s deals.",
+      "query": ["limit", "after"]
+    },
+    {
+      "op": "GET /crm/owners/2026-09",
+      "name": "list_owners",
+      "says": "Lists the users who can own records, with the IDs that hubspot_owner_id holds.",
+      "query": ["email", "limit", "after"]
+    },
+    {
+      "op": "GET /crm/pipelines/2026-09/{objectType}",
+      "name": "list_pipelines",
+      "says": "Lists the pipelines of deals or tickets, with each stage’s ID and label: what dealstage and hs_pipeline_stage hold.",
+      "query": []
+    },
+    {
+      "op": "GET /crm/properties/2026-09/{objectType}",
+      "name": "list_properties",
+      "says": "Lists the properties a record type has, built-in and custom, with their internal names and options.",
+      "query": ["archived"]
+    },
+    {
+      "op": "POST /crm/objects/2026-09/contacts",
+      "name": "create_contact",
+      "says": "Creates a contact. Body: {\"properties\": {\"email\", \"firstname\", \"lastname\", \"company\", \"phone\"}}.",
+      "query": []
+    },
+    {
+      "op": "PATCH /crm/objects/2026-09/{objectType}/{objectId}",
+      "name": "update_record",
+      "says": "Changes a record’s properties, e.g. a deal’s stage. Body: {\"properties\": {\"dealstage\": \"closedwon\"}}.",
+      "query": []
+    },
+    {
+      "op": "POST /crm/objects/2026-09/tickets",
+      "name": "create_ticket",
+      "says": "Creates a ticket. Body: {\"properties\": {\"subject\", \"content\", \"hs_pipeline\": \"0\", \"hs_pipeline_stage\": \"1\", \"hs_ticket_priority\"}}.",
+      "query": []
+    },
+    {
+      "op": "POST /crm/objects/2026-09/notes",
+      "name": "create_note",
+      "says": "Logs a note on records. Body: {\"properties\": {\"hs_note_body\", \"hs_timestamp\"}, \"associations\": [{\"to\": {\"id\"}, \"types\": [{\"associationCategory\": \"HUBSPOT_DEFINED\", \"associationTypeId\": 202}]}]} (202 is note to contact).",
+      "query": []
+    }
+  ],
+  "ask": ["search_records"]
+}

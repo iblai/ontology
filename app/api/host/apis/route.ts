@@ -13,10 +13,11 @@ export async function GET(request: Request) {
   try {
     return await asConsole(request, async () => {
       const apis: HostApi[] = (await listApis()).map(
-        ({ name, baseUrl, authHeader, endpoints, tools, oauth }) => ({
+        ({ name, baseUrl, authHeader, authQuery, endpoints, tools, oauth }) => ({
           name,
           baseUrl,
           authHeader,
+          ...(authQuery ? { authQuery } : {}),
           endpoints,
           tools,
           ...(oauth ? { oauth } : {}),

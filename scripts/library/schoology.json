@@ -1,0 +1,201 @@
+{
+  "id": "schoology",
+  "name": "Schoology",
+  "abbr": "Sg",
+  "color": "#0677BA",
+  "baseUrl": "https://api.schoology.com/v1",
+  "example": "https://api.schoology.com/v1",
+  "hint": "A consumer key and secret from an administrator's Integration page (the role needs the Access Schoology API permission); the host signs every request with two-legged OAuth 1.0a (PLAINTEXT), a fresh nonce and timestamp each time.",
+  "auth": {
+    "oauth": {
+      "grant": "oauth1",
+      "tokenUrl": "",
+      "clientAuth": "body",
+      "scope": ""
+    }
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "get_me",
+      "method": "GET",
+      "path": "/users/me",
+      "description": "Returns the user the API key belongs to.",
+      "query": []
+    },
+    {
+      "name": "list_users",
+      "method": "GET",
+      "path": "/users",
+      "description": "Lists the school's users, a page at a time; school_uids finds people by their student or staff number.",
+      "query": ["building_id", "role_ids", "school_uids", "start", "limit"],
+      "notes": {
+        "building_id": "Only users of this building.",
+        "role_ids": "A comma-separated list of role IDs; only users holding one.",
+        "school_uids": "A comma-separated list of up to 50 unique IDs (student or SIS IDs).",
+        "start": "The number of results to skip; with limit, pages through the list (start=0&limit=20, start=20&limit=20).",
+        "limit": "How many results to return; Schoology documents up to 50 for courses."
+      }
+    },
+    {
+      "name": "get_user",
+      "method": "GET",
+      "path": "/users/{id}",
+      "description": "Returns one user: names, email, role, grad year, and parents where permitted.",
+      "query": [],
+      "notes": {
+        "id": "The user's Schoology ID (uid)."
+      }
+    },
+    {
+      "name": "list_user_grades",
+      "method": "GET",
+      "path": "/users/{user_id}/grades",
+      "description": "Lists a user's grades in their active enrollments, by section and grading period.",
+      "query": ["section_id", "grading_period_ids", "timestamp", "include_all_enrollments"],
+      "notes": {
+        "user_id": "The user's Schoology ID (uid).",
+        "section_id": "Only grades in this course section; one page of Schoology's docs says it is required (a 403 without it), another says it is optional.",
+        "grading_period_ids": "A comma-separated list of grading period IDs; 'final' for final grades, 'other' for the Other period.",
+        "timestamp": "Only grades changed since this Unix time.",
+        "include_all_enrollments": "1 to include inactive enrollments."
+      }
+    },
+    {
+      "name": "list_courses",
+      "method": "GET",
+      "path": "/courses",
+      "description": "Lists the school's courses, a page at a time.",
+      "query": ["building_id", "start", "limit", "start_id"],
+      "notes": {
+        "building_id": "Only courses of this building.",
+        "start_id": "The last course ID received, instead of start, for the next page.",
+        "start": "The number of results to skip; with limit, pages through the list (start=0&limit=20, start=20&limit=20).",
+        "limit": "How many results to return; Schoology documents up to 50 for courses."
+      }
+    },
+    {
+      "name": "get_course",
+      "method": "GET",
+      "path": "/courses/{id}",
+      "description": "Returns one course: title, code, department and grade range.",
+      "query": [],
+      "notes": {
+        "id": "The course's Schoology ID."
+      }
+    },
+    {
+      "name": "list_course_sections",
+      "method": "GET",
+      "path": "/courses/{course_id}/sections",
+      "description": "Lists a course's sections, a page at a time.",
+      "query": ["include_past", "start", "limit"],
+      "notes": {
+        "course_id": "The course's Schoology ID.",
+        "include_past": "1 to include sections from past grading periods.",
+        "start": "The number of results to skip; with limit, pages through the list (start=0&limit=20, start=20&limit=20).",
+        "limit": "How many results to return; Schoology documents up to 50 for courses."
+      }
+    },
+    {
+      "name": "get_section",
+      "method": "GET",
+      "path": "/sections/{section_id}",
+      "description": "Returns one course section: title, codes, grading periods and whether it is active.",
+      "query": [],
+      "notes": {
+        "section_id": "The course section's Schoology ID."
+      }
+    },
+    {
+      "name": "list_section_enrollments",
+      "method": "GET",
+      "path": "/sections/{section_id}/enrollments",
+      "description": "Lists a section's enrollments: its students and admins (teachers), a page at a time.",
+      "query": ["uid", "enrollment_status", "type", "start", "limit"],
+      "notes": {
+        "section_id": "The course section's Schoology ID.",
+        "uid": "Only this user's enrollment.",
+        "enrollment_status": "Only this status: 1 active, 2 expired, 3 invite pending, 4 request pending, 5 archived.",
+        "type": "admin or member.",
+        "start": "The number of results to skip; with limit, pages through the list (start=0&limit=20, start=20&limit=20).",
+        "limit": "How many results to return; Schoology documents up to 50 for courses."
+      }
+    },
+    {
+      "name": "list_section_assignments",
+      "method": "GET",
+      "path": "/sections/{section_id}/assignments",
+      "description": "Lists a section's assignments, ordered by type and due date.",
+      "query": ["with_attachments", "start", "limit"],
+      "notes": {
+        "section_id": "The course section's Schoology ID.",
+        "with_attachments": "1 to include the attachments.",
+        "start": "The number of results to skip; with limit, pages through the list (start=0&limit=20, start=20&limit=20).",
+        "limit": "How many results to return; Schoology documents up to 50 for courses."
+      }
+    },
+    {
+      "name": "get_section_assignment",
+      "method": "GET",
+      "path": "/sections/{section_id}/assignments/{id}",
+      "description": "Returns one assignment: title, description, due date and maximum points.",
+      "query": [],
+      "notes": {
+        "section_id": "The course section's Schoology ID.",
+        "id": "The assignment's Schoology ID."
+      }
+    },
+    {
+      "name": "list_section_grade_items",
+      "method": "GET",
+      "path": "/sections/{section_id}/grade_items",
+      "description": "Lists everything in a section that can be graded, assignments and discussions alike.",
+      "query": ["with_attachments"],
+      "notes": {
+        "section_id": "The course section's Schoology ID.",
+        "with_attachments": "1 to include the attachments."
+      }
+    },
+    {
+      "name": "list_section_grades",
+      "method": "GET",
+      "path": "/sections/{section_id}/grades",
+      "description": "Lists a section's grades, a page at a time; narrows to one assignment or one enrollment.",
+      "query": ["assignment_id", "enrollment_id", "timestamp", "start", "limit"],
+      "notes": {
+        "section_id": "The course section's Schoology ID.",
+        "assignment_id": "Only grades for this assignment.",
+        "enrollment_id": "Only grades for this enrollment.",
+        "timestamp": "Only grades changed since this Unix time.",
+        "start": "The number of results to skip; with limit, pages through the list (start=0&limit=20, start=20&limit=20).",
+        "limit": "How many results to return; Schoology documents up to 50 for courses."
+      }
+    },
+    {
+      "name": "list_section_attendance",
+      "method": "GET",
+      "path": "/sections/{section_id}/attendance",
+      "description": "Lists a section's attendance records other than present; a day with records means everyone else was present.",
+      "query": ["start", "end", "enrollment_id"],
+      "notes": {
+        "section_id": "The course section's Schoology ID.",
+        "start": "The first date, YYYY-MM-DD; here start is a date, not a paging offset.",
+        "end": "The last date, YYYY-MM-DD.",
+        "enrollment_id": "Only this enrollment."
+      }
+    },
+    {
+      "name": "list_grading_periods",
+      "method": "GET",
+      "path": "/gradingperiods",
+      "description": "Lists the school's grading periods.",
+      "query": ["title", "startswith"],
+      "notes": {
+        "title": "An exact title to find.",
+        "startswith": "1 to match the titles that begin with title."
+      }
+    }
+  ]
+}

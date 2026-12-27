@@ -1,0 +1,112 @@
+{
+  "id": "confluence",
+  "name": "Confluence Cloud",
+  "abbr": "Cf",
+  "color": "#1868DB",
+  "baseUrl": "",
+  "example": "https://acme.atlassian.net",
+  "hint": "Your site’s address and an API token from id.atlassian.com (Security, Create and manage API tokens) for an integration account, given as the Base64 of email:token.",
+  "auth": {
+    "header": "Authorization: Basic "
+  },
+  "sources": [
+    {
+      "url": "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json",
+      "prefix": "/wiki/api/v2"
+    },
+    {
+      "url": "https://developer.atlassian.com/cloud/confluence/swagger.v3.json"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /wiki/rest/api/search",
+      "name": "search",
+      "says": "Searches pages, blog posts and attachments with CQL, e.g. type = page AND space = OPS AND text ~ \"onboarding\"; each result carries an excerpt and the content’s ID.",
+      "query": ["cql", "limit", "cursor", "excerpt"]
+    },
+    {
+      "op": "GET /wiki/api/v2/spaces",
+      "name": "list_spaces",
+      "says": "Lists the spaces the account can see, with each one’s ID and key.",
+      "query": ["keys", "type", "status", "cursor", "limit"]
+    },
+    {
+      "op": "GET /wiki/api/v2/spaces/{id}",
+      "name": "get_space",
+      "says": "Returns one space by its numeric ID, with its homepage ID.",
+      "query": ["description-format"]
+    },
+    {
+      "op": "GET /wiki/api/v2/spaces/{id}/pages",
+      "name": "list_space_pages",
+      "says": "Lists the pages in a space; depth=root gives only its top-level pages.",
+      "query": ["depth", "title", "status", "body-format", "sort", "cursor", "limit"]
+    },
+    {
+      "op": "GET /wiki/api/v2/pages",
+      "name": "list_pages",
+      "says": "Lists pages, filtered by space IDs, an exact title or status.",
+      "query": ["space-id", "title", "status", "body-format", "sort", "cursor", "limit"]
+    },
+    {
+      "op": "GET /wiki/api/v2/pages/{id}",
+      "name": "get_page",
+      "says": "Returns one page; body-format=storage gives its body, and its version number is what update_page needs.",
+      "query": ["body-format", "include-labels", "version"]
+    },
+    {
+      "op": "GET /wiki/api/v2/pages/{id}/children",
+      "name": "list_child_pages",
+      "says": "Lists a page’s direct child pages.",
+      "query": ["cursor", "limit", "sort"]
+    },
+    {
+      "op": "GET /wiki/api/v2/pages/{id}/ancestors",
+      "name": "list_page_ancestors",
+      "says": "Lists a page’s ancestors, for its place in the page tree.",
+      "query": ["limit"]
+    },
+    {
+      "op": "GET /wiki/api/v2/pages/{id}/versions",
+      "name": "list_page_versions",
+      "says": "Lists a page’s versions: who edited it and when.",
+      "query": ["cursor", "limit", "sort"]
+    },
+    {
+      "op": "GET /wiki/api/v2/pages/{id}/footer-comments",
+      "name": "list_page_comments",
+      "says": "Lists the comments at the foot of a page.",
+      "query": ["body-format", "sort", "cursor", "limit"]
+    },
+    {
+      "op": "GET /wiki/api/v2/pages/{id}/labels",
+      "name": "list_page_labels",
+      "says": "Lists a page’s labels.",
+      "query": ["cursor", "limit"]
+    },
+    {
+      "op": "GET /wiki/api/v2/blogposts",
+      "name": "list_blog_posts",
+      "says": "Lists blog posts, filtered by space IDs or an exact title.",
+      "query": ["space-id", "title", "status", "body-format", "sort", "cursor", "limit"]
+    },
+    {
+      "op": "POST /wiki/api/v2/pages",
+      "name": "create_page",
+      "says": "Creates a page. Body: {\"spaceId\", \"status\": \"current\", \"title\", \"parentId\", \"body\": {\"representation\": \"storage\", \"value\": \"<p>…</p>\"}}.",
+      "query": []
+    },
+    {
+      "op": "PUT /wiki/api/v2/pages/{id}",
+      "name": "update_page",
+      "says": "Replaces a page’s title and body. Body: {\"id\", \"status\": \"current\", \"title\", \"body\": {\"representation\": \"storage\", \"value\"}, \"version\": {\"number\": the current number plus one}}."
+    },
+    {
+      "op": "POST /wiki/api/v2/footer-comments",
+      "name": "add_page_comment",
+      "says": "Adds a comment to a page. Body: {\"pageId\", \"body\": {\"representation\": \"storage\", \"value\": \"<p>…</p>\"}}.",
+      "query": []
+    }
+  ]
+}

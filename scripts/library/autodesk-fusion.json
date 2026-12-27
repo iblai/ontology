@@ -1,0 +1,89 @@
+{
+  "id": "autodesk-fusion",
+  "name": "Autodesk Fusion",
+  "abbr": "Fu",
+  "color": "#FF6B00",
+  "baseUrl": "https://developer.api.autodesk.com",
+  "example": "https://developer.api.autodesk.com",
+  "hint": "The client ID and secret of a Traditional Web App you create at aps.autodesk.com (My Applications) with the Data Management API, and a refresh token from signing a Fusion user in to it once with the data:read scope.",
+  "auth": {
+    "oauth": {
+      "grant": "refresh_token",
+      "tokenUrl": "https://developer.api.autodesk.com/authentication/v2/token",
+      "clientAuth": "basic",
+      "scope": "data:read"
+    }
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/autodesk-platform-services/aps-sdk-openapi/main/datamanagement/datamanagement.yaml"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /project/v1/hubs",
+      "name": "list_hubs",
+      "says": "Lists the hubs the signed-in user can reach: Fusion team hubs, personal hubs and BIM 360 or Forma accounts, with each hub's ID."
+    },
+    {
+      "op": "GET /project/v1/hubs/{hub_id}",
+      "name": "get_hub",
+      "says": "Returns one hub by its ID, with its name and type."
+    },
+    {
+      "op": "GET /project/v1/hubs/{hub_id}/projects",
+      "name": "list_projects",
+      "says": "Lists the projects in a hub that the user can reach."
+    },
+    {
+      "op": "GET /project/v1/hubs/{hub_id}/projects/{project_id}",
+      "name": "get_project",
+      "says": "Returns one project of a hub, with links to its root folder."
+    },
+    {
+      "op": "GET /project/v1/hubs/{hub_id}/projects/{project_id}/topFolders",
+      "name": "list_top_folders",
+      "says": "Lists the top-level folders of a project that the user can reach; the starting point for browsing its files."
+    },
+    {
+      "op": "GET /data/v1/projects/{project_id}/folders/{folder_id}",
+      "name": "get_folder",
+      "says": "Returns one folder of a project by its ID."
+    },
+    {
+      "op": "GET /data/v1/projects/{project_id}/folders/{folder_id}/contents",
+      "name": "list_folder_contents",
+      "says": "Lists the items (designs and files) and subfolders directly inside a folder."
+    },
+    {
+      "op": "GET /data/v1/projects/{project_id}/folders/{folder_id}/search",
+      "name": "search_folder",
+      "says": "Lists the tip versions of the items in a folder and all its subfolders."
+    },
+    {
+      "op": "GET /data/v1/projects/{project_id}/items/{item_id}",
+      "name": "get_item",
+      "says": "Returns one item (a design or file) by its ID, with its tip version."
+    },
+    {
+      "op": "GET /data/v1/projects/{project_id}/items/{item_id}/tip",
+      "name": "get_item_tip",
+      "says": "Returns the latest (tip) version of an item."
+    },
+    {
+      "op": "GET /data/v1/projects/{project_id}/items/{item_id}/versions",
+      "name": "list_item_versions",
+      "says": "Lists every version of an item, with who saved each and when."
+    },
+    {
+      "op": "GET /data/v1/projects/{project_id}/versions/{version_id}",
+      "name": "get_version",
+      "says": "Returns one version of an item by its version ID (URL-encoded)."
+    },
+    {
+      "op": "GET /data/v1/projects/{project_id}/items/{item_id}/refs",
+      "name": "list_item_refs",
+      "says": "Lists the resources an item is related to, such as the designs a Fusion assembly references."
+    }
+  ]
+}

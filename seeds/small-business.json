@@ -1,0 +1,48 @@
+{
+  "sector": "small-business",
+  "name": "Small business",
+  "summary": "Small companies: accounting, commerce, point of sale, email marketing, payroll, CRM and payments.",
+  "systems": [
+    {
+      "system": "quickbooks-online",
+      "baseUrl": "${QUICKBOOKS_ONLINE_BASE_URL}",
+      "clientId": "${QUICKBOOKS_ONLINE_CLIENT_ID}",
+      "clientSecret": "${QUICKBOOKS_ONLINE_SECRET}",
+      "refreshToken": "${QUICKBOOKS_ONLINE_REFRESH_TOKEN}"
+    },
+    {
+      "system": "xero",
+      "clientId": "${XERO_CLIENT_ID}",
+      "clientSecret": "${XERO_SECRET}"
+    },
+    {
+      "system": "shopify",
+      "baseUrl": "${SHOPIFY_BASE_URL}",
+      "key": "${SHOPIFY_KEY}"
+    },
+    {
+      "system": "square",
+      "key": "${SQUARE_KEY}"
+    },
+    {
+      "system": "mailchimp",
+      "baseUrl": "${MAILCHIMP_BASE_URL}",
+      "key": "${MAILCHIMP_KEY}"
+    },
+    {
+      "system": "gusto",
+      "baseUrl": "${GUSTO_BASE_URL}",
+      "clientId": "${GUSTO_CLIENT_ID}",
+      "clientSecret": "${GUSTO_SECRET}",
+      "refreshToken": "${GUSTO_REFRESH_TOKEN}"
+    },
+    {
+      "system": "hubspot",
+      "key": "${HUBSPOT_KEY}"
+    },
+    {
+      "system": "stripe",
+      "key": "${STRIPE_KEY}"
+    }
+  ]
+}

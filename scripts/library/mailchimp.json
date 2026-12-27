@@ -1,0 +1,143 @@
+{
+  "id": "mailchimp",
+  "name": "Mailchimp",
+  "abbr": "Mc",
+  "color": "#241C15",
+  "baseUrl": "",
+  "example": "https://us21.api.mailchimp.com/3.0",
+  "hint": "A Marketing API key from Profile, Extras, API keys; its ending after the dash (us21) is your data center, which goes in the base address.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/mailchimp/mailchimp-client-lib-codegen/main/spec/marketing.json"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /ping",
+      "name": "ping",
+      "says": "Checks that the key and data center work; answers with a health status only."
+    },
+    {
+      "op": "GET /lists",
+      "name": "list_audiences",
+      "says": "Lists the account’s audiences (lists) with their member counts and campaign defaults, 10 to a page or up to 1000 by count; offset skips.",
+      "query": [
+        "fields",
+        "count",
+        "offset",
+        "email",
+        "sort_field",
+        "sort_dir",
+        "include_total_contacts"
+      ]
+    },
+    {
+      "op": "GET /lists/{list_id}",
+      "name": "get_audience",
+      "says": "Returns one audience with its stats: members, unsubscribes, open and click rates.",
+      "query": ["fields", "include_total_contacts"]
+    },
+    {
+      "op": "GET /lists/{list_id}/members",
+      "name": "list_members",
+      "says": "Lists an audience’s contacts, 10 to a page or up to 1000 by count; status is subscribed, unsubscribed, cleaned, pending, transactional or archived; since_last_changed takes ISO 8601.",
+      "query": [
+        "fields",
+        "count",
+        "offset",
+        "status",
+        "since_last_changed",
+        "before_last_changed",
+        "vip_only",
+        "sort_field",
+        "sort_dir"
+      ]
+    },
+    {
+      "op": "GET /lists/{list_id}/members/{subscriber_hash}",
+      "name": "get_member",
+      "says": "Returns one contact of an audience; subscriber_hash is the MD5 hash of the lowercase email address, the address itself, or the contact_id.",
+      "query": ["fields"]
+    },
+    {
+      "op": "GET /lists/{list_id}/members/{subscriber_hash}/activity-feed",
+      "name": "list_member_activity",
+      "says": "Lists a contact’s recent activity, newest first: opens, clicks, bounces, sign-ups and more.",
+      "query": ["fields", "count", "offset", "activity_filters"]
+    },
+    {
+      "op": "GET /lists/{list_id}/members/{subscriber_hash}/tags",
+      "name": "list_member_tags",
+      "says": "Lists the tags on one contact.",
+      "query": ["count", "offset"]
+    },
+    {
+      "op": "GET /search-members",
+      "name": "search_members",
+      "says": "Searches contacts by an email address or a first or last name across the account, or in one audience by list_id.",
+      "query": ["query", "list_id", "fields"]
+    },
+    {
+      "op": "GET /lists/{list_id}/segments",
+      "name": "list_segments",
+      "says": "Lists an audience’s segments and tags, with their member counts.",
+      "query": ["fields", "count", "offset", "type"]
+    },
+    {
+      "op": "GET /campaigns",
+      "name": "list_campaigns",
+      "says": "Lists campaigns, 10 to a page or up to 1000 by count; status is save, paused, schedule, sending or sent; since_send_time takes ISO 8601.",
+      "query": [
+        "fields",
+        "count",
+        "offset",
+        "type",
+        "status",
+        "since_send_time",
+        "before_send_time",
+        "list_id",
+        "sort_field",
+        "sort_dir"
+      ]
+    },
+    {
+      "op": "GET /campaigns/{campaign_id}",
+      "name": "get_campaign",
+      "says": "Returns one campaign: its audience, settings, send time and summary.",
+      "query": ["fields"]
+    },
+    {
+      "op": "GET /search-campaigns",
+      "name": "search_campaigns",
+      "says": "Searches campaigns by a text query.",
+      "query": ["query", "fields"]
+    },
+    {
+      "op": "GET /reports",
+      "name": "list_reports",
+      "says": "Lists the reports of sent campaigns, with opens, clicks, bounces and unsubscribes.",
+      "query": ["fields", "count", "offset", "type", "since_send_time", "before_send_time"]
+    },
+    {
+      "op": "GET /reports/{campaign_id}",
+      "name": "get_report",
+      "says": "Returns one sent campaign’s report: opens, clicks, bounces, unsubscribes, abuse reports and e-commerce revenue.",
+      "query": ["fields"]
+    },
+    {
+      "op": "GET /reports/{campaign_id}/email-activity",
+      "name": "list_email_activity",
+      "says": "Lists what each recipient of a campaign did with it: opens, clicks and bounces, with times.",
+      "query": ["fields", "count", "offset", "since"]
+    },
+    {
+      "op": "GET /automations",
+      "name": "list_automations",
+      "says": "Lists the account’s classic automations and their status.",
+      "query": ["count", "offset", "fields", "status"]
+    }
+  ]
+}

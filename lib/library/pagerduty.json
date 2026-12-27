@@ -1,0 +1,243 @@
+{
+  "id": "pagerduty",
+  "name": "PagerDuty",
+  "abbr": "PD",
+  "color": "#06AC38",
+  "baseUrl": "https://api.pagerduty.com",
+  "example": "https://api.pagerduty.com",
+  "hint": "A read-only general access REST API key, made by an account admin under Integrations > Developer Tools > API Access Keys with Read-only API Key ticked.",
+  "auth": {
+    "header": "Authorization: Token token="
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json",
+      "version": "2.0.0"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "list_incidents",
+      "method": "GET",
+      "path": "/incidents",
+      "description": "Lists incidents created in a window: the last month by default, since and until for another (six months at most), date_range=all for every incident; incident_key finds one by its de-duplication key; sort_by e.g. created_at:desc.",
+      "query": [
+        "since",
+        "until",
+        "date_range",
+        "incident_key",
+        "sort_by",
+        "time_zone",
+        "limit",
+        "offset",
+        "total"
+      ],
+      "notes": {
+        "since": "The start of the date range over which you want to search. Maximum range is 6 months and default is 1 month.",
+        "until": "The end of the date range over which you want to search. Maximum range is 6 months and default is 1 month.",
+        "date_range": "When set to all, the since and until parameters and defaults are ignored.",
+        "incident_key": "Incident de-duplication key. Incidents with child alerts do not have an incident key; querying by incident key will return incidents whose alerts have alert_key matching the given incident key.",
+        "sort_by": "Used to specify both the field you wish to sort the results on (incident_number/created_at/resolved_at/urgency), as well as the direction (asc/desc) of the results. The sort_by field and direction should be separated by a colon. A maximum of two fields can be included, separated by a comma. Sort dir",
+        "time_zone": "Time zone used to render timestamps and to interpret `since/until` values before filtering. Rendering defaults to UTC if omitted. `since/until` default to the account's time zone if omitted.",
+        "limit": "The number of results per page. Maximum of 100.",
+        "offset": "Offset to start pagination search results.",
+        "total": "By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information."
+      }
+    },
+    {
+      "name": "get_incident",
+      "method": "GET",
+      "path": "/incidents/{id}",
+      "description": "Returns one incident: title, status, urgency, priority, service, escalation policy, assignees and when it was triggered, acknowledged or resolved.",
+      "query": [],
+      "notes": {
+        "id": "The ID of the resource."
+      }
+    },
+    {
+      "name": "list_incident_alerts",
+      "method": "GET",
+      "path": "/incidents/{id}/alerts",
+      "description": "Lists the alerts grouped into an incident, each with its status, severity and the event details that raised it.",
+      "query": ["alert_key", "sort_by", "limit", "offset", "total"],
+      "notes": {
+        "id": "The ID of the resource.",
+        "alert_key": "Alert de-duplication key.",
+        "sort_by": "Used to specify both the field you wish to sort the results on (created_at/resolved_at), as well as the direction (asc/desc) of the results. The sort_by field and direction should be separated by a colon. A maximum of two fields can be included, separated by a comma. Sort direction defaults to ascen",
+        "limit": "The number of results per page.",
+        "offset": "Offset to start pagination search results.",
+        "total": "By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information."
+      }
+    },
+    {
+      "name": "list_incident_log_entries",
+      "method": "GET",
+      "path": "/incidents/{id}/log_entries",
+      "description": "Lists an incident's timeline: triggers, notifications, acknowledgements, escalations, reassignments, notes and resolution, each with who and when.",
+      "query": ["since", "until", "is_overview", "time_zone", "limit", "offset", "total"],
+      "notes": {
+        "id": "The ID of the resource.",
+        "since": "The start of the date range over which you want to search.",
+        "until": "The end of the date range over which you want to search.",
+        "is_overview": "If `true`, will return a subset of log entries that show only the most important changes to the incident.",
+        "time_zone": "Time zone in which results will be rendered. This will default to the account time zone.",
+        "limit": "The number of results per page.",
+        "offset": "Offset to start pagination search results.",
+        "total": "By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information."
+      }
+    },
+    {
+      "name": "list_incident_notes",
+      "method": "GET",
+      "path": "/incidents/{id}/notes",
+      "description": "Lists the notes responders have added to an incident, with who wrote each and when.",
+      "query": [],
+      "notes": {
+        "id": "The ID of the resource."
+      }
+    },
+    {
+      "name": "get_related_incidents",
+      "method": "GET",
+      "path": "/incidents/{id}/related_incidents",
+      "description": "Returns the 20 most recent incidents related to this one that affect other responders and services (Event Intelligence package or Digital Operations plan only).",
+      "query": [],
+      "notes": {
+        "id": "The ID of the resource."
+      }
+    },
+    {
+      "name": "get_past_incidents",
+      "method": "GET",
+      "path": "/incidents/{id}/past_incidents",
+      "description": "Returns incidents of the past six months on the same service with similar metadata, five by default, each with a similarity score (Event Intelligence package or Digital Operations plan only).",
+      "query": ["limit", "total"],
+      "notes": {
+        "id": "The ID of the resource.",
+        "limit": "The number of results to be returned in the response.",
+        "total": "By default the `total` field in the response body is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated with the total number of Past Incidents."
+      }
+    },
+    {
+      "name": "list_services",
+      "method": "GET",
+      "path": "/services",
+      "description": "Lists services with their status, escalation policy and teams; query matches names.",
+      "query": ["query", "name", "sort_by", "time_zone", "limit", "offset", "total"],
+      "notes": {
+        "query": "Filters the result, showing only the records whose name matches the query.",
+        "name": "Filters the results, showing only services with the specified name.",
+        "sort_by": "Used to specify the field you wish to sort the results on.",
+        "time_zone": "Time zone in which results will be rendered. This will default to the account time zone.",
+        "limit": "The number of results per page.",
+        "offset": "Offset to start pagination search results.",
+        "total": "By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information."
+      }
+    },
+    {
+      "name": "get_service",
+      "method": "GET",
+      "path": "/services/{id}",
+      "description": "Returns one service: status, escalation policy, urgency rules, integrations and the time of its last incident.",
+      "query": [],
+      "notes": {
+        "id": "The ID of the resource."
+      }
+    },
+    {
+      "name": "list_oncalls",
+      "method": "GET",
+      "path": "/oncalls",
+      "description": "Lists the on-call entries overlapping since to until (now by default), each a user on an escalation policy level; earliest=true keeps only the earliest per policy, level and user, i.e. who is on call next.",
+      "query": ["since", "until", "earliest", "time_zone", "limit", "offset", "total"],
+      "notes": {
+        "since": "The start of the time range over which you want to search. If an on-call period overlaps with the range, it will be included in the result. Defaults to current time. On-call shifts are limited to 90 days in the future.",
+        "until": "The end of the time range over which you want to search. If an on-call period overlaps with the range, it will be included in the result. Defaults to current time. On-call shifts are limited to 90 days in the future, and the `until` time cannot be before the `since` time.",
+        "earliest": "This will filter on-calls such that only the earliest on-call for each combination of escalation policy, escalation level, and user is returned. This is useful for determining when the \"next\" on-calls are for a given set of filters.",
+        "time_zone": "Time zone in which results will be rendered. This will default to the account time zone.",
+        "limit": "The number of results per page.",
+        "offset": "Offset to start pagination search results.",
+        "total": "By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information."
+      }
+    },
+    {
+      "name": "list_schedules",
+      "method": "GET",
+      "path": "/schedules",
+      "description": "Lists on-call schedules; query matches names.",
+      "query": ["query", "time_zone", "limit", "offset", "total"],
+      "notes": {
+        "query": "Filters the result, showing only the records whose name matches the query.",
+        "time_zone": "Time zone in which results will be rendered. This will default to the current user's time zone and then the account's time zone.",
+        "limit": "The number of results per page.",
+        "offset": "Offset to start pagination search results.",
+        "total": "By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information."
+      }
+    },
+    {
+      "name": "get_schedule",
+      "method": "GET",
+      "path": "/schedules/{id}",
+      "description": "Returns one schedule with its time zone, layers and users, and each layer's entries between since and until.",
+      "query": ["since", "until", "time_zone"],
+      "notes": {
+        "id": "The ID of the schedule.",
+        "since": "The start of the date range over which you want to show schedule entries. Defaults to 2 weeks before until if an until is given. Optional parameter. When provided with include[] for schedule types, populates the rendered_schedule_entries fields in the response.",
+        "until": "The end of the date range over which you want to show schedule entries. Defaults to 2 weeks after since if a since is given. Optional parameter. When provided with include[] for schedule types, populates the rendered_schedule_entries fields in the response.",
+        "time_zone": "Time zone in which results will be rendered. This will default to the schedule's time zone."
+      }
+    },
+    {
+      "name": "list_schedule_users",
+      "method": "GET",
+      "path": "/schedules/{id}/users",
+      "description": "Lists the users on call in a schedule between since and until.",
+      "query": ["since", "until"],
+      "notes": {
+        "id": "The ID of the schedule.",
+        "since": "The start of the date range over which you want to search.",
+        "until": "The end of the date range over which you want to search."
+      }
+    },
+    {
+      "name": "list_escalation_policies",
+      "method": "GET",
+      "path": "/escalation_policies",
+      "description": "Lists escalation policies with their rules, targets and the services they cover; query matches names.",
+      "query": ["query", "sort_by", "limit", "offset", "total"],
+      "notes": {
+        "query": "Filters the result, showing only the records whose name matches the query.",
+        "sort_by": "Used to specify the field you wish to sort the results on.",
+        "limit": "The number of results per page.",
+        "offset": "Offset to start pagination search results.",
+        "total": "By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information."
+      }
+    },
+    {
+      "name": "list_users",
+      "method": "GET",
+      "path": "/users",
+      "description": "Lists users with their role, email, time zone and teams; query matches names and emails.",
+      "query": ["query", "limit", "offset", "total"],
+      "notes": {
+        "query": "Filters the result, showing only the records whose name matches the query.",
+        "limit": "The number of results per page.",
+        "offset": "Offset to start pagination search results.",
+        "total": "By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information."
+      }
+    },
+    {
+      "name": "list_teams",
+      "method": "GET",
+      "path": "/teams",
+      "description": "Lists teams; query matches names.",
+      "query": ["query", "limit", "offset", "total"],
+      "notes": {
+        "query": "Filters the result, showing only the records whose name matches the query.",
+        "limit": "The number of results per page.",
+        "offset": "Offset to start pagination search results.",
+        "total": "By default the `total` field in pagination responses is set to `null` to provide the fastest possible response times. Set `total` to `true` for this field to be populated. See our [Pagination Docs](https://developer.pagerduty.com/docs/rest-api-v2/pagination/) for more information."
+      }
+    }
+  ]
+}

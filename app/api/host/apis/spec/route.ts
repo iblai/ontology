@@ -34,10 +34,12 @@ export async function POST(request: Request) {
       const baseUrl = optionalText(body, "baseUrl");
       const oauth = oauthInput(body);
       const env = auth.trim() ? await readEnv() : {};
-      const { headers, withheld } = oauth
-        ? await specToken(url, baseUrl, oauth)
-        : specHeader(url, baseUrl, auth, env);
-      const secret = Object.values(headers)[0] ?? "";
+      // With OAuth, a header given beside it is a second key, sent with the token.
+      const keyed = specHeader(url, baseUrl, auth, env);
+      const signed = oauth ? await specToken(url, baseUrl, oauth) : null;
+      const headers = { ...keyed.headers, ...signed?.headers };
+      const withheld = keyed.withheld || Boolean(signed?.withheld);
+      const secrets = Object.values(headers).filter(Boolean);
       const get = async (sent: Record<string, string>): Promise<Response | SpecMiss> => {
         try {
           const answer = await fetch(url, {
@@ -53,7 +55,9 @@ export async function POST(request: Request) {
             error instanceof Error && error.cause instanceof Error ? error.cause : error;
           const reason = cause instanceof Error ? cause.message : String(cause);
           // An invalid header value is quoted in fetch's own words.
-          return { reason: secret ? reason.replaceAll(secret, "********") : reason };
+          return {
+            reason: secrets.reduce((r, secret) => r.replaceAll(secret, "********"), reason),
+          };
         }
       };
       // With the auth header three times, then once without it.
@@ -68,7 +72,7 @@ export async function POST(request: Request) {
         // Why no credential went with a request that was refused for want of one.
         let why = "";
         if (denied && withheld) why = " The auth header is sent only to the API’s own address.";
-        else if (denied && oauth && oauth.grant !== "client_credentials") {
+        else if (denied && oauth && oauth.grant === "refresh_token") {
           why = " With a refresh token, Fetch Spec sends no token, so none is spent before a save.";
         }
         throw new HostError(400, `${url} answered ${got.status}.${why}`);

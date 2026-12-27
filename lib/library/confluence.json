@@ -1,0 +1,211 @@
+{
+  "id": "confluence",
+  "name": "Confluence Cloud",
+  "abbr": "Cf",
+  "color": "#1868DB",
+  "baseUrl": "",
+  "example": "https://acme.atlassian.net",
+  "hint": "Your site’s address and an API token from id.atlassian.com (Security, Create and manage API tokens) for an integration account, given as the Base64 of email:token.",
+  "auth": {
+    "header": "Authorization: Basic "
+  },
+  "sources": [
+    {
+      "url": "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json",
+      "version": "2.0.0"
+    },
+    {
+      "url": "https://developer.atlassian.com/cloud/confluence/swagger.v3.json",
+      "version": "1.0.0"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "search",
+      "method": "GET",
+      "path": "/wiki/rest/api/search",
+      "description": "Searches pages, blog posts and attachments with CQL, e.g. type = page AND space = OPS AND text ~ \"onboarding\"; each result carries an excerpt and the content’s ID.",
+      "query": ["cql", "limit", "cursor", "excerpt"],
+      "notes": {
+        "cql": "The CQL query to be used for the search. See [Advanced Searching using CQL](https://developer.atlassian.com/cloud/confluence/advanced-searching-using-cql/) for instructions on how to build a CQL query.",
+        "limit": "The maximum number of content objects to return per page. Note, this may be restricted by fixed system limits.",
+        "cursor": "Pointer to a set of search results, returned as part of the `next` or `prev` URL from the previous search call.",
+        "excerpt": "The excerpt strategy to apply to the result"
+      }
+    },
+    {
+      "name": "list_spaces",
+      "method": "GET",
+      "path": "/wiki/api/v2/spaces",
+      "description": "Lists the spaces the account can see, with each one’s ID and key.",
+      "query": ["keys", "type", "status", "cursor", "limit"],
+      "notes": {
+        "keys": "Filter the results to spaces based on their keys. Multiple keys can be specified as a comma-separated list.",
+        "type": "Filter the results to spaces based on their type.",
+        "status": "Filter the results to spaces based on their status.",
+        "cursor": "Used for pagination, this opaque cursor will be returned in the `next` URL in the `Link` response header. Use the relative URL in the `Link` header to retrieve the `next` set of results.",
+        "limit": "Maximum number of spaces per result to return. If more results exist, use the `Link` response header to retrieve a relative URL that will return the next set of results."
+      }
+    },
+    {
+      "name": "get_space",
+      "method": "GET",
+      "path": "/wiki/api/v2/spaces/{id}",
+      "description": "Returns one space by its numeric ID, with its homepage ID.",
+      "query": ["description-format"],
+      "notes": {
+        "id": "The ID of the space to be returned.",
+        "description-format": "The content format type to be returned in the `description` field of the response. If available, the representation will be available under a response field of the same name under the `description` field."
+      }
+    },
+    {
+      "name": "list_space_pages",
+      "method": "GET",
+      "path": "/wiki/api/v2/spaces/{id}/pages",
+      "description": "Lists the pages in a space; depth=root gives only its top-level pages.",
+      "query": ["depth", "title", "status", "body-format", "sort", "cursor", "limit"],
+      "notes": {
+        "id": "The ID of the space for which pages should be returned.",
+        "depth": "Filter the results to pages at the root level of the space or to all pages in the space.",
+        "title": "Filter the results to pages based on their title.",
+        "status": "Filter the results to pages based on their status. By default, `current` and `archived` are used.",
+        "body-format": "The content format types to be returned in the `body` field of the response. If available, the representation will be available under a response field of the same name under the `body` field.",
+        "sort": "Used to sort the result by a particular field.",
+        "cursor": "Used for pagination, this opaque cursor will be returned in the `next` URL in the `Link` response header. Use the relative URL in the `Link` header to retrieve the `next` set of results.",
+        "limit": "Maximum number of pages per result to return. If more results exist, use the `Link` header to retrieve a relative URL that will return the next set of results."
+      }
+    },
+    {
+      "name": "list_pages",
+      "method": "GET",
+      "path": "/wiki/api/v2/pages",
+      "description": "Lists pages, filtered by space IDs, an exact title or status.",
+      "query": ["space-id", "title", "status", "body-format", "sort", "cursor", "limit"],
+      "notes": {
+        "space-id": "Filter the results based on space ids. Multiple space ids can be specified as a comma-separated list.",
+        "title": "Filter the results to pages based on their title.",
+        "status": "Filter the results to pages based on their status. By default, `current` and `archived` are used.",
+        "body-format": "The content format types to be returned in the `body` field of the response. If available, the representation will be available under a response field of the same name under the `body` field.",
+        "sort": "Used to sort the result by a particular field.",
+        "cursor": "Used for pagination, this opaque cursor will be returned in the `next` URL in the `Link` response header. Use the relative URL in the `Link` header to retrieve the `next` set of results.",
+        "limit": "Maximum number of pages per result to return. If more results exist, use the `Link` header to retrieve a relative URL that will return the next set of results."
+      }
+    },
+    {
+      "name": "get_page",
+      "method": "GET",
+      "path": "/wiki/api/v2/pages/{id}",
+      "description": "Returns one page; body-format=storage gives its body, and its version number is what update_page needs.",
+      "query": ["body-format", "include-labels", "version"],
+      "notes": {
+        "id": "The ID of the page to be returned. If you don't know the page ID, use Get pages and filter the results.",
+        "body-format": "The content format types to be returned in the `body` field of the response. If available, the representation will be available under a response field of the same name under the `body` field.",
+        "include-labels": "Includes labels associated with this page in the response. The number of results will be limited to 50 and sorted in the default sort order. A `meta` and `_links` property will be present to indicate if more results are available and a link to retrieve the rest of the results.",
+        "version": "Allows you to retrieve a previously published version. Specify the previous version's number to retrieve its details."
+      }
+    },
+    {
+      "name": "list_child_pages",
+      "method": "GET",
+      "path": "/wiki/api/v2/pages/{id}/children",
+      "description": "Lists a page’s direct child pages.",
+      "query": ["cursor", "limit", "sort"],
+      "notes": {
+        "id": "The ID of the parent page. If you don't know the page ID, use Get pages and filter the results.",
+        "cursor": "Used for pagination, this opaque cursor will be returned in the `next` URL in the `Link` response header. Use the relative URL in the `Link` header to retrieve the `next` set of results.",
+        "limit": "Maximum number of pages per result to return. If more results exist, use the `Link` header to retrieve a relative URL that will return the next set of results.",
+        "sort": "Used to sort the result by a particular field."
+      }
+    },
+    {
+      "name": "list_page_ancestors",
+      "method": "GET",
+      "path": "/wiki/api/v2/pages/{id}/ancestors",
+      "description": "Lists a page’s ancestors, for its place in the page tree.",
+      "query": ["limit"],
+      "notes": {
+        "id": "The ID of the page.",
+        "limit": "Maximum number of pages per result to return. If more results exist, call this endpoint with the highest ancestor's ID to fetch the next set of results."
+      }
+    },
+    {
+      "name": "list_page_versions",
+      "method": "GET",
+      "path": "/wiki/api/v2/pages/{id}/versions",
+      "description": "Lists a page’s versions: who edited it and when.",
+      "query": ["cursor", "limit", "sort"],
+      "notes": {
+        "id": "The ID of the page to be queried for its versions. If you don't know the page ID, use Get pages and filter the results.",
+        "cursor": "Used for pagination, this opaque cursor will be returned in the `next` URL in the `Link` response header. Use the relative URL in the `Link` header to retrieve the `next` set of results.",
+        "limit": "Maximum number of versions per result to return. If more results exist, use the `Link` header to retrieve a relative URL that will return the next set of results.",
+        "sort": "Used to sort the result by a particular field."
+      }
+    },
+    {
+      "name": "list_page_comments",
+      "method": "GET",
+      "path": "/wiki/api/v2/pages/{id}/footer-comments",
+      "description": "Lists the comments at the foot of a page.",
+      "query": ["body-format", "sort", "cursor", "limit"],
+      "notes": {
+        "id": "The ID of the page for which footer comments should be returned.",
+        "body-format": "The content format type to be returned in the `body` field of the response. If available, the representation will be available under a response field of the same name under the `body` field.",
+        "sort": "Used to sort the result by a particular field.",
+        "cursor": "Used for pagination, this opaque cursor will be returned in the `next` URL in the `Link` response header. Use the relative URL in the `Link` header to retrieve the `next` set of results.",
+        "limit": "Maximum number of footer comments per result to return. If more results exist, use the `Link` header to retrieve a relative URL that will return the next set of results."
+      }
+    },
+    {
+      "name": "list_page_labels",
+      "method": "GET",
+      "path": "/wiki/api/v2/pages/{id}/labels",
+      "description": "Lists a page’s labels.",
+      "query": ["cursor", "limit"],
+      "notes": {
+        "id": "The ID of the page for which labels should be returned.",
+        "cursor": "Used for pagination, this opaque cursor will be returned in the `next` URL in the `Link` response header. Use the relative URL in the `Link` header to retrieve the `next` set of results.",
+        "limit": "Maximum number of labels per result to return. If more results exist, use the `Link` header to retrieve a relative URL that will return the next set of results."
+      }
+    },
+    {
+      "name": "list_blog_posts",
+      "method": "GET",
+      "path": "/wiki/api/v2/blogposts",
+      "description": "Lists blog posts, filtered by space IDs or an exact title.",
+      "query": ["space-id", "title", "status", "body-format", "sort", "cursor", "limit"],
+      "notes": {
+        "space-id": "Filter the results based on space ids. Multiple space ids can be specified as a comma-separated list.",
+        "title": "Filter the results to blog posts based on their title.",
+        "status": "Filter the results to blog posts based on their status. By default, `current` is used.",
+        "body-format": "The content format types to be returned in the `body` field of the response. If available, the representation will be available under a response field of the same name under the `body` field.",
+        "sort": "Used to sort the result by a particular field.",
+        "cursor": "Used for pagination, this opaque cursor will be returned in the `next` URL in the `Link` response header. Use the relative URL in the `Link` header to retrieve the `next` set of results.",
+        "limit": "Maximum number of blog posts per result to return. If more results exist, use the `Link` response header to retrieve a relative URL that will return the next set of results."
+      }
+    },
+    {
+      "name": "create_page",
+      "method": "POST",
+      "path": "/wiki/api/v2/pages",
+      "description": "Creates a page. Body: {\"spaceId\", \"status\": \"current\", \"title\", \"parentId\", \"body\": {\"representation\": \"storage\", \"value\": \"<p>…</p>\"}}.",
+      "query": []
+    },
+    {
+      "name": "update_page",
+      "method": "PUT",
+      "path": "/wiki/api/v2/pages/{id}",
+      "description": "Replaces a page’s title and body. Body: {\"id\", \"status\": \"current\", \"title\", \"body\": {\"representation\": \"storage\", \"value\"}, \"version\": {\"number\": the current number plus one}}.",
+      "query": [],
+      "notes": {
+        "id": "The ID of the page to be updated. If you don't know the page ID, use Get Pages and filter the results."
+      }
+    },
+    {
+      "name": "add_page_comment",
+      "method": "POST",
+      "path": "/wiki/api/v2/footer-comments",
+      "description": "Adds a comment to a page. Body: {\"pageId\", \"body\": {\"representation\": \"storage\", \"value\": \"<p>…</p>\"}}.",
+      "query": []
+    }
+  ]
+}

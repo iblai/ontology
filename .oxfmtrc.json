@@ -3,5 +3,17 @@
   "printWidth": 100,
   "trailingComma": "all",
   "sortTailwindcss": true,
-  "ignorePatterns": ["components/ui/**", "pnpm-lock.yaml", ".next*/**", "CHANGELOG.md"]
+  "ignorePatterns": [
+    "components/ui/**",
+    "pnpm-lock.yaml",
+    ".next*/**",
+    "CHANGELOG.md",
+    "docs/systems/**",
+    "docs/sectors/**",
+    "docs/guides/connect-claude.md",
+    "docs/guides/connect-chatgpt.md",
+    "docs/guides/connect-gemini.md",
+    "docs/guides/connect-copilot.md",
+    "docs/guides/connect-grok.md"
+  ]
 }

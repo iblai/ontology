@@ -1,0 +1,99 @@
+{
+  "id": "jack-henry",
+  "name": "Jack Henry Banno",
+  "abbr": "JH",
+  "color": "#00A1DE",
+  "baseUrl": "",
+  "example": "https://digital.garden-fi.com",
+  "hint": "Your institution's Banno address (its Consumer API environment, or https://api.banno.com without Banno Online), an External Application's client ID and secret from the Banno Back Office, and a refresh token from one sign-in with the offline_access scope.",
+  "auth": {
+    "oauth": {
+      "grant": "refresh_token",
+      "tokenUrl": "/a/consumer/api/v0/oidc/token",
+      "clientAuth": "body",
+      "scope": ""
+    }
+  },
+  "sources": [
+    {
+      "url": "https://jackhenry.dev/open-api-docs/consumer-api/api-reference/v0/accounts/details/accounts.swagger.yaml"
+    },
+    {
+      "url": "https://jackhenry.dev/open-api-docs/consumer-api/api-reference/v0/transactions/details/details.swagger.yaml"
+    },
+    {
+      "url": "https://jackhenry.dev/open-api-docs/consumer-api/api-reference/v0/user/details/details.swagger.yaml"
+    },
+    {
+      "url": "https://jackhenry.dev/open-api-docs/consumer-api/api-reference/v0/messages/details/details.swagger.yaml"
+    },
+    {
+      "url": "https://jackhenry.dev/open-api-docs/consumer-api/api-reference/v0/documents/details/documents.swagger.yaml"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /a/consumer/api/v0/users/{userId}",
+      "name": "get_user",
+      "says": "Returns the signed-in user's profile: name, user name, email, phone, address and preferences; userId is the sub of the user's identity token."
+    },
+    {
+      "op": "GET /a/consumer/api/v0/users/{userId}/accounts",
+      "name": "list_accounts",
+      "says": "Lists the user's accounts with their type, masked number, balances and status; active=true keeps only open accounts.",
+      "query": ["active"]
+    },
+    {
+      "op": "GET /a/consumer/api/v0/users/{userId}/accounts/{accountId}",
+      "name": "get_account",
+      "says": "Returns one of the user's accounts: name, type, masked number, available and current balance, interest and status."
+    },
+    {
+      "op": "GET /a/consumer/api/v0/users/{userId}/accounts/entitlements",
+      "name": "get_account_entitlements",
+      "says": "Returns what the user may do with each account (view, transfer, pay bills and so on)."
+    },
+    {
+      "op": "GET /a/consumer/api/v0/users/{userId}/accounts/{accountId}/transactions",
+      "name": "list_transactions",
+      "says": "Lists an account's transactions, newest first; since and until bound the dates, updatedSince returns only changed ones, offset and limit page.",
+      "query": ["since", "until", "updatedSince", "offset", "limit"]
+    },
+    {
+      "op": "GET /a/consumer/api/v0/users/{userId}/accounts/{accountId}/transactions/{transactionId}",
+      "name": "get_transaction",
+      "says": "Returns one transaction in more detail: amount, dates, memo, check number, category and enrichment."
+    },
+    {
+      "op": "GET /a/consumer/api/v0/users/{userId}/transactions/enrichments/categories",
+      "name": "list_transaction_categories",
+      "says": "Lists the transaction enrichment categories the institution uses."
+    },
+    {
+      "op": "GET /a/consumer/api/v0/messages/{userId}",
+      "name": "list_messages",
+      "says": "Lists the institution's secure messages to the user, with unsafe HTML removed from each message body."
+    },
+    {
+      "op": "GET /a/consumer/api/v0/messages/{userId}/{messageId}",
+      "name": "get_message",
+      "says": "Returns one secure message to the user, with unsafe HTML removed."
+    },
+    {
+      "op": "PUT /a/consumer/api/v0/users/{userId}/messages/{messageId}",
+      "name": "mark_message_read",
+      "says": "Sets whether a message has been read; body {\"read\": true}."
+    },
+    {
+      "op": "GET /a/consumer/api/v0/users/{userId}/documents/all",
+      "name": "list_documents",
+      "says": "Lists metadata of the user's documents (statements, notices, tax forms) across accounts between startDate and endDate; accountId narrows to one account.",
+      "query": ["startDate", "endDate", "accountId"]
+    },
+    {
+      "op": "GET /a/consumer/api/v0/users/{userId}/documents/disclosures/current",
+      "name": "get_current_disclosure",
+      "says": "Returns the institution's current electronic documents disclosure."
+    }
+  ]
+}

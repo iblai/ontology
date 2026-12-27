@@ -1,0 +1,181 @@
+{
+  "id": "skyward",
+  "name": "Skyward SMS 2.0",
+  "abbr": "Sk",
+  "color": "#00539B",
+  "baseUrl": "",
+  "example": "https://school.k12.state.us/api",
+  "hint": "The LMS API URL, and a Key and Secret generated for a secured Organization user (Product Setup > Skyward Contact Access > Security > Secured User > API), entered as the username and password; the host trades them at {API URL}/token. The API Server must be installed.",
+  "auth": {
+    "oauth": {
+      "grant": "password",
+      "tokenUrl": "./token",
+      "clientAuth": "body",
+      "scope": ""
+    }
+  },
+  "sources": [
+    {
+      "url": "https://esdemo1.skyward.com/api/swagger/docs/1",
+      "version": "1"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "list_schools",
+      "method": "GET",
+      "path": "/v1/schools",
+      "description": "Lists the district's schools.",
+      "query": ["paging.limit", "paging.cursor"],
+      "notes": {
+        "paging.limit": "The number of items per page",
+        "paging.cursor": "The cursor to the next page"
+      }
+    },
+    {
+      "name": "list_students",
+      "method": "GET",
+      "path": "/v1/students",
+      "description": "Lists students; username finds one by sign-in name.",
+      "query": ["username", "paging.limit", "paging.cursor"],
+      "notes": {
+        "paging.limit": "The number of items per page",
+        "paging.cursor": "The cursor to the next page"
+      }
+    },
+    {
+      "name": "find_students_by_last_name",
+      "method": "GET",
+      "path": "/v1/studentsByLastName",
+      "description": "Lists students whose last names fall between lastNameLow and lastNameHigh.",
+      "query": ["lastNameLow", "lastNameHigh", "paging.limit", "paging.cursor"],
+      "notes": {
+        "paging.limit": "The number of items per page",
+        "paging.cursor": "The cursor to the next page"
+      }
+    },
+    {
+      "name": "get_student",
+      "method": "GET",
+      "path": "/v1/students/{nameId}",
+      "description": "Returns one student by Name ID.",
+      "query": []
+    },
+    {
+      "name": "list_school_students",
+      "method": "GET",
+      "path": "/v1/schools/{schoolId}/students",
+      "description": "Lists a school's students.",
+      "query": ["paging.limit", "paging.cursor"],
+      "notes": {
+        "paging.limit": "The number of items per page",
+        "paging.cursor": "The cursor to the next page"
+      }
+    },
+    {
+      "name": "list_staff",
+      "method": "GET",
+      "path": "/v1/staffmembers",
+      "description": "Lists staff members; username or employeeId finds one.",
+      "query": ["username", "employeeId", "paging.limit", "paging.cursor"],
+      "notes": {
+        "paging.limit": "The number of items per page",
+        "paging.cursor": "The cursor to the next page"
+      }
+    },
+    {
+      "name": "get_staff_member",
+      "method": "GET",
+      "path": "/v1/staffmembers/{nameId}",
+      "description": "Returns one staff member by Name ID.",
+      "query": []
+    },
+    {
+      "name": "list_school_sections",
+      "method": "GET",
+      "path": "/v1/schools/{schoolId}/sections",
+      "description": "Lists a school's class sections for a school year (the current one if left out).",
+      "query": ["schoolYear", "paging.limit", "paging.cursor"],
+      "notes": {
+        "schoolId": "Unique School Id",
+        "schoolYear": "School Year",
+        "paging.limit": "The number of items per page",
+        "paging.cursor": "The cursor to the next page"
+      }
+    },
+    {
+      "name": "get_section",
+      "method": "GET",
+      "path": "/v1/sections/{sectionId}",
+      "description": "Returns one class section.",
+      "query": []
+    },
+    {
+      "name": "list_section_enrollments",
+      "method": "GET",
+      "path": "/v1/sections/{sectionId}/enrollments",
+      "description": "Lists the enrollments in a section: who is in the class.",
+      "query": ["paging.limit", "paging.cursor"],
+      "notes": {
+        "sectionId": "Unique Section Id",
+        "paging.limit": "The number of items per page",
+        "paging.cursor": "The cursor to the next page"
+      }
+    },
+    {
+      "name": "list_student_enrollments",
+      "method": "GET",
+      "path": "/v1/students/{nameId}/enrollments",
+      "description": "Lists a student's section enrollments, i.e. their schedule; the school's current year if schoolYear is left out.",
+      "query": ["schoolId", "schoolYear", "paging.limit", "paging.cursor"],
+      "notes": {
+        "nameId": "Unique Name Id",
+        "schoolId": "Course's School",
+        "schoolYear": "Course's Year",
+        "paging.limit": "The number of items per page",
+        "paging.cursor": "The cursor to the next page"
+      }
+    },
+    {
+      "name": "list_grading_periods",
+      "method": "GET",
+      "path": "/v1/schools/{schoolId}/gradingperiods",
+      "description": "Lists a school's grading periods for a school year.",
+      "query": ["schoolYear", "periodNbr", "paging.limit", "paging.cursor"],
+      "notes": {
+        "paging.limit": "The number of items per page",
+        "paging.cursor": "The cursor to the next page"
+      }
+    },
+    {
+      "name": "list_guardians",
+      "method": "GET",
+      "path": "/v1/guardians",
+      "description": "Lists guardians; studentNameId gives one student's guardians.",
+      "query": ["guardianNameId", "studentNameId", "paging.limit", "paging.cursor"],
+      "notes": {
+        "paging.limit": "The number of items per page",
+        "paging.cursor": "The cursor to the next page"
+      }
+    },
+    {
+      "name": "list_section_assignments",
+      "method": "GET",
+      "path": "/v1/sections/{sectionId}/assignments",
+      "description": "Lists the gradebook assignments of a section.",
+      "query": ["paging.limit", "paging.cursor"],
+      "notes": {
+        "sectionId": "Section Unique Id",
+        "paging.limit": "The number of items per page",
+        "paging.cursor": "The cursor to the next page"
+      }
+    },
+    {
+      "name": "get_assignment_score",
+      "method": "GET",
+      "path": "/v1/assignments/{assignmentId}/assignmentscores",
+      "description": "Returns one student's score on a gradebook assignment; studentNameId is required.",
+      "query": ["studentNameId"]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "rapid7",
+  "name": "Rapid7 InsightVM",
+  "abbr": "R7",
+  "color": "#E95F26",
+  "baseUrl": "",
+  "example": "https://us.api.insight.rapid7.com/vm",
+  "hint": "Your Insight Platform region's address (https://<region>.api.insight.rapid7.com/vm, region us, us2, us3, eu, ca, au, ap, aps2 or me1) and a user API key made in the Rapid7 platform under Administration > User API Keys by a user whose permissions are what the agent may see; it inherits that user's access.",
+  "auth": {
+    "header": "X-Api-Key: "
+  },
+  "sources": [
+    {
+      "url": "https://help.rapid7.com/insightvm/en-us/api/insightvm-api-v4.json"
+    }
+  ],
+  "ask": ["search_assets", "search_vulnerabilities", "list_sites"],
+  "pick": [
+    {
+      "op": "POST /v4/integration/assets",
+      "name": "search_assets",
+      "says": "Returns a page of assets the key may see, with inventory, assessment and summary details and their vulnerability findings; it changes nothing. Body: {\"asset\": \"last_scan_end >= '2025-09-13T00:02:01Z' && cvss_score >= 9\", \"vulnerability\": \"cvss_score >= 9\"}, both optional: asset picks the assets, vulnerability filters the findings shown for each.",
+      "query": [
+        "cursor",
+        "page",
+        "size",
+        "sort",
+        "currentTime",
+        "comparisonTime",
+        "includeSame",
+        "includeUniqueIdentifiers"
+      ]
+    },
+    {
+      "op": "GET /v4/integration/assets/{id}",
+      "name": "get_asset",
+      "says": "Returns one asset's details and assessment; with comparisonTime (and currentTime), also the vulnerabilities that changed between the two times.",
+      "query": ["currentTime", "comparisonTime", "includeSame", "includeUniqueIdentifiers"]
+    },
+    {
+      "op": "POST /v4/integration/vulnerabilities",
+      "name": "search_vulnerabilities",
+      "says": "Returns a page of the vulnerabilities InsightVM can assess, matched by a search expression; it changes nothing. Body: {\"vulnerability\": \"cvss_score >= 9\"}.",
+      "query": ["cursor", "page", "size", "sort"]
+    },
+    {
+      "op": "POST /v4/integration/sites",
+      "name": "list_sites",
+      "says": "Returns a page of sites with their name and type; it changes nothing. Body: {} (none needed).",
+      "query": ["cursor", "page", "size", "sort"]
+    },
+    {
+      "op": "GET /v4/integration/scan",
+      "name": "list_scans",
+      "says": "Returns a page of scans with each one's name, status, engine, assets and start and finish times; includeDetails=true adds details.",
+      "query": ["includeDetails", "page", "size"]
+    },
+    {
+      "op": "GET /v4/integration/scan/{id}",
+      "name": "get_scan",
+      "says": "Returns one scan's name, status, engine, assets and start and finish times; includeDetails=true adds details.",
+      "query": ["includeDetails"]
+    },
+    {
+      "op": "GET /v4/integration/scan/engine",
+      "name": "list_scan_engines",
+      "says": "Returns a page of scan engines with each one's name, host name, status, profile and when it registered and was last seen.",
+      "query": ["page", "size"]
+    },
+    {
+      "op": "GET /v4/integration/scan/engine/{id}",
+      "name": "get_scan_engine",
+      "says": "Returns one scan engine's details."
+    }
+  ]
+}

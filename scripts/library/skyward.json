@@ -1,0 +1,114 @@
+{
+  "id": "skyward",
+  "name": "Skyward SMS 2.0",
+  "abbr": "Sk",
+  "color": "#00539B",
+  "baseUrl": "",
+  "example": "https://school.k12.state.us/api",
+  "hint": "The LMS API URL, and a Key and Secret generated for a secured Organization user (Product Setup > Skyward Contact Access > Security > Secured User > API), entered as the username and password; the host trades them at {API URL}/token. The API Server must be installed.",
+  "auth": {
+    "oauth": {
+      "grant": "password",
+      "tokenUrl": "./token",
+      "clientAuth": "body",
+      "scope": ""
+    }
+  },
+  "sources": [
+    {
+      "url": "https://esdemo1.skyward.com/api/swagger/docs/1"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /v1/schools",
+      "name": "list_schools",
+      "says": "Lists the district's schools.",
+      "query": ["paging.limit", "paging.cursor"]
+    },
+    {
+      "op": "GET /v1/students",
+      "name": "list_students",
+      "says": "Lists students; username finds one by sign-in name.",
+      "query": ["username", "paging.limit", "paging.cursor"]
+    },
+    {
+      "op": "GET /v1/studentsByLastName",
+      "name": "find_students_by_last_name",
+      "says": "Lists students whose last names fall between lastNameLow and lastNameHigh.",
+      "query": ["lastNameLow", "lastNameHigh", "paging.limit", "paging.cursor"]
+    },
+    {
+      "op": "GET /v1/students/{nameId}",
+      "name": "get_student",
+      "says": "Returns one student by Name ID.",
+      "query": []
+    },
+    {
+      "op": "GET /v1/schools/{schoolId}/students",
+      "name": "list_school_students",
+      "says": "Lists a school's students.",
+      "query": ["paging.limit", "paging.cursor"]
+    },
+    {
+      "op": "GET /v1/staffmembers",
+      "name": "list_staff",
+      "says": "Lists staff members; username or employeeId finds one.",
+      "query": ["username", "employeeId", "paging.limit", "paging.cursor"]
+    },
+    {
+      "op": "GET /v1/staffmembers/{nameId}",
+      "name": "get_staff_member",
+      "says": "Returns one staff member by Name ID.",
+      "query": []
+    },
+    {
+      "op": "GET /v1/schools/{schoolId}/sections",
+      "name": "list_school_sections",
+      "says": "Lists a school's class sections for a school year (the current one if left out).",
+      "query": ["schoolYear", "paging.limit", "paging.cursor"]
+    },
+    {
+      "op": "GET /v1/sections/{sectionId}",
+      "name": "get_section",
+      "says": "Returns one class section.",
+      "query": []
+    },
+    {
+      "op": "GET /v1/sections/{sectionId}/enrollments",
+      "name": "list_section_enrollments",
+      "says": "Lists the enrollments in a section: who is in the class.",
+      "query": ["paging.limit", "paging.cursor"]
+    },
+    {
+      "op": "GET /v1/students/{nameId}/enrollments",
+      "name": "list_student_enrollments",
+      "says": "Lists a student's section enrollments, i.e. their schedule; the school's current year if schoolYear is left out.",
+      "query": ["schoolId", "schoolYear", "paging.limit", "paging.cursor"]
+    },
+    {
+      "op": "GET /v1/schools/{schoolId}/gradingperiods",
+      "name": "list_grading_periods",
+      "says": "Lists a school's grading periods for a school year.",
+      "query": ["schoolYear", "periodNbr", "paging.limit", "paging.cursor"]
+    },
+    {
+      "op": "GET /v1/guardians",
+      "name": "list_guardians",
+      "says": "Lists guardians; studentNameId gives one student's guardians.",
+      "query": ["guardianNameId", "studentNameId", "paging.limit", "paging.cursor"]
+    },
+    {
+      "op": "GET /v1/sections/{sectionId}/assignments",
+      "name": "list_section_assignments",
+      "says": "Lists the gradebook assignments of a section.",
+      "query": ["paging.limit", "paging.cursor"]
+    },
+    {
+      "op": "GET /v1/assignments/{assignmentId}/assignmentscores",
+      "name": "get_assignment_score",
+      "says": "Returns one student's score on a gradebook assignment; studentNameId is required.",
+      "query": ["studentNameId"]
+    }
+  ]
+}

@@ -102,7 +102,21 @@ function endpointOf(line: string): HostApiEndpoint | null {
   return { name, method, path, description: "", query: [] };
 }
 
-const keyOf = (ep: HostApiEndpoint) => `${ep.method} ${ep.path}`;
+// A fixed query is part of what an endpoint is: Moodle's differ by wsfunction alone.
+const fixedOf = (ep: HostApiEndpoint) => {
+  const pairs = Object.entries(ep.fixed ?? {});
+  return pairs.length ? `?${pairs.map(([k, v]) => `${k}=${v}`).join("&")}` : "";
+};
+const keyOf = (ep: HostApiEndpoint) => `${ep.method} ${ep.path}${fixedOf(ep)}`;
+
+// How the form's OAuth sign-ins are named, in the order the picker lists them.
+const GRANT_NAMES: [HostApiOAuthInput["grant"], string][] = [
+  ["client_credentials", "Client credentials"],
+  ["refresh_token", "Refresh token"],
+  ["api_key", "API key traded for a token"],
+  ["password", "Password grant"],
+  ["oauth1", "OAuth 1.0a, signed per call"],
+];
 
 // `own`: from a ready-made API, so named behind the API's own name when it is saved.
 type Row = { ep: HostApiEndpoint; on: boolean; own?: boolean };
@@ -215,19 +229,36 @@ export default function SystemsPage() {
   const apiName = nameDraft ?? apiNameOf(baseUrl);
   const [specUrl, setSpecUrl] = useState("");
   const [authHeader, setAuthHeader] = useState(demo ? DEMO_AUTH : "");
-  // OAuth in place of the header: the fields, and whether they are the ones in use.
-  const [oauthOn, setOauthOn] = useState(false);
+  // Where the key goes: a header, a query parameter ("wstoken=<key>"), or an OAuth sign-in.
+  const [way, setWay] = useState<"header" | "query" | "oauth">("header");
+  const oauthOn = way === "oauth";
+  const [authQuery, setAuthQuery] = useState("");
+  // With OAuth, a second key in a header of its own (Bb-Api-Subscription-Key: <key>); optional.
+  const [keyHeader, setKeyHeader] = useState("");
   const [oauth, setOauth] = useState(NO_OAUTH);
   const setSignIn = (part: Partial<HostApiOAuthInput>) => setOauth((all) => ({ ...all, ...part }));
   // With a refresh token the host renews from it; a ready-made API may ask for one.
+  const fixedGrant = ["api_key", "password", "oauth1"].includes(oauth.grant);
   const signIn: HostApiOAuthInput = {
     ...oauth,
-    grant:
-      oauth.refreshToken.trim() || oauth.grant === "refresh_token"
+    grant: fixedGrant
+      ? oauth.grant
+      : oauth.refreshToken.trim() || oauth.grant === "refresh_token"
         ? "refresh_token"
         : "client_credentials",
   };
-  const auth = oauthOn ? { authHeader: "", oauth: signIn } : { authHeader };
+  // A key traded for a token: the token address and the key are all the form asks for.
+  const keyed = oauth.grant === "api_key";
+  // A password grant: the client ID and secret are a username and password, nothing else asked.
+  const owner = oauth.grant === "password";
+  // OAuth 1.0a: a consumer key and secret, and no token address.
+  const signedEach = oauth.grant === "oauth1";
+  const auth =
+    way === "oauth"
+      ? { authHeader: keyHeader, oauth: signIn }
+      : way === "query"
+        ? { authHeader: "", authQuery }
+        : { authHeader };
   // The ready-made API the form was filled from, for its example address and its hint.
   const [ready, setReady] = useState<ReadyApi | null>(null);
   const tokenExample = ready && "oauth" in ready.auth ? ready.auth.oauth.tokenExample : undefined;
@@ -261,8 +292,10 @@ export default function SystemsPage() {
     setBaseUrl(api.baseUrl);
     setSpecUrl("");
     setFind("");
-    setOauthOn(preset !== null);
+    setWay(preset ? "oauth" : "query" in api.auth ? "query" : "header");
     setAuthHeader("header" in api.auth ? api.auth.header : "");
+    setAuthQuery("query" in api.auth ? `${api.auth.query}=` : "");
+    setKeyHeader(preset?.header ?? "");
     setOauth({
       ...NO_OAUTH,
       ...(preset && {
@@ -283,7 +316,8 @@ export default function SystemsPage() {
   };
 
   const pickKind = (c: CatalogKind) => {
-    const scheme = schemeOf[c.name];
+    // An API tile named like a warehouse (Snowflake, Databricks) is the API, never the database.
+    const scheme = c.group === "api" ? undefined : schemeOf[c.name];
     if (scheme) {
       setUrl((u) => withScheme(u, scheme));
       setFiles(scheme === "local://");
@@ -355,9 +389,7 @@ export default function SystemsPage() {
                   <div
                     className={cn("flex items-center justify-between", !connectedHidden && "mb-2")}
                   >
-                    <h3 className="text-sm font-semibold text-gray-900">
-                      Connected to Institution
-                    </h3>
+                    <h3 className="text-sm font-semibold text-gray-900">Connected systems</h3>
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-gray-600">
                         {data.systems.length} databases · {data.apis.length} API
@@ -471,7 +503,8 @@ export default function SystemsPage() {
           <div className="grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-2.5">
             {shown.map((c) => (
               <button
-                key={c.name}
+                // Snowflake and Databricks are both a warehouse tile and an API tile.
+                key={c.ready ?? c.name}
                 type="button"
                 onClick={() => pickKind(c)}
                 className="rounded-lg border border-[var(--border-color)] bg-white p-3 text-left transition hover:border-[#0058cc]"
@@ -738,25 +771,31 @@ export default function SystemsPage() {
                 <div className="mb-1.5 flex items-center justify-between gap-3">
                   <span ref={authLabel} className="flex items-center gap-1.5">
                     <Label className="text-gray-700">
-                      {oauthOn ? "Upstream Auth" : "Upstream Auth Header"}
+                      {way === "header" ? "Upstream Auth Header" : "Upstream Auth"}
                     </Label>
                     {ready && oauthOn && (
                       <SetupHelp id={ready.id} name={ready.name} anchor={authLabel} />
                     )}
                   </span>
                   <span className="flex gap-3 text-xs text-gray-500">
-                    {(["Header", "OAuth 2.0"] as const).map((way) => (
+                    {(
+                      [
+                        ["header", "Header"],
+                        ["query", "Query"],
+                        ["oauth", "OAuth"],
+                      ] as const
+                    ).map(([kind, label]) => (
                       <button
-                        key={way}
+                        key={kind}
                         type="button"
-                        aria-pressed={oauthOn === (way === "OAuth 2.0")}
+                        aria-pressed={way === kind}
                         className={cn(
                           "hover:text-gray-900",
-                          oauthOn === (way === "OAuth 2.0") && "font-medium text-gray-900",
+                          way === kind && "font-medium text-gray-900",
                         )}
-                        onClick={() => setOauthOn(way === "OAuth 2.0")}
+                        onClick={() => setWay(kind)}
                       >
-                        {way}
+                        {label}
                       </button>
                     ))}
                   </span>
@@ -764,25 +803,54 @@ export default function SystemsPage() {
                 {oauthOn ? (
                   <div className="space-y-2.5">
                     <div>
-                      <Label className="mb-1 text-xs font-normal text-gray-600">Token URL</Label>
-                      <Input
-                        className="mono h-9"
-                        value={oauth.tokenUrl}
-                        placeholder={tokenExample ?? "https://…/oauth2/token"}
-                        onChange={(e) => setSignIn({ tokenUrl: e.target.value })}
-                      />
+                      <Label className="mb-1 text-xs font-normal text-gray-600">Sign-in</Label>
+                      <select
+                        aria-label="Sign-in"
+                        className="mono h-9 w-full rounded-md border border-[var(--border-color)] bg-white px-2 text-sm"
+                        value={signIn.grant}
+                        onChange={(e) =>
+                          setSignIn({ grant: e.target.value as HostApiOAuthInput["grant"] })
+                        }
+                      >
+                        {GRANT_NAMES.map(([grant, label]) => (
+                          <option key={grant} value={grant}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
                     </div>
-                    <div>
-                      <Label className="mb-1 text-xs font-normal text-gray-600">Client ID</Label>
-                      <Input
-                        className="mono h-9"
-                        value={oauth.clientId}
-                        onChange={(e) => setSignIn({ clientId: e.target.value })}
-                      />
-                    </div>
+                    {!signedEach && (
+                      <div>
+                        <Label className="mb-1 text-xs font-normal text-gray-600">Token URL</Label>
+                        <Input
+                          className="mono h-9"
+                          value={oauth.tokenUrl}
+                          placeholder={tokenExample ?? "https://…/oauth2/token"}
+                          onChange={(e) => setSignIn({ tokenUrl: e.target.value })}
+                        />
+                      </div>
+                    )}
+                    {!keyed && (
+                      <div>
+                        <Label className="mb-1 text-xs font-normal text-gray-600">
+                          {owner ? "Username" : signedEach ? "Consumer Key" : "Client ID"}
+                        </Label>
+                        <Input
+                          className="mono h-9"
+                          value={oauth.clientId}
+                          onChange={(e) => setSignIn({ clientId: e.target.value })}
+                        />
+                      </div>
+                    )}
                     <div>
                       <Label className="mb-1 text-xs font-normal text-gray-600">
-                        Client Secret
+                        {keyed
+                          ? "API Key"
+                          : owner
+                            ? "Password"
+                            : signedEach
+                              ? "Consumer Secret"
+                              : "Client Secret"}
                       </Label>
                       <Input
                         className="mono h-9"
@@ -792,44 +860,84 @@ export default function SystemsPage() {
                         onChange={(e) => setSignIn({ clientSecret: e.target.value })}
                       />
                     </div>
+                    {owner && (
+                      <div>
+                        <Label className="mb-1 text-xs font-normal text-gray-600">
+                          Scope (optional)
+                        </Label>
+                        <Input
+                          className="mono h-9"
+                          value={oauth.scope}
+                          onChange={(e) => setSignIn({ scope: e.target.value })}
+                        />
+                      </div>
+                    )}
+                    {!keyed && !owner && !signedEach && (
+                      <>
+                        <div>
+                          <Label className="mb-1 text-xs font-normal text-gray-600">
+                            Scope (optional)
+                          </Label>
+                          <Input
+                            className="mono h-9"
+                            value={oauth.scope}
+                            onChange={(e) => setSignIn({ scope: e.target.value })}
+                          />
+                        </div>
+                        <div>
+                          <Label className="mb-1 text-xs font-normal text-gray-600">
+                            {oauth.grant === "refresh_token"
+                              ? "Refresh Token"
+                              : "Refresh Token (optional)"}
+                          </Label>
+                          <Input
+                            className="mono h-9"
+                            type="password"
+                            autoComplete="off"
+                            value={oauth.refreshToken}
+                            onChange={(e) => setSignIn({ refreshToken: e.target.value })}
+                          />
+                        </div>
+                        <label className="flex items-start gap-2.5 rounded-md border border-[var(--border-color)] p-2.5 text-sm">
+                          <Checkbox
+                            checked={oauth.clientAuth === "body"}
+                            onCheckedChange={(on) =>
+                              setSignIn({ clientAuth: on ? "body" : "basic" })
+                            }
+                            className="mt-0.5"
+                          />{" "}
+                          <span>
+                            Credentials in the body{" "}
+                            <span className="text-xs text-gray-600">
+                              · for a token URL that takes no Basic header
+                            </span>
+                          </span>
+                        </label>
+                      </>
+                    )}
                     <div>
                       <Label className="mb-1 text-xs font-normal text-gray-600">
-                        Scope (optional)
+                        Second Key Header (optional)
                       </Label>
                       <Input
                         className="mono h-9"
-                        value={oauth.scope}
-                        onChange={(e) => setSignIn({ scope: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <Label className="mb-1 text-xs font-normal text-gray-600">
-                        {oauth.grant === "refresh_token"
-                          ? "Refresh Token"
-                          : "Refresh Token (optional)"}
-                      </Label>
-                      <Input
-                        className="mono h-9"
-                        type="password"
+                        aria-label="Second key header"
                         autoComplete="off"
-                        value={oauth.refreshToken}
-                        onChange={(e) => setSignIn({ refreshToken: e.target.value })}
+                        value={keyHeader}
+                        placeholder="Subscription-Key: <key>"
+                        onChange={(e) => setKeyHeader(e.target.value)}
                       />
                     </div>
-                    <label className="flex items-start gap-2.5 rounded-md border border-[var(--border-color)] p-2.5 text-sm">
-                      <Checkbox
-                        checked={oauth.clientAuth === "body"}
-                        onCheckedChange={(on) => setSignIn({ clientAuth: on ? "body" : "basic" })}
-                        className="mt-0.5"
-                      />{" "}
-                      <span>
-                        Credentials in the body{" "}
-                        <span className="text-xs text-gray-600">
-                          · for a token URL that takes no Basic header
-                        </span>
-                      </span>
-                    </label>
                   </div>
+                ) : way === "query" ? (
+                  <Input
+                    className="mono h-9"
+                    aria-label="Upstream auth query parameter"
+                    autoComplete="off"
+                    value={authQuery}
+                    placeholder="api_key=<key>"
+                    onChange={(e) => setAuthQuery(e.target.value)}
+                  />
                 ) : (
                   <Input
                     className="mono h-9"
@@ -884,8 +992,9 @@ export default function SystemsPage() {
                           setRows((all) => all.map((x) => (x === r ? { ...x, on } : x)))
                         }
                       />{" "}
-                      <code className="mono">
+                      <code className="mono break-all">
                         {r.ep.method} {r.ep.path}
+                        {fixedOf(r.ep)}
                       </code>
                     </label>
                   ))}
@@ -921,7 +1030,9 @@ export default function SystemsPage() {
                   disabled={fetchSpec.busy || !specUrl.trim()}
                   onClick={() =>
                     void fetchSpec.run(async () => {
-                      const spec = await actions.fetchSpec({ url: specUrl, baseUrl, ...auth });
+                      // A key in the query is not sent for the document: it is the API's, not the spec's.
+                      const specAuth = way === "query" ? { authHeader: "" } : auth;
+                      const spec = await actions.fetchSpec({ url: specUrl, baseUrl, ...specAuth });
                       setRows((all) => mergeSpec(all, spec.endpoints));
                       if (spec.withoutAuth) {
                         toast(`Fetched without the auth header. With it, ${spec.withoutAuth}.`);

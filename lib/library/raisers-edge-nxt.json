@@ -1,0 +1,274 @@
+{
+  "id": "raisers-edge-nxt",
+  "name": "Blackbaud Raiser's Edge NXT",
+  "abbr": "RE",
+  "color": "#0D8ABC",
+  "baseUrl": "https://api.sky.blackbaud.com",
+  "example": "https://api.sky.blackbaud.com",
+  "hint": "A SKY application's ID and secret, a refresh token from an environment admin's authorization of that app, and a SKY API subscription key, which the host sends as Bb-Api-Subscription-Key beside the token.",
+  "auth": {
+    "oauth": {
+      "grant": "refresh_token",
+      "tokenUrl": "https://oauth2.sky.blackbaud.com/token",
+      "clientAuth": "basic",
+      "scope": "",
+      "header": "Bb-Api-Subscription-Key: "
+    }
+  },
+  "sources": [
+    {
+      "url": "https://bbapiprod.developer.azure-api.net/developer/apis/56b76470069a0509c8f1c5b3?export=true&format=openapi%2Bjson&api-version=2022-04-01-preview",
+      "version": "1.0"
+    },
+    {
+      "url": "https://bbapiprod.developer.azure-api.net/developer/apis/58bdd5edd7dcde06046081d6?export=true&format=openapi%2Bjson&api-version=2022-04-01-preview",
+      "version": "1.0"
+    },
+    {
+      "url": "https://bbapiprod.developer.azure-api.net/developer/apis/58bdd6c8d7dcde06046081d7?export=true&format=openapi%2Bjson&api-version=2022-04-01-preview",
+      "version": "1.0"
+    },
+    {
+      "url": "https://bbapiprod.developer.azure-api.net/developer/apis/58e3b2597c1af25c58b9c4e3?export=true&format=openapi%2Bjson&api-version=2022-04-01-preview",
+      "version": "1.0"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "search_constituents",
+      "method": "GET",
+      "path": "/constituent/v1/constituents/search",
+      "description": "Finds constituents by name, email, phone or lookup ID.",
+      "query": [
+        "search_text",
+        "search_field",
+        "strict_search",
+        "include_inactive",
+        "fundraiser_status",
+        "limit",
+        "offset"
+      ],
+      "notes": {
+        "search_text": "The text to search for. If the search_text is a lookup_id, set the search_field to \"lookup_id\". If the search_text is an email address, set the search_field to \"email_address\".",
+        "search_field": "Represents a field to search on. Currently, it supports lookup_id and email_address. Set search_field to lookup_id or email_address and then set search_text to the lookup_id or email_address to find. By default, setting the search_field to email_address will return both constituent and non-constitue",
+        "strict_search": "Set this parameter to \"true\" to exclude constituents whose names sound like the search text but are spelled differently.",
+        "include_inactive": "Set this parameter to \"true\" to include inactive constituents in the response.",
+        "fundraiser_status": "Represents a comma-separated list of fundraiser statuses. Returns constituents if any of the specified fundraiser statuses match the constituent's fundraiser status. For example, \"fundraiser_status=Active,None\" returns constituents whose fundraiser status that matches Active or None. Valid values fo",
+        "limit": "Represents the number of records to return. The default is 500. The maximum is 5000.",
+        "offset": "Represents the number of records to skip. For use with pagination."
+      }
+    },
+    {
+      "name": "list_constituents",
+      "method": "GET",
+      "path": "/constituent/v1/constituents",
+      "description": "Lists constituents; narrows by constituent code, list, postal code or change date.",
+      "query": [
+        "constituent_code",
+        "list_id",
+        "postal_code",
+        "include_inactive",
+        "include_deceased",
+        "date_added",
+        "last_modified",
+        "sort_token",
+        "sort",
+        "limit",
+        "offset"
+      ],
+      "notes": {
+        "constituent_code": "Represents a list of constituent codes. Returns constituents if any of the specified constituent codes match any of their assigned constituent codes, even if the current date is not within the date range for that constituent code. For example, \"constituent_code=Board Member&amp;constituent_code=Volu",
+        "list_id": "Defines a list identifier used to filter the set of constituents to those included in the specified list. If this value is set, other specified filters will be ignored.",
+        "postal_code": "Represents a comma-separated list of postal codes. Returns constituents if any of the specified postal codes match the postal code for their preferred address. For example, \"postal_code=99577,14623\" returns constituents whose preferred address has a postal code that matches or starts with 99577 or 1",
+        "include_inactive": "Set this parameter to \"true\" to include inactive constituents in the response. Default value is \"false\".",
+        "include_deceased": "Set this parameter to \"true\" to include deceased constituents in the response. Default value is \"false\".",
+        "date_added": "Represents a filter for results created on or after the specified date. Adds the sort_token parameter to the next_link URL to ensure that constituents are stably sorted. The filter respects time offsets from UTC per the ISO-8601 format: 2016-05-05T17:59:31.1600745-04:00.",
+        "last_modified": "Represents a filter for results modified on or after the specified date. Adds the sort_token parameter to the next_link URL to ensure that constituents are stably sorted. The filter respects time offsets from UTC per the ISO-8601 format: 2016-05-05T17:59:31.1600745-04:00.",
+        "sort_token": "Represents a token filter to provide the next stable-sorted list of results and to ensure that the order persists even if changes occur while working through a paginated list. The token is provided on the next_link collection response property when the request specifies the sort_token filter. The la",
+        "sort": "Represents a list of fields to sort the results by. Returns a list that sorts constituents based on the supplied fields. Results are in ascending order by default, and a '-' sign denotes descending order. For example, \"sort=date_added,-last\" sorts constituents by the \"date_added\" field in ascending ",
+        "limit": "Represents the number of records to return. The default is 500. The maximum is 5000.",
+        "offset": "Represents the number of records to skip. For use with pagination."
+      }
+    },
+    {
+      "name": "get_constituent",
+      "method": "GET",
+      "path": "/constituent/v1/constituents/{constituent_id}",
+      "description": "Returns one constituent: name, type, primary address, email and phone.",
+      "query": [],
+      "notes": {
+        "constituent_id": "The immutable system record ID of the constituent for whom information is to be retrieved."
+      }
+    },
+    {
+      "name": "get_lifetime_giving",
+      "method": "GET",
+      "path": "/constituent/v1/constituents/{constituent_id}/givingsummary/lifetimegiving",
+      "description": "Returns a constituent's lifetime giving totals.",
+      "query": [],
+      "notes": {
+        "constituent_id": "The immutable system record ID of the constituent to retrieve the lifetime giving information for."
+      }
+    },
+    {
+      "name": "list_relationships",
+      "method": "GET",
+      "path": "/constituent/v1/constituents/{constituent_id}/relationships",
+      "description": "Lists a constituent's relationships to people and organizations.",
+      "query": ["limit", "offset"],
+      "notes": {
+        "constituent_id": "The immutable system record ID of the constituent to retrieve the relationships for.",
+        "limit": "Represents the number of relationship records to return. The default is 500. There is no maximum.",
+        "offset": "Represents the number of relationship records to skip."
+      }
+    },
+    {
+      "name": "list_educations",
+      "method": "GET",
+      "path": "/constituent/v1/constituents/{constituent_id}/educations",
+      "description": "Lists a constituent's education records: schools, class years and degrees.",
+      "query": [],
+      "notes": {
+        "constituent_id": "The immutable system record ID of the constituent to retrieve the education items for."
+      }
+    },
+    {
+      "name": "list_constituent_codes",
+      "method": "GET",
+      "path": "/constituent/v1/constituents/{constituent_id}/constituentcodes",
+      "description": "Lists a constituent's codes, such as Alumni, Parent or Board Member.",
+      "query": [],
+      "notes": {
+        "constituent_id": "The immutable system record ID of the constituent to retrieve the constituent codes for."
+      }
+    },
+    {
+      "name": "list_notes",
+      "method": "GET",
+      "path": "/constituent/v1/constituents/{constituent_id}/notes",
+      "description": "Lists the notes recorded on a constituent.",
+      "query": [],
+      "notes": {
+        "constituent_id": "The immutable system record ID of the constituent to retrieve the notes for."
+      }
+    },
+    {
+      "name": "list_actions",
+      "method": "GET",
+      "path": "/constituent/v1/constituents/{constituent_id}/actions",
+      "description": "Lists a constituent's actions: calls, meetings, tasks and other contacts.",
+      "query": [],
+      "notes": {
+        "constituent_id": "The immutable system record ID of the constituent to retrieve the actions for."
+      }
+    },
+    {
+      "name": "list_gifts",
+      "method": "GET",
+      "path": "/gift/v1/gifts",
+      "description": "Lists gifts; narrows by constituent, date, amount, type, fund, campaign or appeal.",
+      "query": [
+        "constituent_id",
+        "start_gift_date",
+        "end_gift_date",
+        "start_gift_amount",
+        "end_gift_amount",
+        "gift_type",
+        "fund_id",
+        "campaign_id",
+        "appeal_id",
+        "list_id",
+        "last_modified",
+        "sort_token",
+        "sort",
+        "limit",
+        "offset"
+      ],
+      "notes": {
+        "constituent_id": "Represents a list of constituent identifiers. Returns gifts if any of the specified constituent identifiers match any of their constituents. For example, \"constituent_id=280&amp;constituent_id=1232\" returns gifts with either \"280\" or \"1232\" constituent identifiers.",
+        "start_gift_date": "Represents a filter for gifts with a gift date on or after the specified date. If used with end_gift_date, returns gifts with gift dates between both values.",
+        "end_gift_date": "Represents a filter for gifts with a gift date on or before the specified date. If used with start_gift_date, returns gifts with gift dates between both values.",
+        "start_gift_amount": "Represents a filter for gifts with an amount greater than or equal to the specified amount. If used with end_gift_amount, returns gifts with amounts between both values.",
+        "end_gift_amount": "Represents a filter for gifts with an amount less than or equal to the specified amount. If used with start_gift_amount, returns gifts with amounts between both values.",
+        "gift_type": "Represents a list of gift types. Returns gifts if their type matches any specified. For example, \"gift_type=MatchingGiftPledge&amp;gift_type=RecurringGift\" returns gifts of type MatchingGiftPledge or RecurringGift. Available values are <i>Donation</i>, <i>GiftInKind</i>, <i>MatchingGiftPledge</i>, <",
+        "fund_id": "Represents a list of fund identifiers. Returns gifts if any of the specified fund identifiers match any of their funds. For example, \"fund_id=280&amp;fund_id=1232\" returns gifts with either \"280\" or \"1232\" fund identifiers.",
+        "campaign_id": "Represents a list of campaign identifiers. Returns gifts if any of the specified campaign identifiers match any of their campaigns. For example, \"campaign_id=280&amp;campaign_id=1232\" returns gifts with either \"280\" or \"1232\" campaign identifiers.",
+        "appeal_id": "Represents a list of appeal identifiers. Returns gifts if any of the specified appeal identifiers match any of their appeals. For example, \"appeal_id=280&amp;appeal_id=1232\" returns gifts with either \"280\" or \"1232\" appeal identifiers.",
+        "list_id": "Defines a list identifier used to filter the set of gifts to those included in the specified list. If this value is set, other specified filters will be ignored.",
+        "last_modified": "Represents a filter for gifts modified on or after the specified date. The filter respects time offsets from UTC per the ISO-8601 format: 2016-05-05T17:59:31.1600745-04:00.",
+        "sort_token": "Represents a token filter to provide the next stable-sorted list of gifts. This will be provided on the next_link collection response property when last_modified or sort_token filters are specified on the request.",
+        "sort": "Represents a list of fields to sort the results by. Returns a list that sorts gifts based on the supplied fields. Results are in ascending order by default, and a '-' sign denotes descending order. For example, \"sort=date_added,-date\" sorts gifts by the \"date_added\" field in ascending order and then",
+        "limit": "Represents the number of records to return. The default is 500. The maximum is 5000.",
+        "offset": "Represents the number of records to skip. For use with pagination."
+      }
+    },
+    {
+      "name": "get_gift",
+      "method": "GET",
+      "path": "/gift/v1/gifts/{gift_id}",
+      "description": "Returns one gift: amount, date, type, splits across funds, and soft credits.",
+      "query": [],
+      "notes": {
+        "gift_id": "The immutable system record ID of the gift to retrieve information for."
+      }
+    },
+    {
+      "name": "list_opportunities",
+      "method": "GET",
+      "path": "/opportunity/v1/opportunities",
+      "description": "Lists major-gift opportunities; narrows to one constituent or by text.",
+      "query": [
+        "constituent_id",
+        "search_text",
+        "include_inactive",
+        "list_id",
+        "last_modified",
+        "limit",
+        "offset"
+      ],
+      "notes": {
+        "constituent_id": "Represents a list of constituent identifiers. Returns opportunities if any of the specified constituent identifiers match any of their constituents. For example, \"constituent_id=280&amp;constituent_id=1232\" returns opportunities with either \"280\" or \"1232\" constituent identifiers.",
+        "search_text": "Represents a filter for text value fields on each opportunity.",
+        "include_inactive": "Set this parameter to \"true\" to include inactive opportunities in the response.",
+        "list_id": "Defines a list identifier used to filter the set of opportunities to those included in the specified list. If this value is set, other specified filters will be ignored.",
+        "last_modified": "Represents a filter for opportunities modified on or after the specified date. The filter respects time offsets from UTC per the ISO-8601 format: 2016-05-05T17:59:31.1600745-04:00.",
+        "limit": "Represents the number of records to return. The default is 500. The maximum is 5000.",
+        "offset": "Represents the number of records to skip. For use with pagination."
+      }
+    },
+    {
+      "name": "get_opportunity",
+      "method": "GET",
+      "path": "/opportunity/v1/opportunities/{opportunity_id}",
+      "description": "Returns one opportunity: ask and expected amounts, status, purpose and fundraisers.",
+      "query": [],
+      "notes": {
+        "opportunity_id": "The immutable system record ID of the opportunity to retrieve information for."
+      }
+    },
+    {
+      "name": "list_campaigns",
+      "method": "GET",
+      "path": "/fundraising/v1/campaigns",
+      "description": "Lists fundraising campaigns.",
+      "query": ["include_inactive", "limit", "offset"],
+      "notes": {
+        "include_inactive": "Set this parameter to \"true\" to include inactive campaigns in the response.",
+        "limit": "Represents the number of records to return. The default is 500. The maximum is 5000.",
+        "offset": "Represents the number of records to skip. For use with pagination."
+      }
+    },
+    {
+      "name": "list_funds",
+      "method": "GET",
+      "path": "/fundraising/v1/funds",
+      "description": "Lists funds that gifts are designated to.",
+      "query": ["include_inactive", "limit", "offset"],
+      "notes": {
+        "include_inactive": "Set this parameter to \"true\" to include inactive funds in the response.",
+        "limit": "Represents the number of records to return. The default is 500. The maximum is 5000.",
+        "offset": "Represents the number of records to skip. For use with pagination."
+      }
+    }
+  ]
+}

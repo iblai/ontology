@@ -39,7 +39,7 @@ usage() {
 Installs ibl.ai/ontology on this server (Ubuntu 22.04 or later, x86_64).
 
   --platform <key>          the ibl.ai platform this server serves, such as acme-university
-  --host <host name>        the name this server answers at, such as ontology.example.edu
+  --host <host name>        the name this server answers at, such as ontology.example.com
   --platform-url <address>  the platform's address, when it is not https://api.iblai.app/dm
   --dry-run                 say what would happen; change nothing, ask nothing
   --uninstall               remove the console, its data and $DIR
@@ -217,7 +217,7 @@ settings() {
       refuse "--platform is the platform's key: letters, digits, dots, dashes and underscores, such as acme-university."
   fi
   if [ -n "$HOST" ] && ! valid_host "$HOST"; then
-    refuse "--host is a full host name that points to this server, such as ontology.example.edu."
+    refuse "--host is a full host name that points to this server, such as ontology.example.com."
   fi
 
   say "Writing the settings into $DIR/.env (readable by root alone)."

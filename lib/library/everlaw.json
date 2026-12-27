@@ -1,0 +1,169 @@
+{
+  "id": "everlaw",
+  "name": "Everlaw",
+  "abbr": "Ev",
+  "color": "#2E6FDB",
+  "baseUrl": "",
+  "example": "https://api.everlaw.com/v1",
+  "hint": "Your region's API address (api.everlaw.com in the US, api.everlaw.co.uk in the UK; Everlaw's API docs give the other regions') and an API key an Organization Admin makes on the API keys tab of the Organizations page, granted only the read permissions of the endpoints the agent should call.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "ask": ["search_documents"],
+  "sources": [
+    {
+      "url": "https://api.everlaw.com/docs/everlaw-openapi.yaml",
+      "version": "1.alpha"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "get_me",
+      "method": "GET",
+      "path": "/me",
+      "description": "Returns the user the API key belongs to; a check that the sign-in works.",
+      "query": []
+    },
+    {
+      "name": "list_projects",
+      "method": "GET",
+      "path": "/projects",
+      "description": "Lists the projects the key's user has access to, with each one's id, name, database and owning organization; page with after and limit.",
+      "query": ["after", "limit"],
+      "notes": {
+        "after": "The id of the element after which to start this page",
+        "limit": "Max records to return"
+      }
+    },
+    {
+      "name": "get_project",
+      "method": "GET",
+      "path": "/projects/{projectId}",
+      "description": "Returns one project by id.",
+      "query": [],
+      "notes": {
+        "projectId": "The project id"
+      }
+    },
+    {
+      "name": "search_documents",
+      "method": "POST",
+      "path": "/projects/{projectId}/search",
+      "description": "Runs a search on a project and returns the number of matching documents and a search id for get_search_results. Body: {\"term\": \"CONTENTS\", \"query\": {\"value\": \"merger\"}}; terms combine with {\"term\": \"LOGICAL\", \"query\": {\"operator\": \"AND\", \"operands\": [...]}}.",
+      "query": [],
+      "notes": {
+        "projectId": "The project id"
+      }
+    },
+    {
+      "name": "get_search_results",
+      "method": "GET",
+      "path": "/projects/{projectId}/searchResult/{searchId}",
+      "description": "Returns a page of the documents a search matched, sorted by document id: Bates or control number, document id and review URL, and on request metadata and a link to the text.",
+      "query": ["after", "limit", "includeMetadata", "includeText", "includeExtractedValues"],
+      "notes": {
+        "projectId": "The project id",
+        "searchId": "The search result id, which may be from either a search run in the API with `PostProjectSearch`, or a search ID available in the URL of a user created search.",
+        "after": "The id of the element after which to start this page",
+        "limit": "Max records to return",
+        "includeMetadata": "Whether to include each document's metadata in the response, default false.",
+        "includeText": "Whether to include a download link to the document text, default false.",
+        "includeExtractedValues": "Whether to include AI-extracted values for each document, default false."
+      }
+    },
+    {
+      "name": "get_document",
+      "method": "GET",
+      "path": "/projects/{projectId}/document/{documentId}",
+      "description": "Returns one document of a project, optionally with its project, semantic and source metadata and a link to its text that expires in 24 hours.",
+      "query": ["includeText", "includeMetadata", "includeExtractedValues"],
+      "notes": {
+        "projectId": "The project id",
+        "documentId": "The document id",
+        "includeText": "Whether to include a download link to the document text, default false.",
+        "includeMetadata": "Whether to include each document's metadata in the response, default false.",
+        "includeExtractedValues": "Whether to include AI-extracted values for each document, default false."
+      }
+    },
+    {
+      "name": "list_metadata_fields",
+      "method": "GET",
+      "path": "/projects/{projectId}/metadataFields",
+      "description": "Lists the searchable metadata fields of a project, for building METADATA search terms.",
+      "query": [],
+      "notes": {
+        "projectId": "The project id"
+      }
+    },
+    {
+      "name": "list_codes",
+      "method": "GET",
+      "path": "/projects/{projectId}/codes",
+      "description": "Lists the coding categories of a project and the codes in each, for CODED search terms.",
+      "query": [],
+      "notes": {
+        "projectId": "The project id"
+      }
+    },
+    {
+      "name": "list_binders",
+      "method": "GET",
+      "path": "/projects/{projectId}/binders",
+      "description": "Lists the binders of a project with their names, ids, owners and document counts.",
+      "query": ["after", "limit"],
+      "notes": {
+        "projectId": "The project id",
+        "after": "The id of the element after which to start this page",
+        "limit": "Max records to return"
+      }
+    },
+    {
+      "name": "list_productions",
+      "method": "GET",
+      "path": "/projects/{projectId}/productions",
+      "description": "Lists the productions of a project with each one's id, name and creation time, and its shares if you can view production details.",
+      "query": ["after", "limit"],
+      "notes": {
+        "projectId": "The project id",
+        "after": "The id of the element after which to start this page",
+        "limit": "Max records to return"
+      }
+    },
+    {
+      "name": "list_bates_prefixes",
+      "method": "GET",
+      "path": "/projects/{projectId}/batesPrefixes",
+      "description": "Lists the Bates number prefixes used on a project.",
+      "query": [],
+      "notes": {
+        "projectId": "The project id"
+      }
+    },
+    {
+      "name": "list_search_term_reports",
+      "method": "GET",
+      "path": "/projects/{projectId}/searchTermReports",
+      "description": "Lists the search term reports of a project with their names, owners, search counts and last update.",
+      "query": ["after", "limit"],
+      "notes": {
+        "projectId": "The project id",
+        "after": "The id of the element after which to start this page",
+        "limit": "Max records to return"
+      }
+    },
+    {
+      "name": "list_project_users",
+      "method": "GET",
+      "path": "/projects/{projectId}/users",
+      "description": "Lists the users with explicit permissions on a project (org admins with implied access are not included).",
+      "query": ["after", "limit", "expired", "removed"],
+      "notes": {
+        "projectId": "The project id",
+        "after": "The id of the element after which to start this page",
+        "limit": "Max records to return",
+        "expired": "Whether to include expired users, default false.",
+        "removed": "Whether to include removed users, default false."
+      }
+    }
+  ]
+}

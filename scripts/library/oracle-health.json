@@ -1,0 +1,136 @@
+{
+  "id": "oracle-health",
+  "name": "Oracle Health Millennium",
+  "abbr": "OH",
+  "color": "#C74634",
+  "baseUrl": "",
+  "example": "https://fhir-ehr-code.cerner.com/r4/ec2458f2-1e24-41c8-b71b-0e701af7583d",
+  "hint": "The organization's Millennium FHIR R4 base URL (ending /r4/<tenant ID>) and its token URL (the token entry of the CapabilityStatement's oauth-uris, e.g. https://authorization.cerner.com/tenants/<tenant ID>/protocols/oauth2/profiles/smart-v1/token), with a system account's client ID and secret from Cerner Central System Account Management, created when the app is registered in Oracle Health's code Console and granted system read scopes by the organization.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "",
+      "tokenExample": "https://authorization.cerner.com/tenants/ec2458f2-1e24-41c8-b71b-0e701af7583d/protocols/oauth2/profiles/smart-v1/token",
+      "clientAuth": "basic",
+      "scope": "system/Patient.read system/Encounter.read system/Observation.read system/Condition.read system/MedicationRequest.read system/AllergyIntolerance.read system/Appointment.read system/Immunization.read system/Procedure.read system/DiagnosticReport.read system/DocumentReference.read system/Practitioner.read"
+    }
+  },
+  "headers": {
+    "Accept": "application/fhir+json"
+  },
+  "sources": [
+    {
+      "url": "https://docs.oracle.com/en/industries/health/millennium-platform-apis/mfrap/swagger.json"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /metadata",
+      "name": "get_capability_statement",
+      "says": "Returns the server's CapabilityStatement: the resources and interactions it serves, the search parameters each takes and its OAuth endpoints."
+    },
+    {
+      "op": "GET /Patient",
+      "name": "search_patients",
+      "says": "Searches patients by identifier (e.g. MRN), name, birth date, gender, postal code, phone or email; returns a Bundle of Patient resources. More than 1000 matches answers 422.",
+      "query": [
+        "identifier",
+        "family",
+        "given",
+        "name",
+        "birthdate",
+        "gender",
+        "address-postalcode",
+        "phone",
+        "email"
+      ]
+    },
+    {
+      "op": "GET /Encounter",
+      "name": "search_encounters",
+      "says": "Searches a patient's encounters by date or status; returns a Bundle of Encounter resources.",
+      "query": ["patient", "date", "status", "identifier", "account"]
+    },
+    {
+      "op": "GET /Encounter/{ID}",
+      "name": "get_encounter",
+      "says": "Returns one encounter: class, type, status, period, participants, reasons, diagnoses and location."
+    },
+    {
+      "op": "GET /Observation",
+      "name": "search_observations",
+      "says": "Searches a patient's observations, such as vital signs, labs and social history, by category, code and date.",
+      "query": ["patient", "category", "code", "date"]
+    },
+    {
+      "op": "GET /Observation/{ID}",
+      "name": "get_observation",
+      "says": "Returns one observation: code, value, units, reference range, interpretation and effective time."
+    },
+    {
+      "op": "GET /Condition",
+      "name": "search_conditions",
+      "says": "Searches a patient's conditions (problems, diagnoses, health concerns) by clinical status, category or encounter.",
+      "query": ["patient", "clinical-status", "category", "encounter"]
+    },
+    {
+      "op": "GET /MedicationRequest",
+      "name": "search_medication_requests",
+      "says": "Searches a patient's medication orders and prescriptions by status or intent.",
+      "query": ["patient", "status", "intent"]
+    },
+    {
+      "op": "GET /AllergyIntolerance",
+      "name": "search_allergy_intolerances",
+      "says": "Searches a patient's allergies and intolerances, optionally by clinical status.",
+      "query": ["patient", "clinical-status"]
+    },
+    {
+      "op": "GET /Appointment",
+      "name": "search_appointments",
+      "says": "Searches appointments by patient, practitioner or location within a date range, or by status.",
+      "query": ["patient", "practitioner", "location", "date", "status"]
+    },
+    {
+      "op": "GET /Immunization",
+      "name": "search_immunizations",
+      "says": "Searches a patient's immunization records by date or target disease.",
+      "query": ["patient", "date", "target-disease"]
+    },
+    {
+      "op": "GET /Procedure",
+      "name": "search_procedures",
+      "says": "Searches a patient's procedures, optionally by date.",
+      "query": ["patient", "date"]
+    },
+    {
+      "op": "GET /DiagnosticReport",
+      "name": "search_diagnostic_reports",
+      "says": "Searches a patient's diagnostic reports (labs, radiology, pathology) by category, code, date or encounter.",
+      "query": ["patient", "category", "code", "date", "encounter"]
+    },
+    {
+      "op": "GET /DocumentReference",
+      "name": "search_document_references",
+      "says": "Searches a patient's documents, such as clinical notes, by category, type, date, period or encounter; each entry links to its content.",
+      "query": ["patient", "category", "type", "date", "period", "encounter"]
+    },
+    {
+      "op": "GET /Practitioner/{id}",
+      "name": "get_practitioner",
+      "says": "Returns one practitioner: names, identifiers such as the NPI, and contact details."
+    }
+  ],
+  "extra": [
+    {
+      "name": "get_patient",
+      "method": "GET",
+      "path": "/Patient/{id}",
+      "description": "Returns one patient: names, identifiers, birth date, gender, addresses, contacts and links to merged records.",
+      "query": [],
+      "notes": {
+        "id": "The Patient's ID, as a search returns it in entry[].resource.id, e.g. 12724067."
+      }
+    }
+  ]
+}

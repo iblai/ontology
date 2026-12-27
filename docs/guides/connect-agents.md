@@ -4,11 +4,19 @@ Every server has one endpoint on the platform's ontology server,
 `https://<host>/<platform>/<slug>/mcp`, speaking MCP over streamable HTTP. A console hosted
 elsewhere (the pages-only build) shows the server's second address,
 `https://<host>/iblai/<platform>/<slug>/mcp`, which answers the same.
-The examples below use the host `ontology.university.edu`, the platform `acme` and the server
+The examples below use the host `ontology.example.com`, the platform `acme` and the server
 `institution`. Anything that speaks MCP can use it, provided it can reach the host and presents a
 credential of that platform that the server accepts ([permissions.md](permissions.md)).
 
 ![Server · Connect](../screenshots/07-server-connect.png)
+
+One guide per assistant, each with every product of that family, its limits and the vendor's own
+documentation: [Claude](connect-claude.md) · [ChatGPT](connect-chatgpt.md) ·
+[Gemini](connect-gemini.md) · [Microsoft and GitHub Copilot](connect-copilot.md) ·
+[Grok](connect-grok.md) · [opencode, with screenshots of a real run](connect-opencode.md). Each
+[ready-made system's page](../systems/README.md) repeats them with that system's name filled in.
+To get a server to connect to, on your machine and then live:
+[run locally, then deploy](run-locally-and-deploy.md).
 
 ## ibl.ai OS agents
 
@@ -58,7 +66,7 @@ Claude Desktop (`claude_desktop_config.json`):
 {
   "mcpServers": {
     "institution": {
-      "url": "https://ontology.university.edu/acme/institution/mcp",
+      "url": "https://ontology.example.com/acme/institution/mcp",
       "headers": { "Authorization": "Api-Token <token>" }
     }
   }
@@ -68,7 +76,7 @@ Claude Desktop (`claude_desktop_config.json`):
 Claude Code:
 
 ```bash
-claude mcp add --transport http institution https://ontology.university.edu/acme/institution/mcp \
+claude mcp add --transport http institution https://ontology.example.com/acme/institution/mcp \
   --header "Authorization: Api-Token <token>"
 ```
 
@@ -81,13 +89,34 @@ the runtime expects (`entra_token` for a service named `entra`); the runtime ver
 
 ```toml
 [mcp_servers.institution]
-url = "https://ontology.university.edu/acme/institution/mcp"
+url = "https://ontology.example.com/acme/institution/mcp"
 http_headers = { Authorization = "Api-Token <token>" }
 ```
 
 Keep the token out of the file if you can: put it in an environment variable and reference it the
 way your Codex version supports (`bearer_token_env_var` on recent releases, which sends
 `Authorization: Bearer`; the gateway accepts it).
+
+## opencode
+
+`opencode.json` takes a `remote` server with the header, the key read from the environment, and a
+permission rule so the server's tools run without a prompt:
+
+```json
+{
+  "permission": { "institution_*": "allow" },
+  "mcp": {
+    "institution": {
+      "type": "remote",
+      "url": "https://ontology.example.com/acme/institution/mcp",
+      "headers": { "Authorization": "Api-Token {env:ONTOLOGY_TOKEN}" }
+    }
+  }
+}
+```
+
+[connect-opencode.md](connect-opencode.md) is a full walk-through, with five systems checked from
+opencode against the servers' own answers.
 
 ## Cursor, Windsurf, other editors
 
@@ -101,7 +130,7 @@ stdio can bridge with `mcp-remote`:
       "command": "npx",
       "args": [
         "mcp-remote",
-        "https://ontology.university.edu/acme/institution/mcp",
+        "https://ontology.example.com/acme/institution/mcp",
         "--header",
         "Authorization: Api-Token <token>"
       ]
@@ -118,7 +147,7 @@ Python, official MCP SDK:
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
-URL = "https://ontology.university.edu/acme/institution/mcp"
+URL = "https://ontology.example.com/acme/institution/mcp"
 AUTH = {"Authorization": "Api-Token " + os.environ["ONTOLOGY_TOKEN"]}
 
 async with streamablehttp_client(URL, headers=AUTH) as (read, write, _):
@@ -131,7 +160,7 @@ async with streamablehttp_client(URL, headers=AUTH) as (read, write, _):
 Smoke test with cURL:
 
 ```bash
-curl -sS -X POST https://ontology.university.edu/acme/institution/mcp \
+curl -sS -X POST https://ontology.example.com/acme/institution/mcp \
   -H "Authorization: Api-Token $ONTOLOGY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
@@ -144,7 +173,7 @@ reads, and it paces itself under the tool-call limit:
 
 ```bash
 MCP_AUTHORIZATION="Api-Token $ONTOLOGY_TOKEN" \
-  node scripts/mcp-smoke.mjs https://ontology.university.edu/acme/institution/mcp
+  node scripts/mcp-smoke.mjs https://ontology.example.com/acme/institution/mcp
 ```
 
 Add `--insecure` for a server at `https://localhost`, whose certificate is Caddy's own; a run

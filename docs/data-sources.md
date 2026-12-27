@@ -179,7 +179,7 @@ Agent traffic uses a second path, straight to the platform's server:
   over plain HTTP (except on loopback), checks `Origin` and `Host` against the server's lists, asks
   ibl.ai what the caller's credential reaches on that platform (ibl.ai refuses a credential of another platform), limits the call
   to those toolsets, and forwards to Toolbox on `127.0.0.1:<port>`. A Filesystem
-  source's two tools it answers itself, not through Toolbox. It writes
+  source's four tools it answers itself, not through Toolbox. It writes
   only its own log. On a console hosted elsewhere, its own `/<platform>/<slug>/mcp` answers `404`.
 - Toolbox listens on loopback only, so every call goes through the gateway. An OIDC ID token rides
   along in the header Toolbox expects (for example `entra_token`) and Toolbox verifies it.

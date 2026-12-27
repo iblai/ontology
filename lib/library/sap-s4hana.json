@@ -1,0 +1,195 @@
+{
+  "id": "sap-s4hana",
+  "name": "SAP S/4HANA Cloud",
+  "abbr": "S4",
+  "color": "#0070F2",
+  "baseUrl": "",
+  "example": "https://my123456-api.s4hana.cloud.sap",
+  "hint": "A communication user’s name and password, base64-encoded as user:password, from a communication arrangement for each API below, and your system’s API host.",
+  "auth": {
+    "header": "Authorization: Basic "
+  },
+  "sources": [],
+  "endpoints": [
+    {
+      "name": "list_business_partners",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_BUSINESS_PARTNER/A_BusinessPartner",
+      "description": "Lists business partners: the people and organizations that are customers, suppliers or both.",
+      "query": ["$filter", "$select", "$orderby", "$top", "$skip", "$inlinecount", "$format"],
+      "notes": {
+        "$filter": "An OData filter, e.g. BusinessPartnerCategory eq '2' and LastChangeDate ge datetime'2026-01-01T00:00:00'.",
+        "$select": "Properties to return, comma-separated, e.g. BusinessPartner,BusinessPartnerFullName,BusinessPartnerCategory.",
+        "$top": "How many to return; keep it small, e.g. 50.",
+        "$skip": "How many to skip, for the next page.",
+        "$inlinecount": "allpages to include the total count.",
+        "$format": "json; the default is XML."
+      }
+    },
+    {
+      "name": "list_customers",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_BUSINESS_PARTNER/A_Customer",
+      "description": "Lists customers.",
+      "query": ["$filter", "$select", "$orderby", "$top", "$skip", "$inlinecount", "$format"],
+      "notes": {
+        "$filter": "An OData filter, e.g. CustomerName eq 'Acme Corp'.",
+        "$select": "Properties to return, comma-separated, e.g. Customer,CustomerName,CreationDate.",
+        "$top": "How many to return; keep it small, e.g. 50.",
+        "$skip": "How many to skip, for the next page.",
+        "$inlinecount": "allpages to include the total count.",
+        "$format": "json; the default is XML."
+      }
+    },
+    {
+      "name": "list_suppliers",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_BUSINESS_PARTNER/A_Supplier",
+      "description": "Lists suppliers.",
+      "query": ["$filter", "$select", "$orderby", "$top", "$skip", "$inlinecount", "$format"],
+      "notes": {
+        "$filter": "An OData filter, e.g. SupplierName eq 'Acme Corp'.",
+        "$select": "Properties to return, comma-separated, e.g. Supplier,SupplierName,CreationDate.",
+        "$top": "How many to return; keep it small, e.g. 50.",
+        "$skip": "How many to skip, for the next page.",
+        "$inlinecount": "allpages to include the total count.",
+        "$format": "json; the default is XML."
+      }
+    },
+    {
+      "name": "list_journal_entry_items",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_JOURNALENTRYITEMBASIC_SRV/A_JournalEntryItemBasic",
+      "description": "Lists general-ledger journal entry line items with their amounts, accounts, cost centers and profit centers.",
+      "query": ["$filter", "$select", "$orderby", "$top", "$skip", "$inlinecount", "$format"],
+      "notes": {
+        "$filter": "An OData filter, e.g. CompanyCode eq '1010' and LedgerFiscalYear eq '2026' and GLAccount eq '0000400000'.",
+        "$select": "Properties to return, comma-separated, e.g. CompanyCode,GLAccount,GLAccountName,CostCenter,FiscalYearPeriod,AmountInCompanyCodeCurrency,CompanyCodeCurrency.",
+        "$top": "How many to return; keep it small, e.g. 50.",
+        "$skip": "How many to skip, for the next page.",
+        "$inlinecount": "allpages to include the total count.",
+        "$format": "json; the default is XML."
+      }
+    },
+    {
+      "name": "list_gl_accounts",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_JOURNALENTRYITEMBASIC_SRV/A_GLAccountInChartOfAccounts",
+      "description": "Lists the general-ledger accounts of a chart of accounts.",
+      "query": ["$filter", "$select", "$orderby", "$top", "$skip", "$inlinecount", "$format"],
+      "notes": {
+        "$filter": "An OData filter, e.g. ChartOfAccounts eq 'YCOA'.",
+        "$select": "Properties to return, comma-separated, e.g. ChartOfAccounts,GLAccount.",
+        "$top": "How many to return; keep it small, e.g. 50.",
+        "$skip": "How many to skip, for the next page.",
+        "$inlinecount": "allpages to include the total count.",
+        "$format": "json; the default is XML."
+      }
+    },
+    {
+      "name": "list_company_codes",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_JOURNALENTRYITEMBASIC_SRV/A_CompanyCode",
+      "description": "Lists company codes: the legal entities the books are kept for.",
+      "query": ["$filter", "$select", "$orderby", "$top", "$skip", "$inlinecount", "$format"],
+      "notes": {
+        "$filter": "An OData filter, e.g. CompanyCode eq '1010'.",
+        "$select": "Properties to return, comma-separated, e.g. CompanyCode,CompanyCodeName.",
+        "$top": "How many to return; keep it small, e.g. 50.",
+        "$skip": "How many to skip, for the next page.",
+        "$inlinecount": "allpages to include the total count.",
+        "$format": "json; the default is XML."
+      }
+    },
+    {
+      "name": "list_profit_centers",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_JOURNALENTRYITEMBASIC_SRV/A_ProfitCenter",
+      "description": "Lists profit centers.",
+      "query": ["$filter", "$select", "$orderby", "$top", "$skip", "$inlinecount", "$format"],
+      "notes": {
+        "$filter": "An OData filter, e.g. ControllingArea eq 'A000'.",
+        "$select": "Properties to return, comma-separated, e.g. ControllingArea,ProfitCenter,ValidityEndDate.",
+        "$top": "How many to return; keep it small, e.g. 50.",
+        "$skip": "How many to skip, for the next page.",
+        "$inlinecount": "allpages to include the total count.",
+        "$format": "json; the default is XML."
+      }
+    },
+    {
+      "name": "list_cost_centers",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_COSTCENTER_SRV/A_CostCenter",
+      "description": "Lists cost centers with their category, company code and validity.",
+      "query": ["$filter", "$select", "$orderby", "$top", "$skip", "$inlinecount", "$format"],
+      "notes": {
+        "$filter": "An OData filter, e.g. ControllingArea eq 'A000' and CompanyCode eq '1010'.",
+        "$select": "Properties to return, comma-separated, e.g. ControllingArea,CostCenter,CostCenterCategory,CompanyCode,ValidityEndDate.",
+        "$top": "How many to return; keep it small, e.g. 50.",
+        "$skip": "How many to skip, for the next page.",
+        "$inlinecount": "allpages to include the total count.",
+        "$format": "json; the default is XML."
+      }
+    },
+    {
+      "name": "list_sales_orders",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_SALES_ORDER_SRV/A_SalesOrder",
+      "description": "Lists sales orders with their customer, net amount and status.",
+      "query": ["$filter", "$select", "$orderby", "$top", "$skip", "$inlinecount", "$format"],
+      "notes": {
+        "$filter": "An OData filter, e.g. SoldToParty eq '17100001' and CreationDate ge datetime'2026-01-01T00:00:00'.",
+        "$select": "Properties to return, comma-separated, e.g. SalesOrder,SoldToParty,CreationDate,TotalNetAmount,TransactionCurrency,OverallSDProcessStatus.",
+        "$top": "How many to return; keep it small, e.g. 50.",
+        "$skip": "How many to skip, for the next page.",
+        "$inlinecount": "allpages to include the total count.",
+        "$format": "json; the default is XML."
+      }
+    },
+    {
+      "name": "list_sales_order_items",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_SALES_ORDER_SRV/A_SalesOrderItem",
+      "description": "Lists sales order line items.",
+      "query": ["$filter", "$select", "$orderby", "$top", "$skip", "$inlinecount", "$format"],
+      "notes": {
+        "$filter": "An OData filter, e.g. SalesOrder eq '1234'.",
+        "$select": "Properties to return, comma-separated, e.g. SalesOrder,SalesOrderItem,Material,RequestedQuantity,NetAmount.",
+        "$top": "How many to return; keep it small, e.g. 50.",
+        "$skip": "How many to skip, for the next page.",
+        "$inlinecount": "allpages to include the total count.",
+        "$format": "json; the default is XML."
+      }
+    },
+    {
+      "name": "list_billing_documents",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_BILLING_DOCUMENT_SRV/A_BillingDocument",
+      "description": "Lists billing documents (customer invoices and credit memos) with their payer, net amount and posting status.",
+      "query": ["$filter", "$select", "$orderby", "$top", "$skip", "$inlinecount", "$format"],
+      "notes": {
+        "$filter": "An OData filter, e.g. BillingDocumentDate ge datetime'2026-01-01T00:00:00' and PayerParty eq '17100001'.",
+        "$select": "Properties to return, comma-separated, e.g. BillingDocument,BillingDocumentDate,PayerParty,TotalNetAmount,TransactionCurrency,AccountingPostingStatus.",
+        "$top": "How many to return; keep it small, e.g. 50.",
+        "$skip": "How many to skip, for the next page.",
+        "$inlinecount": "allpages to include the total count.",
+        "$format": "json; the default is XML."
+      }
+    },
+    {
+      "name": "list_purchase_orders",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_PURCHASEORDER_PROCESS_SRV/A_PurchaseOrder",
+      "description": "Lists purchase orders with their supplier, company code and date.",
+      "query": ["$filter", "$select", "$orderby", "$top", "$skip", "$inlinecount", "$format"],
+      "notes": {
+        "$filter": "An OData filter, e.g. Supplier eq '17300001' and PurchaseOrderDate ge datetime'2026-01-01T00:00:00'.",
+        "$select": "Properties to return, comma-separated, e.g. PurchaseOrder,Supplier,CompanyCode,PurchaseOrderDate.",
+        "$top": "How many to return; keep it small, e.g. 50.",
+        "$skip": "How many to skip, for the next page.",
+        "$inlinecount": "allpages to include the total count.",
+        "$format": "json; the default is XML."
+      }
+    }
+  ]
+}

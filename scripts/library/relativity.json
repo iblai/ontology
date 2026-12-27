@@ -1,0 +1,106 @@
+{
+  "id": "relativity",
+  "name": "Relativity",
+  "abbr": "Re",
+  "color": "#0E5C8C",
+  "baseUrl": "",
+  "example": "https://yourfirm.relativity.one/Relativity.REST/api",
+  "hint": "Your instance's address followed by /Relativity.REST/api, the client ID and secret of an OAuth2 client with the Client Credentials flow (Authentication > OAuth2 Client Manager) whose context user may see only what the agent should read.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "/Relativity/Identity/connect/token",
+      "clientAuth": "body",
+      "scope": "SystemUserInfo"
+    }
+  },
+  "headers": {
+    "X-CSRF-Header": "ontology"
+  },
+  "sources": [
+    {
+      "url": "https://platform.relativity.com/RelativityaiR/Content/OASFiles/Relativity.ObjectManager.Server.ObjectManager.V1.json"
+    },
+    {
+      "url": "https://platform.relativity.com/RelativityaiR/Content/OASFiles/Relativity.Environment.Services.Interfaces.Environment.V1.json"
+    },
+    {
+      "url": "https://platform.relativity.com/RelativityaiR/Content/OASFiles/Relativity.Identity.V1.json"
+    }
+  ],
+  "pick": [
+    {
+      "op": "POST /Relativity.ObjectManager/v1/workspace/{workspaceID}/object/query",
+      "name": "query_objects",
+      "says": "Queries documents or other objects in a workspace (workspaceID -1 for admin-level objects such as workspaces, artifact type 8). Body: {\"request\": {\"objectType\": {\"artifactTypeID\": 10}, \"fields\": [{\"Name\": \"Control Number\"}], \"condition\": \"'Extracted Text' LIKE 'merger'\", \"sorts\": []}, \"start\": 1, \"length\": 100}.",
+      "query": []
+    },
+    {
+      "op": "POST /Relativity.ObjectManager/v1/workspace/{workspaceID}/object/queryslim",
+      "name": "query_objects_slim",
+      "says": "Runs the same query as query_objects but returns each object's field values as a plain array in the order the fields were asked for. Body as query_objects: {\"request\": {...}, \"start\": 1, \"length\": 100}.",
+      "query": []
+    },
+    {
+      "op": "POST /Relativity.ObjectManager/v1/workspace/{workspaceID}/object/read",
+      "name": "read_object",
+      "says": "Reads the named fields of one object, such as a document, by its Artifact ID. Body: {\"request\": {\"Object\": {\"ArtifactID\": 1048519}, \"Fields\": [{\"Name\": \"Control Number\"}, {\"Name\": \"Email Subject\"}]}}.",
+      "query": []
+    },
+    {
+      "op": "POST /Relativity.ObjectManager/v1/workspace/{workspaceID}/object/streamlongtext",
+      "name": "stream_long_text",
+      "says": "Returns the full text of one long text field of a document, such as Extracted Text, as a text stream (UTF-16 for Unicode fields). Body: {\"exportObject\": {\"ArtifactID\": 1048519}, \"longTextField\": {\"ArtifactID\": 1003668}}.",
+      "query": []
+    },
+    {
+      "op": "GET /relativity-environment/v1/workspace/{workspaceID}",
+      "name": "get_workspace",
+      "says": "Returns one workspace's settings: name, matter, status, resource pool, file repository, cache location, SQL server and production restrictions."
+    },
+    {
+      "op": "GET /relativity-environment/v1/workspace/{workspaceID}/summary",
+      "name": "get_workspace_summary",
+      "says": "Returns a workspace's document count and the total size of its files in bytes."
+    },
+    {
+      "op": "POST /relativity-environment/v1/workspace/{workspaceID}/query-eligible-saved-searches",
+      "name": "list_saved_searches",
+      "says": "Lists the saved searches in a workspace that may be used as production restrictions. Body: {\"request\": {\"Fields\": [{\"Name\": \"*\"}], \"Condition\": \"\"}, \"start\": 1, \"length\": 1000}.",
+      "query": []
+    },
+    {
+      "op": "GET /relativity-environment/v1/workspaces/-1/matters/{matterID}",
+      "name": "get_matter",
+      "says": "Returns one matter: its name, number, client, status and notes."
+    },
+    {
+      "op": "GET /Relativity-Identity/v1/workspaces/{workspaceID}/users",
+      "name": "list_workspace_users",
+      "says": "Lists all users of a workspace with their information."
+    },
+    {
+      "op": "POST /Relativity-Identity/v1/workspaces/{workspaceID}/query-users",
+      "name": "query_workspace_users",
+      "says": "Lists a workspace's users with filtering, ordering and paging. Body: {\"query\": {\"Condition\": \"'Email Address' LIKE 'smith'\", \"Sorts\": []}, \"start\": 1, \"length\": 50}."
+    },
+    {
+      "op": "GET /Relativity-Identity/v1/workspaces/{workspaceID}/users/me",
+      "name": "get_my_workspace_user",
+      "says": "Returns the user this sign-in acts as within a workspace; the user's Artifact ID can differ from one workspace to another."
+    },
+    {
+      "op": "GET /Relativity-Identity/v1/workspaces/{workspaceArtifactID}/has-access",
+      "name": "check_workspace_access",
+      "says": "Says whether the user this sign-in acts as has access to a workspace."
+    }
+  ],
+  "ask": [
+    "query_objects",
+    "query_objects_slim",
+    "read_object",
+    "stream_long_text",
+    "list_saved_searches",
+    "query_workspace_users"
+  ]
+}

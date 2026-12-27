@@ -1,0 +1,278 @@
+{
+  "id": "servicenow",
+  "name": "ServiceNow",
+  "abbr": "Sn",
+  "color": "#62D84E",
+  "baseUrl": "",
+  "example": "https://acme.service-now.com",
+  "hint": "Your instance’s address and the client ID and secret of an OAuth client (System OAuth, Application Registry) with the client credentials grant turned on and an OAuth Application User whose roles cover the tables below.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "/oauth_token.do",
+      "clientAuth": "body",
+      "scope": ""
+    }
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "list_incidents",
+      "method": "GET",
+      "path": "/api/now/table/incident",
+      "description": "Lists incidents, filtered and sorted by an encoded query, e.g. active=true^assignment_group.name=Service Desk^ORDERBYDESCsys_created_on.",
+      "query": [
+        "sysparm_query",
+        "sysparm_fields",
+        "sysparm_limit",
+        "sysparm_offset",
+        "sysparm_display_value",
+        "sysparm_exclude_reference_link"
+      ],
+      "notes": {
+        "sysparm_query": "An encoded query: conditions joined by ^ (and) or ^OR, sorted by ORDERBY or ORDERBYDESC, e.g. active=true^priority<=2^ORDERBYDESCsys_updated_on.",
+        "sysparm_fields": "The fields to return, separated by commas, e.g. number,short_description,state,assigned_to; leave out for all.",
+        "sysparm_limit": "How many records to return; ServiceNow’s default is 10000, so set one, e.g. 20.",
+        "sysparm_offset": "The index of the first record, for paging: add sysparm_limit each page.",
+        "sysparm_display_value": "true returns labels (a user’s name, a state’s label), false the stored values, all both.",
+        "sysparm_exclude_reference_link": "true drops the API links ServiceNow adds to reference fields."
+      }
+    },
+    {
+      "name": "get_incident",
+      "method": "GET",
+      "path": "/api/now/table/incident/{sys_id}",
+      "description": "Returns one incident by its sys_id; to find one by number, list_incidents with number=INC0010001.",
+      "query": ["sysparm_fields", "sysparm_display_value", "sysparm_exclude_reference_link"],
+      "notes": {
+        "sys_id": "The record’s 32-character sys_id.",
+        "sysparm_fields": "The fields to return, separated by commas, e.g. number,short_description,state,assigned_to; leave out for all.",
+        "sysparm_display_value": "true returns labels (a user’s name, a state’s label), false the stored values, all both.",
+        "sysparm_exclude_reference_link": "true drops the API links ServiceNow adds to reference fields."
+      }
+    },
+    {
+      "name": "list_requested_items",
+      "method": "GET",
+      "path": "/api/now/table/sc_req_item",
+      "description": "Lists requested catalog items (RITMs): what people ordered and where each stands.",
+      "query": [
+        "sysparm_query",
+        "sysparm_fields",
+        "sysparm_limit",
+        "sysparm_offset",
+        "sysparm_display_value",
+        "sysparm_exclude_reference_link"
+      ],
+      "notes": {
+        "sysparm_query": "An encoded query: conditions joined by ^ (and) or ^OR, sorted by ORDERBY or ORDERBYDESC, e.g. active=true^priority<=2^ORDERBYDESCsys_updated_on.",
+        "sysparm_fields": "The fields to return, separated by commas, e.g. number,short_description,state,assigned_to; leave out for all.",
+        "sysparm_limit": "How many records to return; ServiceNow’s default is 10000, so set one, e.g. 20.",
+        "sysparm_offset": "The index of the first record, for paging: add sysparm_limit each page.",
+        "sysparm_display_value": "true returns labels (a user’s name, a state’s label), false the stored values, all both.",
+        "sysparm_exclude_reference_link": "true drops the API links ServiceNow adds to reference fields."
+      }
+    },
+    {
+      "name": "list_change_requests",
+      "method": "GET",
+      "path": "/api/now/table/change_request",
+      "description": "Lists change requests, e.g. state=-1 for those being implemented, or by start_date.",
+      "query": [
+        "sysparm_query",
+        "sysparm_fields",
+        "sysparm_limit",
+        "sysparm_offset",
+        "sysparm_display_value",
+        "sysparm_exclude_reference_link"
+      ],
+      "notes": {
+        "sysparm_query": "An encoded query: conditions joined by ^ (and) or ^OR, sorted by ORDERBY or ORDERBYDESC, e.g. active=true^priority<=2^ORDERBYDESCsys_updated_on.",
+        "sysparm_fields": "The fields to return, separated by commas, e.g. number,short_description,state,assigned_to; leave out for all.",
+        "sysparm_limit": "How many records to return; ServiceNow’s default is 10000, so set one, e.g. 20.",
+        "sysparm_offset": "The index of the first record, for paging: add sysparm_limit each page.",
+        "sysparm_display_value": "true returns labels (a user’s name, a state’s label), false the stored values, all both.",
+        "sysparm_exclude_reference_link": "true drops the API links ServiceNow adds to reference fields."
+      }
+    },
+    {
+      "name": "list_problems",
+      "method": "GET",
+      "path": "/api/now/table/problem",
+      "description": "Lists problem records: the root causes behind repeated incidents.",
+      "query": [
+        "sysparm_query",
+        "sysparm_fields",
+        "sysparm_limit",
+        "sysparm_offset",
+        "sysparm_display_value",
+        "sysparm_exclude_reference_link"
+      ],
+      "notes": {
+        "sysparm_query": "An encoded query: conditions joined by ^ (and) or ^OR, sorted by ORDERBY or ORDERBYDESC, e.g. active=true^priority<=2^ORDERBYDESCsys_updated_on.",
+        "sysparm_fields": "The fields to return, separated by commas, e.g. number,short_description,state,assigned_to; leave out for all.",
+        "sysparm_limit": "How many records to return; ServiceNow’s default is 10000, so set one, e.g. 20.",
+        "sysparm_offset": "The index of the first record, for paging: add sysparm_limit each page.",
+        "sysparm_display_value": "true returns labels (a user’s name, a state’s label), false the stored values, all both.",
+        "sysparm_exclude_reference_link": "true drops the API links ServiceNow adds to reference fields."
+      }
+    },
+    {
+      "name": "search_knowledge",
+      "method": "GET",
+      "path": "/api/now/table/kb_knowledge",
+      "description": "Finds knowledge articles, e.g. workflow_state=published^short_descriptionLIKEvpn; the article body is in the text field.",
+      "query": [
+        "sysparm_query",
+        "sysparm_fields",
+        "sysparm_limit",
+        "sysparm_offset",
+        "sysparm_display_value",
+        "sysparm_exclude_reference_link"
+      ],
+      "notes": {
+        "sysparm_query": "An encoded query: conditions joined by ^ (and) or ^OR, sorted by ORDERBY or ORDERBYDESC, e.g. active=true^priority<=2^ORDERBYDESCsys_updated_on.",
+        "sysparm_fields": "The fields to return, separated by commas, e.g. number,short_description,state,assigned_to; leave out for all.",
+        "sysparm_limit": "How many records to return; ServiceNow’s default is 10000, so set one, e.g. 20.",
+        "sysparm_offset": "The index of the first record, for paging: add sysparm_limit each page.",
+        "sysparm_display_value": "true returns labels (a user’s name, a state’s label), false the stored values, all both.",
+        "sysparm_exclude_reference_link": "true drops the API links ServiceNow adds to reference fields."
+      }
+    },
+    {
+      "name": "list_users",
+      "method": "GET",
+      "path": "/api/now/table/sys_user",
+      "description": "Finds users, e.g. email=dana@acme.com or nameLIKErivera; their sys_id is what caller_id and assigned_to take.",
+      "query": [
+        "sysparm_query",
+        "sysparm_fields",
+        "sysparm_limit",
+        "sysparm_offset",
+        "sysparm_display_value",
+        "sysparm_exclude_reference_link"
+      ],
+      "notes": {
+        "sysparm_query": "An encoded query: conditions joined by ^ (and) or ^OR, sorted by ORDERBY or ORDERBYDESC, e.g. active=true^priority<=2^ORDERBYDESCsys_updated_on.",
+        "sysparm_fields": "The fields to return, separated by commas, e.g. number,short_description,state,assigned_to; leave out for all.",
+        "sysparm_limit": "How many records to return; ServiceNow’s default is 10000, so set one, e.g. 20.",
+        "sysparm_offset": "The index of the first record, for paging: add sysparm_limit each page.",
+        "sysparm_display_value": "true returns labels (a user’s name, a state’s label), false the stored values, all both.",
+        "sysparm_exclude_reference_link": "true drops the API links ServiceNow adds to reference fields."
+      }
+    },
+    {
+      "name": "list_groups",
+      "method": "GET",
+      "path": "/api/now/table/sys_user_group",
+      "description": "Finds assignment groups, e.g. nameLIKEservice desk; their sys_id is what assignment_group takes.",
+      "query": [
+        "sysparm_query",
+        "sysparm_fields",
+        "sysparm_limit",
+        "sysparm_offset",
+        "sysparm_display_value",
+        "sysparm_exclude_reference_link"
+      ],
+      "notes": {
+        "sysparm_query": "An encoded query: conditions joined by ^ (and) or ^OR, sorted by ORDERBY or ORDERBYDESC, e.g. active=true^priority<=2^ORDERBYDESCsys_updated_on.",
+        "sysparm_fields": "The fields to return, separated by commas, e.g. number,short_description,state,assigned_to; leave out for all.",
+        "sysparm_limit": "How many records to return; ServiceNow’s default is 10000, so set one, e.g. 20.",
+        "sysparm_offset": "The index of the first record, for paging: add sysparm_limit each page.",
+        "sysparm_display_value": "true returns labels (a user’s name, a state’s label), false the stored values, all both.",
+        "sysparm_exclude_reference_link": "true drops the API links ServiceNow adds to reference fields."
+      }
+    },
+    {
+      "name": "list_configuration_items",
+      "method": "GET",
+      "path": "/api/now/table/cmdb_ci",
+      "description": "Finds configuration items in the CMDB: servers, applications, devices.",
+      "query": [
+        "sysparm_query",
+        "sysparm_fields",
+        "sysparm_limit",
+        "sysparm_offset",
+        "sysparm_display_value",
+        "sysparm_exclude_reference_link"
+      ],
+      "notes": {
+        "sysparm_query": "An encoded query: conditions joined by ^ (and) or ^OR, sorted by ORDERBY or ORDERBYDESC, e.g. active=true^priority<=2^ORDERBYDESCsys_updated_on.",
+        "sysparm_fields": "The fields to return, separated by commas, e.g. number,short_description,state,assigned_to; leave out for all.",
+        "sysparm_limit": "How many records to return; ServiceNow’s default is 10000, so set one, e.g. 20.",
+        "sysparm_offset": "The index of the first record, for paging: add sysparm_limit each page.",
+        "sysparm_display_value": "true returns labels (a user’s name, a state’s label), false the stored values, all both.",
+        "sysparm_exclude_reference_link": "true drops the API links ServiceNow adds to reference fields."
+      }
+    },
+    {
+      "name": "list_journal_entries",
+      "method": "GET",
+      "path": "/api/now/table/sys_journal_field",
+      "description": "Lists the comments and work notes on a record, e.g. element_id=<the record’s sys_id>^ORDERBYDESCsys_created_on; element is comments or work_notes.",
+      "query": [
+        "sysparm_query",
+        "sysparm_fields",
+        "sysparm_limit",
+        "sysparm_offset",
+        "sysparm_display_value",
+        "sysparm_exclude_reference_link"
+      ],
+      "notes": {
+        "sysparm_query": "An encoded query: conditions joined by ^ (and) or ^OR, sorted by ORDERBY or ORDERBYDESC, e.g. active=true^priority<=2^ORDERBYDESCsys_updated_on.",
+        "sysparm_fields": "The fields to return, separated by commas, e.g. number,short_description,state,assigned_to; leave out for all.",
+        "sysparm_limit": "How many records to return; ServiceNow’s default is 10000, so set one, e.g. 20.",
+        "sysparm_offset": "The index of the first record, for paging: add sysparm_limit each page.",
+        "sysparm_display_value": "true returns labels (a user’s name, a state’s label), false the stored values, all both.",
+        "sysparm_exclude_reference_link": "true drops the API links ServiceNow adds to reference fields."
+      }
+    },
+    {
+      "name": "list_records",
+      "method": "GET",
+      "path": "/api/now/table/{tableName}",
+      "description": "Lists the records of any table the account can read, e.g. sc_task, asset or a custom u_ table.",
+      "query": [
+        "sysparm_query",
+        "sysparm_fields",
+        "sysparm_limit",
+        "sysparm_offset",
+        "sysparm_display_value",
+        "sysparm_exclude_reference_link"
+      ],
+      "notes": {
+        "tableName": "The table’s name, e.g. sc_task or alm_asset.",
+        "sysparm_query": "An encoded query: conditions joined by ^ (and) or ^OR, sorted by ORDERBY or ORDERBYDESC, e.g. active=true^priority<=2^ORDERBYDESCsys_updated_on.",
+        "sysparm_fields": "The fields to return, separated by commas, e.g. number,short_description,state,assigned_to; leave out for all.",
+        "sysparm_limit": "How many records to return; ServiceNow’s default is 10000, so set one, e.g. 20.",
+        "sysparm_offset": "The index of the first record, for paging: add sysparm_limit each page.",
+        "sysparm_display_value": "true returns labels (a user’s name, a state’s label), false the stored values, all both.",
+        "sysparm_exclude_reference_link": "true drops the API links ServiceNow adds to reference fields."
+      }
+    },
+    {
+      "name": "create_incident",
+      "method": "POST",
+      "path": "/api/now/table/incident",
+      "description": "Opens an incident. Body: {\"short_description\", \"description\", \"caller_id\" (a user’s sys_id), \"urgency\": \"2\", \"impact\": \"2\", \"assignment_group\" (a group’s sys_id)}.",
+      "query": ["sysparm_fields", "sysparm_display_value"],
+      "notes": {
+        "sysparm_fields": "The fields to return, separated by commas, e.g. number,short_description,state,assigned_to; leave out for all.",
+        "sysparm_display_value": "true returns labels (a user’s name, a state’s label), false the stored values, all both."
+      }
+    },
+    {
+      "name": "update_incident",
+      "method": "PATCH",
+      "path": "/api/now/table/incident/{sys_id}",
+      "description": "Changes an incident or adds to it: \"comments\" are seen by the caller, \"work_notes\" only by agents. Body: {\"state\", \"assigned_to\", \"comments\", \"work_notes\", \"close_code\", \"close_notes\"}.",
+      "query": ["sysparm_fields", "sysparm_display_value"],
+      "notes": {
+        "sys_id": "The incident’s 32-character sys_id.",
+        "sysparm_fields": "The fields to return, separated by commas, e.g. number,short_description,state,assigned_to; leave out for all.",
+        "sysparm_display_value": "true returns labels (a user’s name, a state’s label), false the stored values, all both."
+      }
+    }
+  ]
+}

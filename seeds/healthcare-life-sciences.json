@@ -1,0 +1,61 @@
+{
+  "sector": "healthcare-life-sciences",
+  "name": "Healthcare and life sciences",
+  "summary": "Hospitals, health systems and life-science companies: the EHR over FHIR, claims, the lab notebook, regulated documents, trial data and the public research registries.",
+  "systems": [
+    {
+      "system": "fhir",
+      "baseUrl": "${FHIR_BASE_URL}",
+      "tokenUrl": "${FHIR_TOKEN_URL}",
+      "clientId": "${FHIR_CLIENT_ID}",
+      "clientSecret": "${FHIR_SECRET}"
+    },
+    {
+      "system": "clinicaltrials-gov"
+    },
+    {
+      "system": "pubmed"
+    },
+    {
+      "system": "change-healthcare",
+      "clientId": "${CHANGE_HEALTHCARE_CLIENT_ID}",
+      "clientSecret": "${CHANGE_HEALTHCARE_SECRET}"
+    },
+    {
+      "system": "epic",
+      "baseUrl": "${EPIC_BASE_URL}",
+      "tokenUrl": "${EPIC_TOKEN_URL}",
+      "clientId": "${EPIC_CLIENT_ID}",
+      "clientSecret": "${EPIC_SECRET}",
+      "refreshToken": "${EPIC_REFRESH_TOKEN}"
+    },
+    {
+      "system": "oracle-health",
+      "baseUrl": "${ORACLE_HEALTH_BASE_URL}",
+      "tokenUrl": "${ORACLE_HEALTH_TOKEN_URL}",
+      "clientId": "${ORACLE_HEALTH_CLIENT_ID}",
+      "clientSecret": "${ORACLE_HEALTH_SECRET}"
+    },
+    {
+      "system": "athenahealth",
+      "clientId": "${ATHENAHEALTH_CLIENT_ID}",
+      "clientSecret": "${ATHENAHEALTH_SECRET}"
+    },
+    {
+      "system": "benchling",
+      "baseUrl": "${BENCHLING_BASE_URL}",
+      "clientId": "${BENCHLING_CLIENT_ID}",
+      "clientSecret": "${BENCHLING_SECRET}"
+    },
+    {
+      "system": "veeva-vault",
+      "baseUrl": "${VEEVA_VAULT_BASE_URL}",
+      "key": "${VEEVA_VAULT_KEY}"
+    },
+    {
+      "system": "medidata-rave",
+      "baseUrl": "${MEDIDATA_RAVE_BASE_URL}",
+      "key": "${MEDIDATA_RAVE_KEY}"
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "id": "github",
+  "name": "GitHub",
+  "abbr": "Gh",
+  "color": "#181717",
+  "baseUrl": "https://api.github.com",
+  "example": "https://api.github.com",
+  "hint": "A fine-grained personal access token, or a GitHub App installation token, with read access to the repositories (and Issues and Pull requests write access for the writes), from Settings, Developer settings.",
+  "auth": {
+    "header": "Authorization: Bearer "
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.2022-11-28.json"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /search/issues",
+      "name": "search_issues",
+      "says": "Searches issues and pull requests with GitHub’s search syntax, e.g. repo:acme/app is:open is:issue label:bug.",
+      "query": ["q", "sort", "order", "per_page", "page"]
+    },
+    {
+      "op": "GET /search/code",
+      "name": "search_code",
+      "says": "Searches code on default branches, e.g. AuthProvider repo:acme/app language:typescript.",
+      "query": ["q", "per_page", "page"]
+    },
+    {
+      "op": "GET /orgs/{org}/repos",
+      "name": "list_org_repos",
+      "says": "Lists an organization’s repositories.",
+      "query": ["type", "sort", "direction", "per_page", "page"]
+    },
+    {
+      "op": "GET /repos/{owner}/{repo}",
+      "name": "get_repo",
+      "says": "Returns one repository: description, default branch, visibility, open issue count.",
+      "query": []
+    },
+    {
+      "op": "GET /repos/{owner}/{repo}/readme",
+      "name": "get_readme",
+      "says": "Returns a repository’s README, its text Base64-encoded in content.",
+      "query": ["ref"]
+    },
+    {
+      "op": "GET /repos/{owner}/{repo}/contents/{path}",
+      "name": "get_content",
+      "says": "Returns a file (Base64-encoded in content) or a directory listing, at a branch, tag or commit given as ref.",
+      "query": ["ref"]
+    },
+    {
+      "op": "GET /repos/{owner}/{repo}/commits",
+      "name": "list_commits",
+      "says": "Lists commits, newest first, on a branch or touching a path.",
+      "query": ["sha", "path", "author", "since", "until", "per_page", "page"]
+    },
+    {
+      "op": "GET /repos/{owner}/{repo}/issues",
+      "name": "list_issues",
+      "says": "Lists a repository’s issues; pull requests come back too, marked by a pull_request key.",
+      "query": [
+        "state",
+        "labels",
+        "assignee",
+        "creator",
+        "sort",
+        "direction",
+        "since",
+        "per_page",
+        "page"
+      ]
+    },
+    {
+      "op": "GET /repos/{owner}/{repo}/issues/{issue_number}",
+      "name": "get_issue",
+      "says": "Returns one issue or pull request by its number.",
+      "query": []
+    },
+    {
+      "op": "GET /repos/{owner}/{repo}/issues/{issue_number}/comments",
+      "name": "list_issue_comments",
+      "says": "Lists the comments on an issue or pull request, oldest first.",
+      "query": ["since", "per_page", "page"]
+    },
+    {
+      "op": "GET /repos/{owner}/{repo}/pulls",
+      "name": "list_pulls",
+      "says": "Lists a repository’s pull requests.",
+      "query": ["state", "base", "head", "sort", "direction", "per_page", "page"]
+    },
+    {
+      "op": "GET /repos/{owner}/{repo}/pulls/{pull_number}",
+      "name": "get_pull",
+      "says": "Returns one pull request: branches, mergeable state, additions and deletions.",
+      "query": []
+    },
+    {
+      "op": "GET /repos/{owner}/{repo}/pulls/{pull_number}/files",
+      "name": "list_pull_files",
+      "says": "Lists the files a pull request changes, each with its patch.",
+      "query": ["per_page", "page"]
+    },
+    {
+      "op": "GET /repos/{owner}/{repo}/releases",
+      "name": "list_releases",
+      "says": "Lists a repository’s releases, newest first.",
+      "query": ["per_page", "page"]
+    },
+    {
+      "op": "GET /repos/{owner}/{repo}/actions/runs",
+      "name": "list_workflow_runs",
+      "says": "Lists a repository’s GitHub Actions runs, newest first, with each one’s status and conclusion.",
+      "query": ["branch", "status", "event", "per_page", "page"]
+    },
+    {
+      "op": "POST /repos/{owner}/{repo}/issues",
+      "name": "create_issue",
+      "says": "Opens an issue. Body: {\"title\", \"body\" (Markdown), \"labels\": [], \"assignees\": []}.",
+      "query": []
+    },
+    {
+      "op": "POST /repos/{owner}/{repo}/issues/{issue_number}/comments",
+      "name": "add_issue_comment",
+      "says": "Comments on an issue or pull request. Body: {\"body\"} in Markdown.",
+      "query": []
+    },
+    {
+      "op": "PATCH /repos/{owner}/{repo}/issues/{issue_number}",
+      "name": "update_issue",
+      "says": "Changes an issue: closes or reopens it, relabels or reassigns it. Body: {\"state\": \"closed\", \"state_reason\", \"labels\", \"assignees\", \"title\", \"body\"}."
+    }
+  ]
+}

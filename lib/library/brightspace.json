@@ -1,0 +1,168 @@
+{
+  "id": "brightspace",
+  "name": "D2L Brightspace",
+  "abbr": "D2",
+  "color": "#E87511",
+  "baseUrl": "",
+  "example": "https://school.brightspace.com",
+  "hint": "An OAuth 2.0 app registered in Brightspace (Manage Extensibility) and a refresh token signed in for by a service user; Brightspace gives a new refresh token on each renewal, which the server keeps.",
+  "auth": {
+    "oauth": {
+      "grant": "refresh_token",
+      "tokenUrl": "https://auth.brightspace.com/core/connect/token",
+      "clientAuth": "body",
+      "scope": ""
+    }
+  },
+  "sources": [],
+  "endpoints": [
+    {
+      "name": "list_api_versions",
+      "method": "GET",
+      "path": "/d2l/api/versions/",
+      "description": "Lists the API versions this Brightspace site serves, by product (lp, le).",
+      "query": []
+    },
+    {
+      "name": "list_users",
+      "method": "GET",
+      "path": "/d2l/api/lp/{version}/users/",
+      "description": "Lists users; finds one by org-defined ID, username or email.",
+      "query": ["orgDefinedId", "userName", "externalEmail", "bookmark"],
+      "notes": {
+        "version": "The API version the site serves, e.g. 1.49 for lp and 1.82 for le; GET /d2l/api/versions/ lists them.",
+        "bookmark": "The bookmark the page before gave, for the next page.",
+        "orgDefinedId": "The student or staff number the institution set.",
+        "userName": "The sign-in name.",
+        "externalEmail": "The user's email address."
+      }
+    },
+    {
+      "name": "get_user",
+      "method": "GET",
+      "path": "/d2l/api/lp/{version}/users/{userId}",
+      "description": "Returns one user.",
+      "query": [],
+      "notes": {
+        "version": "The API version the site serves, e.g. 1.49 for lp and 1.82 for le; GET /d2l/api/versions/ lists them.",
+        "userId": "The user's Brightspace ID."
+      }
+    },
+    {
+      "name": "list_user_enrollments",
+      "method": "GET",
+      "path": "/d2l/api/lp/{version}/enrollments/users/{userId}/orgUnits/",
+      "description": "Lists the courses and org units a user is enrolled in, with the role in each.",
+      "query": ["orgUnitTypeId", "roleId", "bookmark"],
+      "notes": {
+        "version": "The API version the site serves, e.g. 1.49 for lp and 1.82 for le; GET /d2l/api/versions/ lists them.",
+        "bookmark": "The bookmark the page before gave, for the next page.",
+        "userId": "The user's Brightspace ID."
+      }
+    },
+    {
+      "name": "list_course_enrollments",
+      "method": "GET",
+      "path": "/d2l/api/lp/{version}/enrollments/orgUnits/{orgUnitId}/users/",
+      "description": "Lists the users enrolled in a course or org unit.",
+      "query": ["roleId", "bookmark"],
+      "notes": {
+        "version": "The API version the site serves, e.g. 1.49 for lp and 1.82 for le; GET /d2l/api/versions/ lists them.",
+        "bookmark": "The bookmark the page before gave, for the next page.",
+        "orgUnitId": "The course offering's or org unit's ID."
+      }
+    },
+    {
+      "name": "get_course",
+      "method": "GET",
+      "path": "/d2l/api/lp/{version}/courses/{orgUnitId}",
+      "description": "Returns one course offering: its name, code, dates and whether it is active.",
+      "query": [],
+      "notes": {
+        "version": "The API version the site serves, e.g. 1.49 for lp and 1.82 for le; GET /d2l/api/versions/ lists them.",
+        "orgUnitId": "The course offering's or org unit's ID."
+      }
+    },
+    {
+      "name": "list_org_units",
+      "method": "GET",
+      "path": "/d2l/api/lp/{version}/orgstructure/",
+      "description": "Lists org units; narrows by type, name or code.",
+      "query": ["orgUnitType", "orgUnitCode", "orgUnitName", "bookmark"],
+      "notes": {
+        "version": "The API version the site serves, e.g. 1.49 for lp and 1.82 for le; GET /d2l/api/versions/ lists them.",
+        "bookmark": "The bookmark the page before gave, for the next page."
+      }
+    },
+    {
+      "name": "list_classlist",
+      "method": "GET",
+      "path": "/d2l/api/le/{version}/{orgUnitId}/classlist/paged/",
+      "description": "Lists a course's classlist a page at a time; the answer's Next address gives the following page.",
+      "query": ["searchTerm", "roleId"],
+      "notes": {
+        "version": "The API version the site serves, e.g. 1.49 for lp and 1.82 for le; GET /d2l/api/versions/ lists them.",
+        "orgUnitId": "The course offering's or org unit's ID.",
+        "searchTerm": "Text to find in a person's name, username or org-defined ID.",
+        "roleId": "Keep only the people who hold this role in the course."
+      }
+    },
+    {
+      "name": "list_grade_items",
+      "method": "GET",
+      "path": "/d2l/api/le/{version}/{orgUnitId}/grades/",
+      "description": "Lists a course's grade items.",
+      "query": [],
+      "notes": {
+        "version": "The API version the site serves, e.g. 1.49 for lp and 1.82 for le; GET /d2l/api/versions/ lists them.",
+        "orgUnitId": "The course offering's or org unit's ID."
+      }
+    },
+    {
+      "name": "get_final_grade",
+      "method": "GET",
+      "path": "/d2l/api/le/{version}/{orgUnitId}/grades/final/values/{userId}",
+      "description": "Returns a user's final grade in a course.",
+      "query": [],
+      "notes": {
+        "version": "The API version the site serves, e.g. 1.49 for lp and 1.82 for le; GET /d2l/api/versions/ lists them.",
+        "orgUnitId": "The course offering's or org unit's ID.",
+        "userId": "The user's Brightspace ID."
+      }
+    },
+    {
+      "name": "list_user_grades",
+      "method": "GET",
+      "path": "/d2l/api/le/{version}/{orgUnitId}/grades/values/{userId}/",
+      "description": "Lists a user's grade for every grade item in a course.",
+      "query": [],
+      "notes": {
+        "version": "The API version the site serves, e.g. 1.49 for lp and 1.82 for le; GET /d2l/api/versions/ lists them.",
+        "orgUnitId": "The course offering's or org unit's ID.",
+        "userId": "The user's Brightspace ID."
+      }
+    },
+    {
+      "name": "get_course_contents",
+      "method": "GET",
+      "path": "/d2l/api/le/{version}/{orgUnitId}/content/toc",
+      "description": "Returns a course's table of contents: its modules and topics.",
+      "query": [],
+      "notes": {
+        "version": "The API version the site serves, e.g. 1.49 for lp and 1.82 for le; GET /d2l/api/versions/ lists them.",
+        "orgUnitId": "The course offering's or org unit's ID."
+      }
+    },
+    {
+      "name": "list_assignment_folders",
+      "method": "GET",
+      "path": "/d2l/api/le/{version}/{orgUnitId}/dropbox/folders/",
+      "description": "Lists a course's assignment folders with their due dates.",
+      "query": [],
+      "notes": {
+        "version": "The API version the site serves, e.g. 1.49 for lp and 1.82 for le; GET /d2l/api/versions/ lists them.",
+        "orgUnitId": "The course offering's or org unit's ID."
+      }
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "id": "fhir",
+  "name": "HL7 FHIR R4",
+  "abbr": "FH",
+  "color": "#E8412C",
+  "baseUrl": "",
+  "example": "https://fhir.example-hospital.org/r4",
+  "hint": "The server's FHIR R4 base URL and a backend (system) client from the EHR's developer program, registered with read scopes for these resources; the host signs in with the client's ID and secret. Epic, Oracle Health (Cerner), athenahealth and MEDITECH each issue their own.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "",
+      "tokenExample": "https://fhir.example-hospital.org/oauth2/token",
+      "clientAuth": "basic",
+      "scope": "system/Patient.read system/Encounter.read system/Observation.read system/Condition.read system/MedicationRequest.read system/AllergyIntolerance.read system/Appointment.read system/Practitioner.read"
+    }
+  },
+  "headers": {
+    "Accept": "application/fhir+json"
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "get_capability_statement",
+      "method": "GET",
+      "path": "/metadata",
+      "description": "Returns the server's CapabilityStatement: its FHIR version, the resources it serves, the search parameters each takes and its OAuth endpoints.",
+      "query": [],
+      "notes": {}
+    },
+    {
+      "name": "search_patients",
+      "method": "GET",
+      "path": "/Patient",
+      "description": "Searches patients by name, birth date, gender, identifier (e.g. MRN) or contact details; returns a Bundle of Patient resources.",
+      "query": [
+        "identifier",
+        "name",
+        "family",
+        "given",
+        "birthdate",
+        "gender",
+        "address-postalcode",
+        "phone",
+        "email",
+        "active",
+        "general-practitioner"
+      ],
+      "notes": {
+        "identifier": "An identifier, as system|value or value, e.g. an MRN.",
+        "name": "Text matched against any part of the name.",
+        "family": "The family name, matched from its start.",
+        "given": "A given name, matched from its start.",
+        "birthdate": "A date, e.g. 1970-01-01, or with a prefix such as ge1970.",
+        "gender": "male, female, other or unknown.",
+        "active": "true or false.",
+        "general-practitioner": "The patient's primary care practitioner, e.g. Practitioner/123."
+      }
+    },
+    {
+      "name": "get_patient",
+      "method": "GET",
+      "path": "/Patient/{id}",
+      "description": "Returns one patient: names, identifiers, birth date, gender, addresses, contacts and links.",
+      "query": [],
+      "notes": {
+        "id": "The Patient's logical ID, as a search returns it in entry[].resource.id."
+      }
+    },
+    {
+      "name": "search_encounters",
+      "method": "GET",
+      "path": "/Encounter",
+      "description": "Searches a patient's encounters (visits and admissions) by date, status, class or practitioner.",
+      "query": [
+        "patient",
+        "date",
+        "status",
+        "class",
+        "type",
+        "practitioner",
+        "location",
+        "service-provider",
+        "identifier"
+      ],
+      "notes": {
+        "patient": "The patient's logical ID, e.g. 123 or Patient/123.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01 or 2024-03; repeat for a range.",
+        "status": "planned, arrived, triaged, in-progress, onleave, finished or cancelled, among others.",
+        "class": "The class's code, e.g. AMB (ambulatory), IMP (inpatient) or EMER.",
+        "type": "A token: code, or system|code, e.g. http://loinc.org|8867-4.",
+        "practitioner": "A participating practitioner, e.g. Practitioner/123.",
+        "location": "A location, e.g. Location/45.",
+        "service-provider": "The organization responsible, e.g. Organization/7."
+      }
+    },
+    {
+      "name": "get_encounter",
+      "method": "GET",
+      "path": "/Encounter/{id}",
+      "description": "Returns one encounter: its class, type, status, period, participants, reasons, diagnoses and location.",
+      "query": [],
+      "notes": {
+        "id": "The Encounter's logical ID, as a search returns it in entry[].resource.id."
+      }
+    },
+    {
+      "name": "search_observations",
+      "method": "GET",
+      "path": "/Observation",
+      "description": "Searches a patient's observations, such as vital signs, lab results and social history, by category, code and date.",
+      "query": [
+        "patient",
+        "category",
+        "code",
+        "date",
+        "status",
+        "encounter",
+        "performer",
+        "value-quantity"
+      ],
+      "notes": {
+        "patient": "The patient's logical ID, e.g. 123 or Patient/123.",
+        "category": "vital-signs, laboratory, social-history, imaging, survey, exam or another category code.",
+        "code": "A token: code, or system|code, e.g. http://loinc.org|8867-4.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01 or 2024-03; repeat for a range.",
+        "status": "registered, preliminary, final, amended, corrected, cancelled or entered-in-error.",
+        "encounter": "An encounter, e.g. Encounter/789.",
+        "performer": "Who made the observation, e.g. Practitioner/123.",
+        "value-quantity": "A value with an optional prefix and unit, e.g. gt100 or 5.4|http://unitsofmeasure.org|mg."
+      }
+    },
+    {
+      "name": "get_observation",
+      "method": "GET",
+      "path": "/Observation/{id}",
+      "description": "Returns one observation: its code, value, units, reference range, interpretation and effective time.",
+      "query": [],
+      "notes": {
+        "id": "The Observation's logical ID, as a search returns it in entry[].resource.id."
+      }
+    },
+    {
+      "name": "search_conditions",
+      "method": "GET",
+      "path": "/Condition",
+      "description": "Searches a patient's conditions (problems and diagnoses) by clinical status, category, code or dates.",
+      "query": [
+        "patient",
+        "clinical-status",
+        "verification-status",
+        "category",
+        "code",
+        "onset-date",
+        "recorded-date",
+        "encounter"
+      ],
+      "notes": {
+        "patient": "The patient's logical ID, e.g. 123 or Patient/123.",
+        "clinical-status": "active, recurrence, relapse, inactive, remission or resolved.",
+        "verification-status": "unconfirmed, provisional, differential, confirmed, refuted or entered-in-error.",
+        "category": "problem-list-item or encounter-diagnosis.",
+        "code": "A token, e.g. http://snomed.info/sct|44054006 or an ICD-10-CM code.",
+        "onset-date": "A date with an optional prefix, e.g. ge2024-01-01 or 2024-03; repeat for a range.",
+        "recorded-date": "A date with an optional prefix, e.g. ge2024-01-01 or 2024-03; repeat for a range.",
+        "encounter": "An encounter, e.g. Encounter/789."
+      }
+    },
+    {
+      "name": "get_condition",
+      "method": "GET",
+      "path": "/Condition/{id}",
+      "description": "Returns one condition: its code, clinical and verification status, onset, abatement and severity.",
+      "query": [],
+      "notes": {
+        "id": "The Condition's logical ID, as a search returns it in entry[].resource.id."
+      }
+    },
+    {
+      "name": "search_medication_requests",
+      "method": "GET",
+      "path": "/MedicationRequest",
+      "description": "Searches a patient's medication orders and prescriptions by status, intent, medication or date written.",
+      "query": ["patient", "status", "intent", "code", "authoredon", "encounter", "requester"],
+      "notes": {
+        "patient": "The patient's logical ID, e.g. 123 or Patient/123.",
+        "status": "active, on-hold, cancelled, completed, entered-in-error, stopped, draft or unknown.",
+        "intent": "proposal, plan, order, original-order, reflex-order, filler-order, instance-order or option.",
+        "code": "The medication's code, e.g. http://www.nlm.nih.gov/research/umls/rxnorm|197361.",
+        "authoredon": "A date with an optional prefix, e.g. ge2024-01-01 or 2024-03; repeat for a range.",
+        "encounter": "An encounter, e.g. Encounter/789.",
+        "requester": "Who ordered it, e.g. Practitioner/123."
+      }
+    },
+    {
+      "name": "get_medication_request",
+      "method": "GET",
+      "path": "/MedicationRequest/{id}",
+      "description": "Returns one medication request: the medication, dosage instructions, status, intent, requester and dispense details.",
+      "query": [],
+      "notes": {
+        "id": "The MedicationRequest's logical ID, as a search returns it in entry[].resource.id."
+      }
+    },
+    {
+      "name": "search_allergy_intolerances",
+      "method": "GET",
+      "path": "/AllergyIntolerance",
+      "description": "Searches a patient's allergies and intolerances by clinical status, category, criticality or substance code.",
+      "query": [
+        "patient",
+        "clinical-status",
+        "verification-status",
+        "type",
+        "category",
+        "criticality",
+        "code",
+        "date"
+      ],
+      "notes": {
+        "patient": "The patient's logical ID, e.g. 123 or Patient/123.",
+        "clinical-status": "active, inactive or resolved.",
+        "verification-status": "unconfirmed, confirmed, refuted or entered-in-error.",
+        "type": "allergy or intolerance.",
+        "category": "food, medication, environment or biologic.",
+        "criticality": "low, high or unable-to-assess.",
+        "code": "The substance's code, e.g. an RxNorm or SNOMED CT code.",
+        "date": "When the record was made, e.g. ge2024-01-01."
+      }
+    },
+    {
+      "name": "search_appointments",
+      "method": "GET",
+      "path": "/Appointment",
+      "description": "Searches appointments by patient, practitioner, date, status or service type.",
+      "query": [
+        "patient",
+        "practitioner",
+        "actor",
+        "date",
+        "status",
+        "service-type",
+        "location",
+        "identifier"
+      ],
+      "notes": {
+        "patient": "The patient's logical ID, e.g. 123 or Patient/123.",
+        "practitioner": "A practitioner taking part, e.g. Practitioner/123.",
+        "actor": "Any participant: patient, practitioner, location or device, e.g. Location/45.",
+        "date": "A date with an optional prefix, e.g. ge2024-01-01 or 2024-03; repeat for a range.",
+        "status": "proposed, pending, booked, arrived, fulfilled, cancelled, noshow, entered-in-error, checked-in or waitlist.",
+        "service-type": "A token: code, or system|code, e.g. http://loinc.org|8867-4.",
+        "location": "A location, e.g. Location/45.",
+        "identifier": "An identifier, as system|value or value."
+      }
+    },
+    {
+      "name": "search_practitioners",
+      "method": "GET",
+      "path": "/Practitioner",
+      "description": "Searches practitioners by name or identifier, e.g. an NPI.",
+      "query": ["identifier", "name", "family", "given", "active"],
+      "notes": {
+        "identifier": "An identifier, e.g. http://hl7.org/fhir/sid/us-npi|1234567893.",
+        "name": "Text matched against any part of the name.",
+        "family": "The family name, matched from its start.",
+        "given": "A given name, matched from its start.",
+        "active": "true or false."
+      }
+    },
+    {
+      "name": "get_practitioner",
+      "method": "GET",
+      "path": "/Practitioner/{id}",
+      "description": "Returns one practitioner: names, identifiers such as the NPI, qualifications and contact details.",
+      "query": [],
+      "notes": {
+        "id": "The Practitioner's logical ID, as a search returns it in entry[].resource.id."
+      }
+    }
+  ]
+}

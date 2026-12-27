@@ -1,0 +1,92 @@
+{
+  "id": "clinicaltrials-gov",
+  "name": "ClinicalTrials.gov",
+  "abbr": "CT",
+  "color": "#205493",
+  "baseUrl": "https://clinicaltrials.gov/api/v2",
+  "example": "https://clinicaltrials.gov/api/v2",
+  "hint": "No key: the ClinicalTrials.gov API is public and takes none.",
+  "auth": {
+    "header": ""
+  },
+  "sources": [
+    {
+      "url": "https://clinicaltrials.gov/api/oas/v2"
+    }
+  ],
+  "pick": [
+    {
+      "op": "GET /studies",
+      "name": "search_studies",
+      "says": "Searches registered clinical studies by condition, intervention, place, sponsor, outcome or free text, with filters on overall status and distance from a point; returns a page and a nextPageToken while more remain.",
+      "query": [
+        "query.cond",
+        "query.term",
+        "query.locn",
+        "query.titles",
+        "query.intr",
+        "query.outc",
+        "query.spons",
+        "query.lead",
+        "query.id",
+        "filter.overallStatus",
+        "filter.geo",
+        "filter.ids",
+        "filter.advanced",
+        "fields",
+        "sort",
+        "countTotal",
+        "pageSize",
+        "pageToken"
+      ]
+    },
+    {
+      "op": "GET /studies/{nctId}",
+      "name": "get_study",
+      "says": "Returns one study by its NCT number (NCT01234567): its protocol, eligibility, locations, contacts and, where posted, results.",
+      "query": ["fields", "markupFormat"]
+    },
+    {
+      "op": "GET /studies/metadata",
+      "name": "get_data_model",
+      "says": "Returns the study data model: every field's name, piece name and type, which fields and sort may name.",
+      "query": ["includeIndexedOnly", "includeHistoricOnly"]
+    },
+    {
+      "op": "GET /studies/search-areas",
+      "name": "list_search_areas",
+      "says": "Lists the search areas behind each query.* parameter and the fields each one searches.",
+      "query": []
+    },
+    {
+      "op": "GET /studies/enums",
+      "name": "list_enums",
+      "says": "Lists every enumerated field's allowed values, e.g. the overall statuses filter.overallStatus takes.",
+      "query": []
+    },
+    {
+      "op": "GET /stats/size",
+      "name": "get_size_stats",
+      "says": "Returns statistics on study record sizes: the total count, average size and the largest studies.",
+      "query": []
+    },
+    {
+      "op": "GET /stats/field/values",
+      "name": "get_field_value_stats",
+      "says": "Returns the most frequent values of given fields across all studies, with counts, e.g. fields=Phase or OverallStatus.",
+      "query": ["fields", "types"]
+    },
+    {
+      "op": "GET /stats/field/sizes",
+      "name": "get_field_size_stats",
+      "says": "Returns how many items list fields hold across studies, e.g. how many locations or conditions studies list.",
+      "query": ["fields"]
+    },
+    {
+      "op": "GET /version",
+      "name": "get_version",
+      "says": "Returns the API version and the date the study data was last refreshed.",
+      "query": []
+    }
+  ]
+}

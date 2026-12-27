@@ -408,7 +408,7 @@ function ServerForm({ initial }: { initial: ServerView | null }) {
               onCheckedChange={(v) => setAuthOn((s) => ({ ...s, entra: v }))}
               title="Microsoft Entra ID"
               tag="OIDC"
-              desc="Campus SSO, verified natively by the server runtime. Tools can bind email from the token so a student only sees their own records."
+              desc="Company SSO, verified natively by the server runtime. Tools can bind email from the token so a person only sees their own records."
             >
               {authRow("entra", "Microsoft Entra ID", "tenant: …  ·  audience: …")}
             </AuthOpt>
@@ -417,7 +417,7 @@ function ServerForm({ initial }: { initial: ServerView | null }) {
               onCheckedChange={(v) => setAuthOn((s) => ({ ...s, google: v }))}
               title="Google Sign-in"
               tag="OIDC"
-              desc="For Workspace campuses."
+              desc="For Google Workspace organizations."
             >
               {authRow("google", "Google Sign-in", "audience: …")}
             </AuthOpt>

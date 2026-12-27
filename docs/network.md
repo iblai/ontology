@@ -21,7 +21,7 @@ but the certificate authority and the host's own hygiene ([below](#outbound-from
 
 ```
   admin's browser ──443──▶ ┌─────────────────────────────────────────────────────────────────────┐
-        │                  │  The platform's server  (e.g. ontology.university.edu)              │
+        │                  │  The platform's server  (e.g. ontology.example.com)                 │
         │ 443              │                                                                     │
         ▼                  │  Caddy :443 (TLS, certificate obtained automatically), :80          │
   ibl.ai (sign-in,         │    /api/host/*                  → console 127.0.0.1:3000            │

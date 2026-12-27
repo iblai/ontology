@@ -403,6 +403,7 @@ describe("compose.yaml", () => {
         "OPENAI_API_BASE_URL",
         "OPENAI_MODEL",
         "OPENAI_EMBEDDING_MODEL",
+        "ONTOLOGY_SEED_ENV_FILE",
       ].sort(),
     );
     expect(env("ontology")).toMatchObject({
@@ -413,6 +414,8 @@ describe("compose.yaml", () => {
       AO_ADMIN_EMAIL: env("auto-ontology-frontend").AUTO_ONTOLOGY_ADMIN_EMAIL,
       AO_ADMIN_PASSWORD_FILE: "/secrets/admin-password",
       ONTOLOGY_MODEL_KEY_FILE: "/secrets/model-key",
+      // The seed file is read from the install's own directory, read-only (docs/sectors).
+      ONTOLOGY_SEED_ENV_FILE: "/seed/env",
     });
     for (const name of SETTINGS) {
       expect(env("ontology")[name], name).toMatch(new RegExp(`^\\$\\{${name}:`));
@@ -425,6 +428,13 @@ describe("compose.yaml", () => {
         type: "bind",
         source: "${ONTOLOGY_LOCAL_ROOT:-/opt/iblai-ontology/files}",
         target: "${ONTOLOGY_LOCAL_ROOT:-/opt/iblai-ontology/files}",
+        read_only: true,
+        bind: { create_host_path: true },
+      },
+      {
+        type: "bind",
+        source: "./seed",
+        target: "/seed",
         read_only: true,
         bind: { create_host_path: true },
       },
@@ -485,6 +495,27 @@ describe("compose.yaml", () => {
       "header_down Content-Security-Policy sandbox",
       "header_down X-Content-Type-Options nosniff",
     ]);
+  });
+});
+
+describe("seeding sectors at start", () => {
+  it("reads the seed file from the install's directory, read-only, and no env file", () => {
+    const seed = (services.ontology.volumes as unknown[]).find(
+      (v) => typeof v === "object" && (v as { target: string }).target === "/seed",
+    );
+    expect(seed).toMatchObject({ source: "./seed", read_only: true });
+    expect(env("ontology").ONTOLOGY_SEED_ENV_FILE).toBe("/seed/env");
+    // Credentials never become settings of compose.yaml: the seed file holds them.
+    expect(Object.keys(compose["x-settings"]).some((k) => k.startsWith("ONTOLOGY_SEED"))).toBe(
+      false,
+    );
+  });
+
+  it("starts the server without waiting for the seeding, which never throws out of the hook", () => {
+    const hook = read("instrumentation.ts");
+    expect(hook).toContain('void import("@/lib/host/seed-start")');
+    expect(hook).toContain(".catch(");
+    expect(hook).not.toMatch(/await\s+import\("@\/lib\/host\/seed-start"\)/);
   });
 });
 

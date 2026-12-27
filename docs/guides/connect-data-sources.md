@@ -72,8 +72,8 @@ A data source is either a **database** (dissected into the ontology and served) 
 3. **Scope**: add the schemas (`public`) or tables (`public.students`) to include. Leave it empty
    for everything.
 4. **Dissection Options**
-   - _PII detection_ tags columns that look personal (email, names, identifiers) and masks their
-     sample values before any sample reaches a model. Leave it on.
+   - _PII detection_ tags columns that look personal (email, names, identifiers), so you can
+     review them before a term is certified. Leave it on.
    - _Distinct-value probing_ samples categorical columns so terms get better names
      (`enrollments.status → REGISTERED, DROPPED, WAITLIST, WITHDRAWN`).
 
@@ -115,8 +115,9 @@ that never leaves the host.
   Workspace Admin.
 - **Microsoft**: Microsoft Teams, Microsoft SharePoint, Microsoft OneDrive, Microsoft Outlook,
   Microsoft Entra ID, Microsoft Planner and Microsoft 365 Education.
-- **Others**: Blackboard Learn, Canvas LMS, Change Healthcare, Clever, Clio Manage, OneRoster 1.2,
-  SAM.gov, Socrata Open Data, Workday and Zendesk.
+- **Others**: 1EdTech Edu-API, Blackboard Learn, Canvas LMS, Change Healthcare, Clever, Clio
+  Manage, D2L Brightspace, Ellucian Banner, Ellucian Colleague, OneRoster 1.2, Salesforce Education
+  Cloud, SAM.gov, Socrata Open Data, Workday and Zendesk.
 
 Click one and the form is filled: its address, or an example of one where each customer has their
 own; how it signs in, with a line on where the key comes from; and a chosen set of its endpoints,
@@ -158,8 +159,16 @@ Watch: [Connect the data source, create an MCP, and connect to an agent in 3 min
    the secret into `$ONTOLOGY_HOME/platforms/<platform>/env` and keeps `${NAME}` in its place. You
    may write `${NAME}` yourself for a secret already in `env`.
 
-   **OAuth 2.0**, for an API that issues short-lived tokens: switch the field to **OAuth 2.0** and
-   enter the **Token URL** (or its path, when it is on the base URL's address), the **Client ID**
+   **Query**, for an API that reads its key from the query string (Moodle's `wstoken`): switch the
+   field to **Query** and write `name=<secret>`. The secret goes into `env` as a header's does,
+   and the runtime adds it to every call; it is never a tool parameter, so an agent neither sees
+   nor sends it. An endpoint may also carry **fixed** query values (`wsfunction`), sent on every
+   call and hidden from the agent, and fixed **headers** with a plain value that is never a key
+   (`Accept: application/fhir+json`, Kibana's `kbn-xsrf: true`); ready-made tiles fill both in.
+
+   **OAuth**, for an API that issues short-lived tokens: switch the field to **OAuth**, pick the
+   **Sign-in**, and enter the **Token URL** (its path when it is on the base URL's address, or
+   `./token` for one under the base URL itself), the **Client ID**
    and the **Client Secret**, and a **Scope** if the API wants one. With a **Refresh Token** the
    host renews from that; without one it signs in with the client ID and secret alone. Tick
    **Credentials in the body** for a token URL that takes no Basic header. The host signs in once
@@ -169,6 +178,25 @@ Watch: [Connect the data source, create an MCP, and connect to an agent in 3 min
    Fetch Spec signs in the same way with client credentials. With a refresh token it asks for the
    document without a token, so the refresh token is not spent before the API is saved; a document
    that needs a token then answers 401 or 403, and the error says why.
+
+   **An API key traded for a token.** Ellucian Banner and Ellucian Colleague are reached through
+   Ethos Integration, which takes an application's API key at `/auth` and answers a token that
+   lasts five minutes. Their tiles ask for the **API Key** alone. The key goes into `env` where a
+   client secret would; the host trades it as you save, keeps the token in memory and trades again
+   before it ends.
+
+   **A password grant.** Skyward's API takes its key and secret as a username and password at
+   `{API URL}/token`; its tile asks for them as **Username** and **Password** and sends them in
+   the form, with no client header.
+
+   **OAuth 1.0a.** Schoology asks for no token: every call carries a header signed with the
+   consumer key and secret (PLAINTEXT), with a fresh nonce and timestamp. The gateway makes it on
+   each call; the secret goes into `env`, and nothing is asked for as you save, so a wrong secret
+   shows on the first call.
+
+   **A second key beside the token.** Blackbaud's SKY API wants `Bb-Api-Subscription-Key` on every
+   call as well as the bearer token. Write it under **Second Key Header**; its secret goes into
+   `env` as an auth header's does. It may be any header but `Authorization`, which the gateway sets.
 
 4. Tick the **Endpoints to Wrap**, or name them by hand. Each becomes an `http` tool. `GET`
    endpoints go in the toolset `<api>-reads`; the rest go in `<api>-writes`, which is reached
@@ -265,23 +293,39 @@ Scopes are under `https://www.googleapis.com/auth/`: gmail.modify is
 
 ## Adding a filesystem
 
+A worked example, with every rule, limit and test: [serving a folder of files over MCP](filesystem-mcp.md).
+
 A filesystem is a folder, or one file, on the server's own disk, addressed
 `local:///absolute/path`. It is not dissected and not drawn on the Map: the gateway serves it
-itself, as two tools.
+itself, as four tools, all of them reads.
 
 1. **Systems**, then click **Filesystem** in the catalog. The form on the right shows `local://`
    and a file picker.
 2. Pick a folder or a file.
 3. **Connect & Expose**.
 
+![The Filesystem form: the local:// address and the file picker open on the shared folder](screenshots/filesystem-add.png)
+
+![The four tools the filesystem adds to a server](screenshots/filesystem-tools.png)
+
+![The Playground searching the folder for a word](screenshots/filesystem-playground-search.png)
+
 Each filesystem becomes one toolset, `<name>-files`, ticked by default when a server is built. The
 name is lowercase letters, digits and `-`, starting with a letter, 53 characters at most. A role
-that reaches every read toolset reaches it too. Its two tools:
+that reaches every read toolset reaches it too. Its four tools:
 
 - `<name>_list_files(path?)`: one folder's entries, with name, size, modified time, and whether
   each is a folder or a file. 1,000 at most, with a `truncated` flag.
 - `<name>_read_file(path, offset?, limit?)`: up to `limit` bytes of text from `offset`, 64 KiB by
   default and 256 KiB at most, answered with `size` and `next`.
+- `<name>_find_files(query, path?)`: the files and folders whose name contains `query`, in the
+  folder and every folder below it. 200 names at most.
+- `<name>_search_files(query, path?)`: the lines of text files that contain `query`, with the
+  file's path and the line's number. 100 lines at most, 10 from one file; only a file's first
+  mebibyte of text is read, and binary files that are not documents are passed over.
+
+A path that find or search answers is one `read_file` takes as it is, so an agent finds a file,
+then reads around the line it wants.
 
 The rules:
 
@@ -295,9 +339,23 @@ The rules:
 - A name that starts with a dot (`.env`, `.ssh`, `.git`) is never listed or read.
 - The server's own folder is refused.
 - Only a server that serves one platform (`ONTOLOGY_PLATFORM` set) takes filesystems.
+- A `query` is plain text matched whatever its case, never a pattern, so no query can be written
+  to run long. Find and search hold to every rule above and never follow a link.
+- Find and search stop at 20,000 names, 24 folders deep, 32 MiB read or five seconds, whichever
+  comes first, and answer `truncated: true` so the agent narrows the path or the query.
+- There is no write, move or delete tool.
 
-Text only: a file with a NUL byte is refused as "not a text file", so PDF, Office files and images
-are not read. There is no recursive listing, no search inside files and no SQL over files.
+A PDF, a Word, Excel or PowerPoint file (`.docx`, `.xlsx`, `.pptx`) and an OpenDocument file
+(`.odt`, `.ods`, `.odp`) are read and searched as their text: the answer of `read_file` carries a
+`format`, and its offsets count bytes of the text. Each is parsed in a separate worker with fixed
+limits on size, memory and time, and nothing a document carries is run
+([how, and every limit](filesystem-mcp.md#how-are-pdf-word-excel-and-other-documents-read)).
+Any other file with a NUL byte is refused as "not a text file"; image files are not read; the pictures inside a PDF are, on a read.
+There is no SQL over files, and no index: a search reads the files
+each time, within the limits above.
+
+A server built before find and search existed serves them too once it is updated: they reach
+only the folder its filesystem already shares. A server that holds tools by name keeps its list.
 
 ## Prebuilt toolsets
 

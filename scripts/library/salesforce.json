@@ -1,0 +1,118 @@
+{
+  "id": "salesforce",
+  "name": "Salesforce",
+  "abbr": "Sf",
+  "color": "#00A1E0",
+  "baseUrl": "",
+  "example": "https://acme.my.salesforce.com/services/data/v68.0",
+  "hint": "Your org’s My Domain address and the consumer key and secret of an External Client App (or Connected App) with the client credentials flow turned on and a run-as user whose access covers the objects the agent reads and writes.",
+  "auth": {
+    "oauth": {
+      "grant": "client_credentials",
+      "tokenUrl": "/services/oauth2/token",
+      "clientAuth": "body",
+      "scope": ""
+    }
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "query",
+      "method": "GET",
+      "path": "/query",
+      "description": "Runs a SOQL query and returns the matching records, e.g. open opportunities, an account’s contacts or a customer’s cases.",
+      "query": ["q"],
+      "notes": {
+        "q": "The SOQL, e.g. SELECT Id, Name, StageName, Amount, CloseDate FROM Opportunity WHERE IsClosed = false ORDER BY CloseDate LIMIT 50."
+      }
+    },
+    {
+      "name": "query_more",
+      "method": "GET",
+      "path": "/query/{locator}",
+      "description": "Returns the next batch of a query, by the locator at the end of its nextRecordsUrl.",
+      "query": [],
+      "notes": {
+        "locator": "The last part of nextRecordsUrl from the batch before."
+      }
+    },
+    {
+      "name": "search",
+      "method": "GET",
+      "path": "/search",
+      "description": "Runs a SOSL search across objects, e.g. a name that might be an account, a contact or a lead.",
+      "query": ["q"],
+      "notes": {
+        "q": "The SOSL, e.g. FIND {Rivera} IN NAME FIELDS RETURNING Contact(Id, Name, Email), Lead(Id, Name, Company)."
+      }
+    },
+    {
+      "name": "list_recent",
+      "method": "GET",
+      "path": "/recent",
+      "description": "Lists the records the run-as user viewed or referenced most recently.",
+      "query": ["limit"],
+      "notes": {
+        "limit": "How many records to return; at most 200."
+      }
+    },
+    {
+      "name": "list_objects",
+      "method": "GET",
+      "path": "/sobjects",
+      "description": "Lists every object the org holds, standard and custom, with its name and label.",
+      "query": []
+    },
+    {
+      "name": "describe_object",
+      "method": "GET",
+      "path": "/sobjects/{object}/describe",
+      "description": "Returns an object’s fields, their types and picklist values, and its relationships: what a query or a write must name.",
+      "query": [],
+      "notes": {
+        "object": "The object’s API name, e.g. Account, Opportunity, Case or a custom Invoice__c."
+      }
+    },
+    {
+      "name": "get_record",
+      "method": "GET",
+      "path": "/sobjects/{object}/{id}",
+      "description": "Returns one record by its ID.",
+      "query": ["fields"],
+      "notes": {
+        "object": "The object’s API name, e.g. Account or Case.",
+        "id": "The record’s 15- or 18-character ID.",
+        "fields": "The fields to return, separated by commas; leave out for all."
+      }
+    },
+    {
+      "name": "create_record",
+      "method": "POST",
+      "path": "/sobjects/{object}",
+      "description": "Creates a record and returns its ID. Body: the fields, e.g. for a Case {\"Subject\", \"Description\", \"AccountId\", \"ContactId\", \"Priority\": \"High\", \"Origin\": \"Web\"}; for a Task {\"Subject\", \"WhatId\", \"WhoId\", \"ActivityDate\"}.",
+      "query": [],
+      "notes": {
+        "object": "The object’s API name, e.g. Case, Task, Lead or Contact."
+      }
+    },
+    {
+      "name": "update_record",
+      "method": "PATCH",
+      "path": "/sobjects/{object}/{id}",
+      "description": "Changes a record’s fields, e.g. an opportunity’s stage. Body: the fields to change, e.g. {\"StageName\": \"Closed Won\"}; returns nothing on success.",
+      "query": [],
+      "notes": {
+        "object": "The object’s API name.",
+        "id": "The record’s 15- or 18-character ID."
+      }
+    },
+    {
+      "name": "get_limits",
+      "method": "GET",
+      "path": "/limits",
+      "description": "Returns the org’s API limits and what is left of each, e.g. DailyApiRequests.",
+      "query": []
+    }
+  ]
+}

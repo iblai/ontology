@@ -1,0 +1,49 @@
+{
+  "sector": "nonprofit",
+  "name": "Nonprofit",
+  "summary": "Nonprofits and foundations: the donor CRM, fundraising email, accounting, online giving and the team's chat.",
+  "systems": [
+    {
+      "system": "raisers-edge-nxt",
+      "clientId": "${RAISERS_EDGE_NXT_CLIENT_ID}",
+      "clientSecret": "${RAISERS_EDGE_NXT_SECRET}",
+      "refreshToken": "${RAISERS_EDGE_NXT_REFRESH_TOKEN}",
+      "key": "${RAISERS_EDGE_NXT_KEY}"
+    },
+    {
+      "system": "salesforce",
+      "baseUrl": "${SALESFORCE_BASE_URL}",
+      "clientId": "${SALESFORCE_CLIENT_ID}",
+      "clientSecret": "${SALESFORCE_SECRET}"
+    },
+    {
+      "system": "hubspot",
+      "key": "${HUBSPOT_KEY}"
+    },
+    {
+      "system": "mailchimp",
+      "baseUrl": "${MAILCHIMP_BASE_URL}",
+      "key": "${MAILCHIMP_KEY}"
+    },
+    {
+      "system": "quickbooks-online",
+      "baseUrl": "${QUICKBOOKS_ONLINE_BASE_URL}",
+      "clientId": "${QUICKBOOKS_ONLINE_CLIENT_ID}",
+      "clientSecret": "${QUICKBOOKS_ONLINE_SECRET}",
+      "refreshToken": "${QUICKBOOKS_ONLINE_REFRESH_TOKEN}"
+    },
+    {
+      "system": "stripe",
+      "key": "${STRIPE_KEY}"
+    },
+    {
+      "system": "paypal",
+      "clientId": "${PAYPAL_CLIENT_ID}",
+      "clientSecret": "${PAYPAL_SECRET}"
+    },
+    {
+      "system": "slack",
+      "key": "${SLACK_KEY}"
+    }
+  ]
+}

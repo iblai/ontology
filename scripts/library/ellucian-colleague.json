@@ -1,0 +1,229 @@
+{
+  "id": "ellucian-colleague",
+  "name": "Ellucian Colleague",
+  "abbr": "Co",
+  "color": "#5B2C82",
+  "baseUrl": "https://integrate.elluciancloud.com",
+  "example": "https://integrate.elluciancloud.com",
+  "hint": "The API key of an Ethos Integration application that may read these resources from Colleague; Ethos trades it for a five-minute token. Outside the US, end the address in .ca, .ie or .com.au.",
+  "auth": {
+    "oauth": {
+      "grant": "api_key",
+      "tokenUrl": "/auth",
+      "clientAuth": "basic",
+      "scope": ""
+    }
+  },
+  "sources": [],
+  "pick": [],
+  "extra": [
+    {
+      "name": "list_persons",
+      "method": "GET",
+      "path": "/api/persons",
+      "description": "Lists people; criteria finds one by a credential or a name.",
+      "query": ["offset", "limit", "criteria"],
+      "notes": {
+        "offset": "The number of records to skip; with limit, pages through the list.",
+        "limit": "How many records to return; the x-max-page-size response header gives the most allowed.",
+        "criteria": "A JSON filter, e.g. {\"credentials\":[{\"type\":\"colleaguePersonId\",\"value\":\"0012345\"}]} or {\"names\":[{\"lastName\":\"Rivera\"}]}."
+      }
+    },
+    {
+      "name": "get_person",
+      "method": "GET",
+      "path": "/api/persons/{id}",
+      "description": "Returns one person: names, credentials, emails, phones and addresses.",
+      "query": [],
+      "notes": {
+        "id": "The record's GUID, as a list returns it in id."
+      }
+    },
+    {
+      "name": "list_students",
+      "method": "GET",
+      "path": "/api/students",
+      "description": "Lists students with their type, residency and level.",
+      "query": ["offset", "limit", "criteria"],
+      "notes": {
+        "offset": "The number of records to skip; with limit, pages through the list.",
+        "limit": "How many records to return; the x-max-page-size response header gives the most allowed.",
+        "criteria": "A JSON filter, e.g. {\"person\":{\"id\":\"<person GUID>\"}}."
+      }
+    },
+    {
+      "name": "get_student",
+      "method": "GET",
+      "path": "/api/students/{id}",
+      "description": "Returns one student record.",
+      "query": [],
+      "notes": {
+        "id": "The record's GUID, as a list returns it in id."
+      }
+    },
+    {
+      "name": "list_academic_periods",
+      "method": "GET",
+      "path": "/api/academic-periods",
+      "description": "Lists terms and other academic periods with their dates.",
+      "query": ["offset", "limit", "criteria"],
+      "notes": {
+        "offset": "The number of records to skip; with limit, pages through the list.",
+        "limit": "How many records to return; the x-max-page-size response header gives the most allowed.",
+        "criteria": "A JSON filter, e.g. {\"code\":\"2027FA\"}."
+      }
+    },
+    {
+      "name": "list_subjects",
+      "method": "GET",
+      "path": "/api/subjects",
+      "description": "Lists subjects, such as MATH or ENGL.",
+      "query": ["offset", "limit", "criteria"],
+      "notes": {
+        "offset": "The number of records to skip; with limit, pages through the list.",
+        "limit": "How many records to return; the x-max-page-size response header gives the most allowed.",
+        "criteria": "A JSON filter on the resource's fields; leave out to list all."
+      }
+    },
+    {
+      "name": "list_courses",
+      "method": "GET",
+      "path": "/api/courses",
+      "description": "Lists catalog courses; criteria narrows by subject or number.",
+      "query": ["offset", "limit", "criteria"],
+      "notes": {
+        "offset": "The number of records to skip; with limit, pages through the list.",
+        "limit": "How many records to return; the x-max-page-size response header gives the most allowed.",
+        "criteria": "A JSON filter, e.g. {\"subject\":{\"id\":\"<subject GUID>\"},\"number\":\"101\"}."
+      }
+    },
+    {
+      "name": "get_course",
+      "method": "GET",
+      "path": "/api/courses/{id}",
+      "description": "Returns one catalog course.",
+      "query": [],
+      "notes": {
+        "id": "The record's GUID, as a list returns it in id."
+      }
+    },
+    {
+      "name": "list_sections",
+      "method": "GET",
+      "path": "/api/sections",
+      "description": "Lists course sections; criteria narrows by academic period or course.",
+      "query": ["offset", "limit", "criteria"],
+      "notes": {
+        "offset": "The number of records to skip; with limit, pages through the list.",
+        "limit": "How many records to return; the x-max-page-size response header gives the most allowed.",
+        "criteria": "A JSON filter, e.g. {\"academicPeriod\":{\"id\":\"<period GUID>\"}} or {\"course\":{\"id\":\"<course GUID>\"}}."
+      }
+    },
+    {
+      "name": "get_section",
+      "method": "GET",
+      "path": "/api/sections/{id}",
+      "description": "Returns one section: its course, period, dates, credits and status.",
+      "query": [],
+      "notes": {
+        "id": "The record's GUID, as a list returns it in id."
+      }
+    },
+    {
+      "name": "list_section_registrations",
+      "method": "GET",
+      "path": "/api/section-registrations",
+      "description": "Lists registrations; criteria narrows to one student or one section.",
+      "query": ["offset", "limit", "criteria"],
+      "notes": {
+        "offset": "The number of records to skip; with limit, pages through the list.",
+        "limit": "How many records to return; the x-max-page-size response header gives the most allowed.",
+        "criteria": "A JSON filter, e.g. {\"registrant\":{\"id\":\"<person GUID>\"}} or {\"section\":{\"id\":\"<section GUID>\"}}."
+      }
+    },
+    {
+      "name": "list_academic_programs",
+      "method": "GET",
+      "path": "/api/academic-programs",
+      "description": "Lists the programs of study the institution offers.",
+      "query": ["offset", "limit", "criteria"],
+      "notes": {
+        "offset": "The number of records to skip; with limit, pages through the list.",
+        "limit": "How many records to return; the x-max-page-size response header gives the most allowed.",
+        "criteria": "A JSON filter on the resource's fields; leave out to list all."
+      }
+    },
+    {
+      "name": "list_student_programs",
+      "method": "GET",
+      "path": "/api/student-academic-programs",
+      "description": "Lists students' programs of study; criteria narrows to one student.",
+      "query": ["offset", "limit", "criteria"],
+      "notes": {
+        "offset": "The number of records to skip; with limit, pages through the list.",
+        "limit": "How many records to return; the x-max-page-size response header gives the most allowed.",
+        "criteria": "A JSON filter, e.g. {\"student\":{\"id\":\"<person GUID>\"}}."
+      }
+    },
+    {
+      "name": "list_student_gpas",
+      "method": "GET",
+      "path": "/api/student-grade-point-averages",
+      "description": "Lists grade point averages; criteria narrows to one student.",
+      "query": ["offset", "limit", "criteria"],
+      "notes": {
+        "offset": "The number of records to skip; with limit, pages through the list.",
+        "limit": "How many records to return; the x-max-page-size response header gives the most allowed.",
+        "criteria": "A JSON filter, e.g. {\"student\":{\"id\":\"<person GUID>\"}}."
+      }
+    },
+    {
+      "name": "list_transcript_grades",
+      "method": "GET",
+      "path": "/api/student-transcript-grades",
+      "description": "Lists final grades on transcripts; criteria narrows to one student.",
+      "query": ["offset", "limit", "criteria"],
+      "notes": {
+        "offset": "The number of records to skip; with limit, pages through the list.",
+        "limit": "How many records to return; the x-max-page-size response header gives the most allowed.",
+        "criteria": "A JSON filter, e.g. {\"student\":{\"id\":\"<person GUID>\"}}."
+      }
+    },
+    {
+      "name": "list_instructors",
+      "method": "GET",
+      "path": "/api/instructors",
+      "description": "Lists instructors; criteria narrows to one person.",
+      "query": ["offset", "limit", "criteria"],
+      "notes": {
+        "offset": "The number of records to skip; with limit, pages through the list.",
+        "limit": "How many records to return; the x-max-page-size response header gives the most allowed.",
+        "criteria": "A JSON filter, e.g. {\"instructor\":{\"id\":\"<person GUID>\"}}."
+      }
+    },
+    {
+      "name": "list_admission_applications",
+      "method": "GET",
+      "path": "/api/admission-applications",
+      "description": "Lists admission applications; criteria narrows to one applicant.",
+      "query": ["offset", "limit", "criteria"],
+      "notes": {
+        "offset": "The number of records to skip; with limit, pages through the list.",
+        "limit": "How many records to return; the x-max-page-size response header gives the most allowed.",
+        "criteria": "A JSON filter, e.g. {\"applicant\":{\"id\":\"<person GUID>\"}}."
+      }
+    },
+    {
+      "name": "list_sites",
+      "method": "GET",
+      "path": "/api/sites",
+      "description": "Lists campuses and other sites.",
+      "query": ["offset", "limit", "criteria"],
+      "notes": {
+        "offset": "The number of records to skip; with limit, pages through the list.",
+        "limit": "How many records to return; the x-max-page-size response header gives the most allowed.",
+        "criteria": "A JSON filter on the resource's fields; leave out to list all."
+      }
+    }
+  ]
+}
