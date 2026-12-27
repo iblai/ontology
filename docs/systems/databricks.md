@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Databricks
+# How to connect Databricks to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/databricks.png" alt="Databricks logo" width="56" height="56">
 

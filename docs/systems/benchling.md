@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Benchling
+# How to connect Benchling to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/benchling.png" alt="Benchling logo" width="56" height="56">
 

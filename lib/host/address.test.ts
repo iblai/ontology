@@ -83,7 +83,7 @@ describe("apiAddress", () => {
 
   it.each(loopback)("refuses %s on this machine in production", async (base) => {
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("ONTOLOGY_HOST", "ontology.example.edu");
+    vi.stubEnv("ONTOLOGY_HOST", "ontology.example.com");
     await expect(apiAddress(base)).rejects.toThrow(/this machine or a link-local/);
   });
 

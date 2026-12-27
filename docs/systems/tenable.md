@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Tenable Vulnerability Management
+# How to connect Tenable Vulnerability Management to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/tenable.png" alt="Tenable Vulnerability Management logo" width="56" height="56">
 

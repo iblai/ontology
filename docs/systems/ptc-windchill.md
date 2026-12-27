@@ -1,4 +1,4 @@
-# How to connect ibl.ai to PTC Windchill
+# How to connect PTC Windchill to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/ptc-windchill.png" alt="PTC Windchill logo" width="56" height="56">
 

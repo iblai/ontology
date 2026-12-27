@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Infinite Campus
+# How to connect Infinite Campus to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/infinite-campus.png" alt="Infinite Campus logo" width="56" height="56">
 

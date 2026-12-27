@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Salesforce Education Cloud
+# How to connect Salesforce Education Cloud to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/salesforce-education.png" alt="Salesforce Education Cloud logo" width="56" height="56">
 

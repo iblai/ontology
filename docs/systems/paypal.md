@@ -1,4 +1,4 @@
-# How to connect ibl.ai to PayPal
+# How to connect PayPal to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/paypal.png" alt="PayPal logo" width="56" height="56">
 

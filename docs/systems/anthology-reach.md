@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Anthology Reach
+# How to connect Anthology Reach to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/anthology-reach.png" alt="Anthology Reach logo" width="56" height="56">
 

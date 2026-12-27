@@ -14,6 +14,8 @@ Everything below is a build step for developers. The console fetches nothing at 
 | 6. Sector seed | an entry in `seeds/<sector>.json`                                        | `docs/sectors/<sector>.md`                       |
 | 7. Checks      | —                                                                        | tests, types, formatting                         |
 
+![The catalog under Systems: each ready-made system is a tile with its vendor's logo](screenshots/catalog-logos.png)
+
 ## 1. How do I write the definition?
 
 Write a pick file, `scripts/library/<id>.json`. The `id` is lowercase with hyphens and names every other file. The header comment of `scripts/library.mjs` lists each field; the short version:
@@ -90,7 +92,7 @@ node scripts/system-docs.mjs
 node scripts/assistant-docs.mjs
 ```
 
-The first writes `docs/systems/<id>.md` ("How to connect ibl.ai to …") from the definition and the notes, with the logo, the screenshot, the tool list, and a section each for Claude, ChatGPT, Gemini, Copilot and Grok. It also rewrites the index. The second refreshes the five per-assistant guides. Never edit a built page: change the pick file, the notes or the script.
+The first writes `docs/systems/<id>.md` ("How to connect <system> to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai") from the definition and the notes, with the logo, the screenshot, the tool list, and a section each for Claude, ChatGPT, Gemini, Copilot and Grok. It also rewrites the index. The second refreshes the five per-assistant guides. Never edit a built page: change the pick file, the notes or the script.
 
 ## 6. How do I make it part of a sector's server at install?
 

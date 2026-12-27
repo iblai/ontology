@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Oracle PeopleSoft Campus Solutions
+# Oracle PeopleSoft Campus Solutions and ibl.ai: not built yet, and why
 
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 

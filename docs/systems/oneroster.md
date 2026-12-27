@@ -1,4 +1,4 @@
-# How to connect ibl.ai to OneRoster 1.2
+# How to connect OneRoster 1.2 to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/oneroster.svg" alt="OneRoster 1.2 logo" width="56" height="56">
 

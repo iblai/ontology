@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Microsoft Sentinel
+# How to connect Microsoft Sentinel to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/microsoft-sentinel.png" alt="Microsoft Sentinel logo" width="56" height="56">
 

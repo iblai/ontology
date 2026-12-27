@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Epic
+# How to connect Epic to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/epic.png" alt="Epic logo" width="56" height="56">
 

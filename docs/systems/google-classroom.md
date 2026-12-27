@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Google Classroom
+# How to connect Google Classroom to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/google-classroom.svg" alt="Google Classroom logo" width="56" height="56">
 

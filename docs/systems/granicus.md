@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Granicus govDelivery
+# How to connect Granicus govDelivery to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/granicus.png" alt="Granicus govDelivery logo" width="56" height="56">
 

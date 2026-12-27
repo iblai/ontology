@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Okta
+# How to connect Okta to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/okta.png" alt="Okta logo" width="56" height="56">
 

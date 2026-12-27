@@ -274,7 +274,7 @@ sudo mkdir -p /opt/iblai-ontology && cd /opt/iblai-ontology
 sudo curl -fsSLO https://github.com/iblai/ontology/releases/latest/download/compose.yaml
 sudo tee .env <<'EOF'
 ONTOLOGY_PLATFORM=acme-university
-ONTOLOGY_HOST=ontology.example.edu
+ONTOLOGY_HOST=ontology.example.com
 COMPOSE_PROFILES=all-in-one
 EOF
 sudo chmod 600 .env
@@ -329,7 +329,7 @@ On a fresh Ubuntu server, one command installs the console as an image:
 
 ```bash
 curl -fsSL https://github.com/iblai/ontology/releases/latest/download/install.sh \
-  | sudo bash -s -- --host ontology.example.edu --platform acme-university
+  | sudo bash -s -- --host ontology.example.com --platform acme-university
 ```
 
 To read the script before running it:

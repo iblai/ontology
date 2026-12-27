@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Salesforce
+# How to connect Salesforce to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/salesforce.png" alt="Salesforce logo" width="56" height="56">
 

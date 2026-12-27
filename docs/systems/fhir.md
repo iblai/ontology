@@ -1,4 +1,4 @@
-# How to connect ibl.ai to HL7 FHIR R4
+# How to connect HL7 FHIR R4 to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/fhir.png" alt="HL7 FHIR R4 logo" width="56" height="56">
 

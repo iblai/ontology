@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Schoology
+# How to connect Schoology to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/schoology.png" alt="Schoology logo" width="56" height="56">
 

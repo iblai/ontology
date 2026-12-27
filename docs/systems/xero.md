@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Xero
+# How to connect Xero to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/xero.png" alt="Xero logo" width="56" height="56">
 

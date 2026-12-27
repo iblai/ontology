@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Stripe
+# How to connect Stripe to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/stripe.png" alt="Stripe logo" width="56" height="56">
 

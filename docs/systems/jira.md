@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Jira Cloud
+# How to connect Jira Cloud to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/jira.png" alt="Jira Cloud logo" width="56" height="56">
 

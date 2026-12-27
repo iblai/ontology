@@ -63,7 +63,7 @@ SERVICENOW_SECRET=
 
 ```bash
 node scripts/seed.mjs --sector manufacturing --dry   # what would be sent, secrets hidden
-ONTOLOGY_URL=https://ontology.example.edu ONTOLOGY_PLATFORM=<platform> ONTOLOGY_TOKEN=<session token> \
+ONTOLOGY_URL=https://ontology.example.com ONTOLOGY_PLATFORM=<platform> ONTOLOGY_TOKEN=<session token> \
   node scripts/seed.mjs --sector manufacturing
 ```
 

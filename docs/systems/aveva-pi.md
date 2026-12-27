@@ -1,4 +1,4 @@
-# How to connect ibl.ai to AVEVA PI System
+# How to connect AVEVA PI System to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/aveva-pi.png" alt="AVEVA PI System logo" width="56" height="56">
 

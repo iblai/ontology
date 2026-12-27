@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Relativity
+# How to connect Relativity to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/relativity.png" alt="Relativity logo" width="56" height="56">
 

@@ -1,4 +1,4 @@
-# How to connect ibl.ai to GitHub
+# How to connect GitHub to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/github.png" alt="GitHub logo" width="56" height="56">
 

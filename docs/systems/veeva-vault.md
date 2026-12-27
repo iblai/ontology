@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Veeva Vault
+# How to connect Veeva Vault to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/veeva-vault.png" alt="Veeva Vault logo" width="56" height="56">
 

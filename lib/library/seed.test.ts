@@ -225,7 +225,7 @@ describe("the how-to pages", () => {
 
   it("gives a system with notes and no definition a page that says why", () => {
     const page = pageOf("acme-sis", null, notes);
-    expect(page).toContain("# How to connect ibl.ai to Acme SIS");
+    expect(page).toContain("# Acme SIS and ibl.ai: not built yet, and why");
     expect(page).toContain("has no ready-made tools yet");
     expect(page).not.toContain("## Seed it into a deployment");
   });

@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Confluence Cloud
+# How to connect Confluence Cloud to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/confluence.png" alt="Confluence Cloud logo" width="56" height="56">
 

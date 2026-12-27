@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Microsoft Defender & Sentinel
+# How to connect Microsoft Defender & Sentinel to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/microsoft-security.png" alt="Microsoft Defender & Sentinel logo" width="56" height="56">
 

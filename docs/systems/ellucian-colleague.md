@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Ellucian Colleague
+# How to connect Ellucian Colleague to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/ellucian-colleague.png" alt="Ellucian Colleague logo" width="56" height="56">
 

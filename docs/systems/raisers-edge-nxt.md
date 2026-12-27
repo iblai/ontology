@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Blackbaud Raiser's Edge NXT
+# How to connect Blackbaud Raiser's Edge NXT to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/raisers-edge-nxt.png" alt="Blackbaud Raiser's Edge NXT logo" width="56" height="56">
 

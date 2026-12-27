@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Infor CloudSuite (ION API Gateway)
+# Infor CloudSuite (ION API Gateway) and ibl.ai: not built yet, and why
 
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 

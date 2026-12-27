@@ -1,4 +1,4 @@
-# How to connect ibl.ai to QuickBooks Online
+# How to connect QuickBooks Online to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/quickbooks-online.png" alt="QuickBooks Online logo" width="56" height="56">
 

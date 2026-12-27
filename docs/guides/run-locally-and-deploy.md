@@ -45,7 +45,7 @@ with Docker (four blocks) or without it (five). With Docker, from the checkout:
 
 ```bash
 tee deploy/.env <<EOF
-ONTOLOGY_PLATFORM=example-university
+ONTOLOGY_PLATFORM=example-company
 COMPOSE_PROFILES=all-in-one
 ONTOLOGY_LOCAL_ROOT=$HOME
 EOF
@@ -124,7 +124,7 @@ read -rs ONTOLOGY_TOKEN && export ONTOLOGY_TOKEN     # paste the key, press Ente
 List the tools, then call one (here on the seeded `government` server):
 
 ```bash
-URL=http://localhost:3000/example-university/government/mcp
+URL=http://localhost:3000/example-company/government/mcp
 
 curl -sS -X POST "$URL" \
   -H "Authorization: Api-Token $ONTOLOGY_TOKEN" \
@@ -152,7 +152,7 @@ Any client that can send the header reaches the local server. The shortest is Cl
 
 ```bash
 claude mcp add --transport http government \
-  http://localhost:3000/example-university/government/mcp \
+  http://localhost:3000/example-company/government/mcp \
   --header "Authorization: Api-Token $ONTOLOGY_TOKEN"
 ```
 
@@ -178,13 +178,13 @@ Each begins the same way, with the platform and the host name:
 ```bash
 sudo mkdir -p /opt/iblai-ontology
 sudo tee /opt/iblai-ontology/.env <<'EOF'
-ONTOLOGY_PLATFORM=example-university
-ONTOLOGY_HOST=ontology.example.edu
+ONTOLOGY_PLATFORM=example-company
+ONTOLOGY_HOST=ontology.example.com
 EOF
 sudo chmod 600 /opt/iblai-ontology/.env
 ```
 
-and ends with the same check, then the sign-in at `https://ontology.example.edu/`:
+and ends with the same check, then the sign-in at `https://ontology.example.com/`:
 
 ```bash
 curl -fsS --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:3000/api/host/health; echo
@@ -228,7 +228,7 @@ sudo docker compose logs ontology | grep '\[seed\]'
 Add `ONTOLOGY_SEED_WRITES=1` for the server to carry each system's writes as well as its reads.
 The detail, and what each line of the log means: [docs/sectors](../sectors/README.md#seeding-at-install).
 
-Then repeat the checks of step 4 against `https://ontology.example.edu/<platform>/<server>/mcp`,
+Then repeat the checks of step 4 against `https://ontology.example.com/<platform>/<server>/mcp`,
 from another machine, with a key issued on that server.
 
 `scripts/seed.mjs` can seed a running deployment from outside instead. It needs the session token

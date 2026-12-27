@@ -304,6 +304,12 @@ itself, as four tools, all of them reads.
 2. Pick a folder or a file.
 3. **Connect & Expose**.
 
+![The Filesystem form: the local:// address and the file picker open on the shared folder](screenshots/filesystem-add.png)
+
+![The four tools the filesystem adds to a server](screenshots/filesystem-tools.png)
+
+![The Playground searching the folder for a word](screenshots/filesystem-playground-search.png)
+
 Each filesystem becomes one toolset, `<name>-files`, ticked by default when a server is built. The
 name is lowercase letters, digits and `-`, starting with a letter, 53 characters at most. A role
 that reaches every read toolset reaches it too. Its four tools:

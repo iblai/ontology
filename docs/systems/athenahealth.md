@@ -1,4 +1,4 @@
-# How to connect ibl.ai to athenahealth athenaOne
+# How to connect athenahealth athenaOne to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/athenahealth.png" alt="athenahealth athenaOne logo" width="56" height="56">
 

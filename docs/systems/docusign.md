@@ -1,4 +1,4 @@
-# How to connect ibl.ai to DocuSign eSignature
+# How to connect DocuSign eSignature to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/docusign.png" alt="DocuSign eSignature logo" width="56" height="56">
 

@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Square
+# How to connect Square to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/square.png" alt="Square logo" width="56" height="56">
 

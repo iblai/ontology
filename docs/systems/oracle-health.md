@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Oracle Health Millennium
+# How to connect Oracle Health Millennium to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/oracle-health.png" alt="Oracle Health Millennium logo" width="56" height="56">
 

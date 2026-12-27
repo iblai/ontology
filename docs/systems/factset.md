@@ -1,4 +1,4 @@
-# How to connect ibl.ai to FactSet
+# How to connect FactSet to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/factset.png" alt="FactSet logo" width="56" height="56">
 

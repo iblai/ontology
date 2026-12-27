@@ -2,7 +2,7 @@
 
 ibl.ai/ontology can serve a folder on your own server as MCP tools. An agent on os.ibl.ai, or Claude, ChatGPT, Gemini, Copilot or Grok through the same MCP address, can then list the folder, find a file by name, search the text inside the files and read the part it needs. Nothing is copied off the server, nothing is indexed anywhere else, and no tool can write, move or delete.
 
-This page walks through one worked example, a folder of campus documents, from the folders on disk to an agent's answer. Then it sets out every security rule and limit, and how each was tested.
+The folder can hold anything that is text: policies, handbooks, contracts, runbooks, exports, source code. This page walks through one worked example, a folder of company documents, from the folders on disk to an agent's answer. Then it sets out every security rule and limit, and how each was tested.
 
 ## What does a filesystem give an agent?
 
@@ -15,6 +15,8 @@ One filesystem is one folder (or one file). It becomes one toolset named `<name>
 | `<name>_find_files(query, path?)`         | Files and folders whose name contains `query`, through every folder below            | 200 names                                           |
 | `<name>_search_files(query, path?)`       | Lines of text files that contain `query`, with the file's path and the line's number | 100 lines, 10 per file, first mebibyte of each file |
 
+![The four tools one filesystem adds, as the server builder lists them: list_files, read_file, find_files and search_files](screenshots/filesystem-tools.png)
+
 An agent usually chains them: search for a phrase, then read the file around the line that matched. A path that find or search answers is one `read_file` takes as it is.
 
 ## What does the example folder look like?
@@ -23,25 +25,25 @@ The example assumes a Docker install, where the one folder the server may read i
 
 ```text
 /opt/iblai-ontology/files/
-└── campus-docs/
+└── company-docs/
     ├── handbooks/
-    │   └── student-handbook.md
+    │   └── employee-handbook.md
     ├── policies/
     │   └── 2026/
-    │       ├── probation.txt
-    │       └── refund-policy.txt
-    ├── catalog/
-    │   ├── courses.csv
-    │   └── logo.bin              (binary: listed, never read or searched)
+    │       ├── leave-policy.txt
+    │       └── expense-policy.txt
+    ├── reports/
+    │   ├── vendors.csv
+    │   └── chart.bin             (binary: listed, never read or searched)
     ├── .hidden-notes.txt         (dot name: never listed, found, searched or read)
     ├── .private/.env             (dot folder: the same)
     └── hosts-link -> /etc/hosts  (link: never followed)
 ```
 
 ```bash
-sudo mkdir -p /opt/iblai-ontology/files/campus-docs
-sudo cp -r ./campus-docs/. /opt/iblai-ontology/files/campus-docs/
-sudo chown -R 1000:1000 /opt/iblai-ontology/files/campus-docs
+sudo mkdir -p /opt/iblai-ontology/files/company-docs
+sudo cp -r ./company-docs/. /opt/iblai-ontology/files/company-docs/
+sudo chown -R 1000:1000 /opt/iblai-ontology/files/company-docs
 ```
 
 The server runs as uid 1000 in Docker, so the files must be readable by it. Where the root is on each kind of install:
@@ -54,21 +56,49 @@ The server runs as uid 1000 in Docker, so the files must be readable by it. Wher
 
 Set `ONTOLOGY_LOCAL_ROOT` to the narrowest folder that holds what you mean to share. `/` is refused.
 
+## How do I configure it?
+
+There are three settings in all, and only the first is on the server:
+
+| Setting                          | Where                                                                                     | What it does                                                                                                     |
+| -------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `ONTOLOGY_LOCAL_ROOT`            | The server's environment (`deploy/.env` in Docker, the service's environment from source) | The one folder below which filesystems may be added. Changing it needs a restart.                                |
+| `ONTOLOGY_PLATFORM`              | The same file                                                                             | Filesystems need a server that serves one platform, so this must be set.                                         |
+| The filesystem's folder and name | The console, **Systems → Filesystem**                                                     | Which folder below the root is shared, and what its tools are called. Add as many as you need, one per audience. |
+
+In Docker the root on the host is mounted read-only into the container; this is the line in `deploy/.env`:
+
+```bash
+ONTOLOGY_LOCAL_ROOT=/opt/iblai-ontology/files
+```
+
+To share a second folder later, put it under the same root and add another filesystem in the console; no restart is needed. To stop sharing one, remove the filesystem under **Systems**, and its tools leave every server that carried them.
+
 ## How do I add the folder in the console?
 
-1. Open **Systems** and click **Filesystem** in the catalog. The form shows `local://` and a file picker that starts at the root above.
-2. Pick `campus-docs`. The address becomes `local:///opt/iblai-ontology/files/campus-docs`.
-3. Name it `campus-docs` and click **Connect & Expose**.
+![The catalog under Systems, with a tile for each kind of system](screenshots/catalog-logos.png)
 
-![The Filesystem form under Systems: the local:// address and the file picker open on the shared folder, showing campus-docs](screenshots/filesystem-add.png)
+1. Open **Systems** and click **Filesystem** in the catalog. The form shows `local://` and a file picker that starts at the root above.
+2. Pick `company-docs`. The address becomes `local:///opt/iblai-ontology/files/company-docs`.
+3. Name it `company-docs` and click **Connect & Expose**.
+
+![The Filesystem form under Systems: the local:// address and the file picker open on the shared folder, showing company-docs](screenshots/filesystem-add.png)
+
+![The picker inside company-docs: handbooks, policies and reports, and nothing hidden](screenshots/filesystem-picker.png)
 
 The picker shows only what can be shared: the hidden file, the hidden folder and the link in the example are not in it.
 
-The name is lowercase letters, digits and `-`, starting with a letter. It names the toolset (`campus-docs-files`) and prefixes the tools (`campus_docs_list_files`, and so on).
+The name is lowercase letters, digits and `-`, starting with a letter. It names the toolset (`company-docs-files`) and prefixes the tools (`company_docs_list_files`, and so on).
 
-4. The console opens **New MCP Server** (under **MCP Gateway**) with `campus-docs-files` and its four tools already ticked. Name the server, untick any toolset it should not carry, and click **Deploy**. The example server is named `campus-files` and carries the filesystem alone.
+4. The console opens **New MCP Server** (under **MCP Gateway**) with `company-docs-files` and its four tools already ticked. Name the server, untick any toolset it should not carry, and click **Deploy**. The example server is named `company-files` and carries the filesystem alone.
 
-![The deployed campus-files server: its MCP address, four tools in one toolset, and the Connect tab's snippets](screenshots/filesystem-server.png)
+![The deployed company-files server: its MCP address, four tools in one toolset, and the Connect tab's snippets](screenshots/filesystem-server.png)
+
+5. Try it before any agent does: the server's **Playground** tab runs a tool with your own session.
+
+![The Playground listing the top of the folder with company_docs_list_files](screenshots/filesystem-playground-list.png)
+
+![The Playground searching the files for the word approval and answering the lines that hold it](screenshots/filesystem-playground-search.png)
 
 A filesystem can also be one file: pick the file instead of a folder, and the four tools answer for that file alone.
 
@@ -79,19 +109,19 @@ Every example below is a real call to the example folder through the server's MC
 **Find a file by name.** The query is plain text and matches whatever its case:
 
 ```json
-{ "name": "campus_docs_find_files", "arguments": { "query": "refund" } }
+{ "name": "company_docs_find_files", "arguments": { "query": "expense" } }
 ```
 
 ```json
 {
   "path": "",
-  "query": "refund",
+  "query": "expense",
   "matches": [
     {
-      "path": "policies/2026/refund-policy.txt",
+      "path": "policies/2026/expense-policy.txt",
       "type": "file",
-      "size": 168,
-      "modified": "2026-12-27T12:12:18.170Z"
+      "size": 208,
+      "modified": "2026-12-27T12:47:36.937Z"
     }
   ],
   "truncated": false
@@ -101,20 +131,29 @@ Every example below is a real call to the example folder through the server's MC
 **Search the text inside the files.** Hidden files and the binary are passed over, and the link is not followed:
 
 ```json
-{ "name": "campus_docs_search_files", "arguments": { "query": "probation" } }
+{ "name": "company_docs_search_files", "arguments": { "query": "approval" } }
 ```
 
 ```json
 {
   "path": "",
-  "query": "probation",
+  "query": "approval",
   "matches": [
     {
-      "path": "handbooks/student-handbook.md",
+      "path": "handbooks/employee-handbook.md",
       "line": 5,
-      "text": "A student below 2.0 is placed on academic probation for one term."
+      "text": "Any expense above 500 dollars needs manager approval before the purchase."
     },
-    { "path": "policies/2026/probation.txt", "line": 1, "text": "Academic Probation procedure" }
+    {
+      "path": "policies/2026/expense-policy.txt",
+      "line": 5,
+      "text": "Approval: a manager approves every claim above 500 dollars."
+    },
+    {
+      "path": "policies/2026/leave-policy.txt",
+      "line": 3,
+      "text": "2. Manager approval is needed within five working days."
+    }
   ],
   "files": 4,
   "truncated": false
@@ -126,7 +165,7 @@ Every example below is a real call to the example folder through the server's MC
 **Read the file that matched:**
 
 ```json
-{ "name": "campus_docs_read_file", "arguments": { "path": "policies/2026/refund-policy.txt" } }
+{ "name": "company_docs_read_file", "arguments": { "path": "policies/2026/expense-policy.txt" } }
 ```
 
 The answer carries `text`, the file's `size`, the `offset` read from and `next`, which is `null` at the end of the file or the offset to ask for next.
@@ -134,13 +173,13 @@ The answer carries `text`, the file's `size`, the `offset` read from and `next`,
 **List a folder:**
 
 ```json
-{ "name": "campus_docs_list_files", "arguments": { "path": "policies/2026" } }
+{ "name": "company_docs_list_files", "arguments": { "path": "policies/2026" } }
 ```
 
 **What a refusal looks like.** Asking to leave the folder is an error the agent can read, never a file:
 
 ```json
-{ "name": "campus_docs_search_files", "arguments": { "query": "root", "path": "../.." } }
+{ "name": "company_docs_search_files", "arguments": { "query": "root", "path": "../.." } }
 ```
 
 ```text
@@ -155,7 +194,7 @@ The filesystem's tools are part of an ordinary ontology MCP server, so every cli
 - [Claude](connect-claude.md), [ChatGPT](connect-chatgpt.md), [Gemini](connect-gemini.md), [Copilot](connect-copilot.md), [Grok](connect-grok.md)
 - A coding agent on the same machine: [opencode](connect-opencode.md)
 
-To keep one agent to the files alone, give its API key only the `campus-docs-files` toolset ([permissions](permissions.md)), or send the header `x-ontology-toolsets: campus-docs-files`.
+To keep one agent to the files alone, give its API key only the `company-docs-files` toolset ([permissions](permissions.md)), or send the header `x-ontology-toolsets: company-docs-files`.
 
 ## What are the security rules?
 
@@ -203,7 +242,7 @@ When an answer says `truncated`, the agent should narrow `path` or lengthen `que
 
 ## What does it not do?
 
-- PDF, Word, Excel and images are not read: text files only (`.txt`, `.md`, `.csv`, `.json`, source code and the like).
+- PDF, Word, Excel and images are not read yet: text files only (`.txt`, `.md`, `.csv`, `.json`, source code and the like). A PDF, a `.docx` and an `.xlsx` are not text on disk: a PDF is compressed page drawings, and the two Office formats are zip archives of XML. Reading them means running a parser over a file someone else wrote, which is the riskiest thing a file tool can do, so it is not done by default. Until it is built in, convert them to text beside the originals (for example `pdftotext report.pdf report.txt`, or save a sheet as `.csv`) and the tools read the result.
 - No patterns or regular expressions, no fuzzy matching, no ranking: a find or search is a plain, case-blind "contains".
 - No writing of any kind.
 - No remote disks by address (S3, SharePoint, Google Drive): those are separate systems, such as the SharePoint, OneDrive and Google Drive tiles. A network drive mounted under the root is read like any folder.

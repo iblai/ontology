@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Esri ArcGIS
+# How to connect Esri ArcGIS to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/esri-arcgis.png" alt="Esri ArcGIS logo" width="56" height="56">
 

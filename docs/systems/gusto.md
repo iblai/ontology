@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Gusto
+# How to connect Gusto to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/gusto.png" alt="Gusto logo" width="56" height="56">
 

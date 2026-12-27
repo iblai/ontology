@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Canvas LMS
+# How to connect Canvas LMS to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/canvas.svg" alt="Canvas LMS logo" width="56" height="56">
 

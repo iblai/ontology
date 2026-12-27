@@ -1,4 +1,4 @@
-# How to connect ibl.ai to CrowdStrike Falcon
+# How to connect CrowdStrike Falcon to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/crowdstrike-falcon.png" alt="CrowdStrike Falcon logo" width="56" height="56">
 

@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Clever
+# How to connect Clever to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/clever.svg" alt="Clever logo" width="56" height="56">
 

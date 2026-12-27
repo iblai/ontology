@@ -1,4 +1,4 @@
-# How to connect ibl.ai to ClinicalTrials.gov
+# How to connect ClinicalTrials.gov to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/clinicaltrials-gov.png" alt="ClinicalTrials.gov logo" width="56" height="56">
 

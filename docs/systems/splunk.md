@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Splunk
+# How to connect Splunk to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/splunk.png" alt="Splunk logo" width="56" height="56">
 

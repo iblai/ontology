@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Blackboard Learn
+# How to connect Blackboard Learn to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/blackboard.svg" alt="Blackboard Learn logo" width="56" height="56">
 

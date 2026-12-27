@@ -1,4 +1,4 @@
-# How to connect ibl.ai to PubMed (NCBI E-utilities)
+# How to connect PubMed (NCBI E-utilities) to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/pubmed.png" alt="PubMed (NCBI E-utilities) logo" width="56" height="56">
 

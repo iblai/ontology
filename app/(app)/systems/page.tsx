@@ -389,9 +389,7 @@ export default function SystemsPage() {
                   <div
                     className={cn("flex items-center justify-between", !connectedHidden && "mb-2")}
                   >
-                    <h3 className="text-sm font-semibold text-gray-900">
-                      Connected to Institution
-                    </h3>
+                    <h3 className="text-sm font-semibold text-gray-900">Connected systems</h3>
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-gray-600">
                         {data.systems.length} databases · {data.apis.length} API

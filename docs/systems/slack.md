@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Slack
+# How to connect Slack to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/slack.png" alt="Slack logo" width="56" height="56">
 

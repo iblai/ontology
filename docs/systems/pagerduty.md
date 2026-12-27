@@ -1,4 +1,4 @@
-# How to connect ibl.ai to PagerDuty
+# How to connect PagerDuty to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/pagerduty.png" alt="PagerDuty logo" width="56" height="56">
 

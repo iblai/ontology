@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Medidata Rave EDC
+# How to connect Medidata Rave EDC to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/medidata-rave.png" alt="Medidata Rave EDC logo" width="56" height="56">
 

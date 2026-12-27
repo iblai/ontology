@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Skyward SMS 2.0
+# How to connect Skyward SMS 2.0 to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/skyward.png" alt="Skyward SMS 2.0 logo" width="56" height="56">
 

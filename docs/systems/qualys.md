@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Qualys VMDR
+# How to connect Qualys VMDR to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/qualys.png" alt="Qualys VMDR logo" width="56" height="56">
 

@@ -55,7 +55,7 @@ Connect the systems you already run, dissect them into business terms and relati
 | Why                                | What it means                                                                                                                                                                                                                   |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🔓 **Your code, your data**        | MIT-licensed and built from this source on your own server. The ontology, the database passwords and the MCP servers stay in your network, and ibl.ai/ontology keeps no database of its own.                                    |
-| 🧭 **One ontology, every system**  | SQL connections and HTTP API connections become one set of business terms and relationships: a Student is the same Student in the SIS, the LMS and the CRM.                                                                     |
+| 🧭 **One ontology, every system**  | SQL connections and HTTP API connections become one set of business terms and relationships: a Customer is the same Customer in the CRM, the billing system and the help desk.                                                  |
 | ✅ **People certify, agents call** | The engine suggests terms, joins and metrics, and a person certifies them. A certified term becomes a tool with a fixed definition and fixed SQL, so an agent picks the right one and cannot widen it.                          |
 | 🤖 **Any agent, over MCP**         | ibl.ai agents, Claude, Codex, Cursor or your own code call the same endpoint, and each caller sees only the toolsets its grant reaches.                                                                                         |
 | 🏢 **Enterprise-ready**            | Read-only SQL connections, ibl.ai SSO and RBAC, Microsoft Entra ID, Google and custom OIDC, allowed origins and hosts, API keys limited to toolsets, rate limits, and a log of every call and every refusal.                    |
@@ -242,6 +242,15 @@ Universities, enterprises, and government agencies build on ibl.ai — deploying
 
 ---
 
+### Ready-made systems and files
+
+<table>
+<tr>
+<td width="50%"><img src="docs/guides/screenshots/catalog-logos.png" alt="The catalog of ready-made systems"><br><sub><b>Ready-made systems</b> — pick a vendor's tile and its tools are filled in (<a href="docs/systems/README.md">every system</a>)</sub></td>
+<td width="50%"><img src="docs/guides/screenshots/filesystem-server.png" alt="A server that serves a folder of files"><br><sub><b>Files</b> — a folder on your server as four read-only tools (<a href="docs/guides/filesystem-mcp.md">how</a>)</sub></td>
+</tr>
+</table>
+
 ## Quick Start
 
 This runs ibl.ai/ontology in **demo mode**: sample data, with no ibl.ai account and no engine.
@@ -334,8 +343,8 @@ install points there by default. A self-hosted platform is under [Advanced](#adv
    platform:
 
    ```bash
-   ONTOLOGY_PLATFORM=example-university
-   ONTOLOGY_HOST=ontology.example.edu
+   ONTOLOGY_PLATFORM=example-company
+   ONTOLOGY_HOST=ontology.example.com
    ```
 
    ibl.ai/ontology is built on the server from this repository and run by systemd
@@ -577,7 +586,11 @@ More: [permissions](docs/guides/permissions.md).
 Yes, text files. A Filesystem connection serves one folder or file under `ONTOLOGY_LOCAL_ROOT` as
 four tools, all reads: list a folder, read a file, find files by name and search the text inside
 them. Files whose name starts with a dot are
-never read, and PDF, Office files and images are not read at all.
+never read, and PDF, Office files and images are not read yet: convert them to text first.
+
+<img src="docs/guides/screenshots/filesystem-tools.png" alt="The four tools a filesystem adds: list_files, read_file, find_files and search_files" width="720">
+
+<img src="docs/guides/screenshots/filesystem-playground-search.png" alt="The Playground searching a shared folder for a word and answering the lines that hold it" width="820">
 
 More: [serving a folder of files over MCP](docs/guides/filesystem-mcp.md), a worked example with every
 security rule and limit, and [connect data sources](docs/guides/connect-data-sources.md#adding-a-filesystem).

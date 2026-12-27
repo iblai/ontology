@@ -1,4 +1,4 @@
-# How to connect ibl.ai to 1EdTech Edu-API
+# How to connect 1EdTech Edu-API to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/edu-api.png" alt="1EdTech Edu-API logo" width="56" height="56">
 

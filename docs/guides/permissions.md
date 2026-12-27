@@ -149,7 +149,7 @@ read-only role. Writes happen only through **Actions**, tools you add deliberate
   are also passed to the runtime. Native clients (Claude Desktop, Codex CLI) send no `Origin` and
   are unaffected. The console's own origin is there from the start, for the Playground.
 - **Allowed Hosts**: the DNS names the server answers to: the platform's server's host name
-  (`ontology.university.edu`), or `*.university.edu` for every name under
+  (`ontology.example.com`), or `*.example.com` for every name under
   one, or `*` for any. Checked by the gateway; the exact
   names are also passed to the runtime. Blocks DNS rebinding. A refused host is written to the
   server's Runtime Log.

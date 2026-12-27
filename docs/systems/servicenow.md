@@ -1,4 +1,4 @@
-# How to connect ibl.ai to ServiceNow
+# How to connect ServiceNow to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/servicenow.png" alt="ServiceNow logo" width="56" height="56">
 

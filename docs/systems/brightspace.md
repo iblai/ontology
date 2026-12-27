@@ -1,4 +1,4 @@
-# How to connect ibl.ai to D2L Brightspace
+# How to connect D2L Brightspace to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/brightspace.png" alt="D2L Brightspace logo" width="56" height="56">
 

@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Oracle NetSuite
+# How to connect Oracle NetSuite to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/oracle-netsuite.png" alt="Oracle NetSuite logo" width="56" height="56">
 

@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Elastic Security
+# How to connect Elastic Security to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/elastic-security.png" alt="Elastic Security logo" width="56" height="56">
 

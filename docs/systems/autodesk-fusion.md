@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Autodesk Fusion
+# How to connect Autodesk Fusion to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/autodesk-fusion.png" alt="Autodesk Fusion logo" width="56" height="56">
 

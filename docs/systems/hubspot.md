@@ -1,4 +1,4 @@
-# How to connect ibl.ai to HubSpot CRM
+# How to connect HubSpot CRM to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/hubspot.png" alt="HubSpot CRM logo" width="56" height="56">
 

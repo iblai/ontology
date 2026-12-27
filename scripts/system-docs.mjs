@@ -331,7 +331,13 @@ export function clientsSection(api, shots = {}) {
 /** One system's how-to. `api` is null when the system has notes and no definition. */
 export function pageOf(id, api, notes, shots = {}) {
   const name = api?.name ?? notes.title ?? id;
-  const out = [`# How to connect ibl.ai to ${name}`, ""];
+  // A system with no tools yet gets a title that does not promise a connection.
+  const out = [
+    api
+      ? `# How to connect ${name} to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai`
+      : `# ${name} and ibl.ai: not built yet, and why`,
+    "",
+  ];
   if (mark(id, name, 56)) out.push(mark(id, name, 56), "");
   out.push(
     "<!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->",

@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Everlaw
+# How to connect Everlaw to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/everlaw.png" alt="Everlaw logo" width="56" height="56">
 

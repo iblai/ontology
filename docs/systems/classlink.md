@@ -1,4 +1,4 @@
-# How to connect ibl.ai to ClassLink Roster Server
+# How to connect ClassLink Roster Server to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/classlink.png" alt="ClassLink Roster Server logo" width="56" height="56">
 

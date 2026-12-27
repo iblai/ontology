@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Rapid7 InsightVM
+# How to connect Rapid7 InsightVM to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/rapid7.png" alt="Rapid7 InsightVM logo" width="56" height="56">
 

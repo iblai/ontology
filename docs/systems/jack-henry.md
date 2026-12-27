@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Jack Henry Banno
+# How to connect Jack Henry Banno to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/jack-henry.png" alt="Jack Henry Banno logo" width="56" height="56">
 

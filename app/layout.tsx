@@ -7,7 +7,7 @@ const openSans = Open_Sans({ subsets: ["latin"], variable: "--font-open-sans" })
 
 export const metadata: Metadata = {
   title: "Ontology · ibl.ai",
-  description: "One ontology of the institution, exposed to agents over MCP.",
+  description: "One ontology of the organization, exposed to agents over MCP.",
 };
 
 export const viewport: Viewport = {

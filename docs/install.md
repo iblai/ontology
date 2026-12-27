@@ -32,10 +32,10 @@ step of it.
 
 - **An Ubuntu server**: 22.04, 24.04 or 26.04 on x86-64, with 4 GB of memory and 15 GB free, and
   a user who can `sudo`. A fresh one is best.
-- **A host name** that points to the server, such as `ontology.example.edu`, with ports 80 and
+- **A host name** that points to the server, such as `ontology.example.com`, with ports 80 and
   443 open to the internet. Create the DNS record first: the certificate cannot be issued until
   the name resolves to the server.
-- **Your ibl.ai platform key**, such as `example-university`, and an administrator of that
+- **Your ibl.ai platform key**, such as `example-company`, and an administrator of that
   platform. Check [login.iblai.app/me](https://login.iblai.app/me) for this info.
 
 Paste each block into a terminal on the server and press Enter. Only the first one needs your
@@ -43,14 +43,14 @@ values.
 
 ## 1. Name the platform and the host
 
-Replace `example-university` and `ontology.example.edu` with yours, and allow 80 and 443 ports via `ufw`. Run this block once: a second
+Replace `example-company` and `ontology.example.com` with yours, and allow 80 and 443 ports via `ufw`. Run this block once: a second
 run writes the file anew.
 
 ```bash
 sudo mkdir -p /opt/iblai-ontology
 sudo tee /opt/iblai-ontology/.env <<'EOF'
-ONTOLOGY_PLATFORM=example-university
-ONTOLOGY_HOST=ontology.example.edu
+ONTOLOGY_PLATFORM=example-company
+ONTOLOGY_HOST=ontology.example.com
 EOF
 sudo chmod 600 /opt/iblai-ontology/.env
 command -v ufw >/dev/null 2>&1 && {
@@ -110,7 +110,7 @@ last line prints `{"ok":true}` once ibl.ai/ontology is up.
 
 ## 5. Let people sign in
 
-Open `https://ontology.example.edu/` (your host) and sign in with your ibl.ai account on that platform.
+Open `https://ontology.example.com/` (your host) and sign in with your ibl.ai account on that platform.
 
 ## If a step fails
 

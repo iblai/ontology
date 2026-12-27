@@ -1,4 +1,4 @@
-# How to connect ibl.ai to USAspending.gov
+# How to connect USAspending.gov to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/usaspending.png" alt="USAspending.gov logo" width="56" height="56">
 

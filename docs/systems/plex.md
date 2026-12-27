@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Plex Smart Manufacturing
+# How to connect Plex Smart Manufacturing to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 

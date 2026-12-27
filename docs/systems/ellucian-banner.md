@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Ellucian Banner
+# How to connect Ellucian Banner to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/ellucian-banner.png" alt="Ellucian Banner logo" width="56" height="56">
 

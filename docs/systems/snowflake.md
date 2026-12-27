@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Snowflake
+# How to connect Snowflake to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/snowflake.png" alt="Snowflake logo" width="56" height="56">
 

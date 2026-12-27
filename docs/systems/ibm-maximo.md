@@ -1,4 +1,4 @@
-# How to connect ibl.ai to IBM Maximo
+# How to connect IBM Maximo to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/ibm-maximo.png" alt="IBM Maximo logo" width="56" height="56">
 

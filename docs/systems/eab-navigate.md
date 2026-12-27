@@ -1,4 +1,4 @@
-# How to connect ibl.ai to EAB Navigate360
+# EAB Navigate360 and ibl.ai: not built yet, and why
 
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 

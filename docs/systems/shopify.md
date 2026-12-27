@@ -1,4 +1,4 @@
-# How to connect ibl.ai to Shopify
+# How to connect Shopify to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <img src="../../public/logos/shopify.png" alt="Shopify logo" width="56" height="56">
 

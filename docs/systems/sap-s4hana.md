@@ -1,4 +1,4 @@
-# How to connect ibl.ai to SAP S/4HANA Cloud
+# How to connect SAP S/4HANA Cloud to Claude, ChatGPT, Gemini, Copilot and Grok with ibl.ai
 
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 
