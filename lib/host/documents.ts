@@ -2,8 +2,11 @@
 // filesystem tools. The parsing is done by lib/host/extract-worker.mjs in a worker thread that
 // has a memory ceiling, no environment and no file of its own to open; a file that takes too
 // long ends the worker. One document at a time, so hostile files cannot add up.
+//
+// Pictures inside a PDF are read with Tesseract when a tool reads the file (not while a search
+// walks a folder: that would spend the search's seconds on one scan). ONTOLOGY_OCR=0 turns it off.
 
-import { constants } from "node:fs";
+import { constants, existsSync } from "node:fs";
 import { open } from "node:fs/promises";
 import path from "node:path";
 import { Worker } from "node:worker_threads";
@@ -28,6 +31,8 @@ const KINDS: Record<string, DocumentKind> = {
 
 export const DOCUMENT_MAX = 33554432; // bytes of a document on disk; a larger one is refused
 export const DOCUMENT_MS = 10000; // one document's parsing
+export const OCR_MS = 30000; // more, for the pictures in one PDF: no new picture starts after it
+const OCR_GRACE_MS = 20000; // for the picture being read when OCR_MS ran out
 const TEXT_BYTES = 4194304; // bytes of text one document answers
 const CACHE_BYTES = 67108864; // text kept for files that have not changed
 const IDLE_MS = 30000; // an idle worker is ended
@@ -43,6 +48,19 @@ const workerFile = () =>
 const pdfjsDir = () =>
   process.env.ONTOLOGY_PDFJS ||
   path.join(/* turbopackIgnore: true */ process.cwd(), "node_modules", "pdfjs-dist");
+
+/** Where Tesseract and its language file are, or null when pictures are not read. */
+function ocrFiles(): { core: string; data: string } | null {
+  if (process.env.ONTOLOGY_OCR === "0") return null;
+  const modules = path.join(/* turbopackIgnore: true */ process.cwd(), "node_modules");
+  const core = process.env.ONTOLOGY_TESSERACT || path.join(modules, "tesseract.js-core");
+  const data =
+    process.env.ONTOLOGY_OCR_DATA ||
+    path.join(modules, "@tesseract.js-data", "eng", "4.0.0_best_int", "eng.traineddata.gz");
+  return existsSync(path.join(core, "tesseract-core-lstm.js")) && existsSync(data)
+    ? { core, data }
+    : null;
+}
 
 type Reply = { id: number; text?: string; truncated?: boolean; error?: string };
 type Job = { resolve: (reply: Reply) => void; reject: (error: Error) => void };
@@ -63,7 +81,7 @@ function ended(error: Error) {
 function started(): Worker {
   if (worker) return worker;
   const made = new Worker(workerFile(), {
-    workerData: { extractor: true, pdfjs: pdfjsDir() },
+    workerData: { extractor: true, pdfjs: pdfjsDir(), ocr: ocrFiles() },
     env: {}, // nothing of the server's environment
     execArgv: [],
     stdout: true, // a parser's own chatter is not the server's log
@@ -88,7 +106,7 @@ function started(): Worker {
   return made;
 }
 
-function parsed(kind: DocumentKind, bytes: Buffer, ms: number): Promise<Reply> {
+function parsed(kind: DocumentKind, bytes: Buffer, ms: number, ocrMs = 0): Promise<Reply> {
   const run = () =>
     new Promise<Reply>((resolve, reject) => {
       if (idle) clearTimeout(idle);
@@ -112,7 +130,7 @@ function parsed(kind: DocumentKind, bytes: Buffer, ms: number): Promise<Reply> {
       };
       // A copy with its own memory, handed over rather than shared.
       const copy = new Uint8Array(bytes);
-      thread.postMessage({ id: ++ids, kind, bytes: copy }, [copy.buffer]);
+      thread.postMessage({ id: ++ids, kind, bytes: copy, ocrMs }, [copy.buffer]);
     }).finally(() => {
       idle = setTimeout(() => {
         const thread = worker;
@@ -126,7 +144,14 @@ function parsed(kind: DocumentKind, bytes: Buffer, ms: number): Promise<Reply> {
   return next;
 }
 
-type Kept = { stamp: string; value?: DocumentText; error?: string; bytes: number };
+// `unread` marks text kept from a search, with a PDF's pictures still unread: a read does better.
+type Kept = {
+  stamp: string;
+  value?: DocumentText;
+  error?: string;
+  bytes: number;
+  unread?: boolean;
+};
 const kept = new Map<string, Kept>(); // by real path, oldest first
 let keptBytes = 0;
 
@@ -147,9 +172,13 @@ function keep(real: string, entry: Kept) {
  * The text of the document at `real`, a path the caller has already confined. The last name is
  * never followed as a link. Throws an Error whose message finishes the sentence "<path> …".
  */
-export async function documentText(real: string, ms = DOCUMENT_MS): Promise<DocumentText> {
+export async function documentText(real: string, ms?: number): Promise<DocumentText> {
   const kind = documentKind(real);
   if (kind === null) throw new Error("is not a document.");
+  // A read (no `ms`) reads the pictures in a PDF too; a search's short patience does not.
+  const pictures = ms === undefined && kind === "pdf" && ocrFiles() !== null;
+  const patience = ms ?? DOCUMENT_MS;
+  const unread = ms !== undefined && kind === "pdf" && ocrFiles() !== null;
   const handle = await open(real, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW);
   let bytes: Buffer;
   let stamp: string;
@@ -161,7 +190,7 @@ export async function documentText(real: string, ms = DOCUMENT_MS): Promise<Docu
     }
     stamp = `${info.ino}:${info.size}:${info.mtimeMs}`;
     const had = kept.get(real);
-    if (had && had.stamp === stamp) {
+    if (had && had.stamp === stamp && !(had.unread && pictures)) {
       if (had.value) return had.value;
       throw new Error(had.error ?? "could not be read.");
     }
@@ -173,11 +202,17 @@ export async function documentText(real: string, ms = DOCUMENT_MS): Promise<Docu
   }
   let reply: Reply;
   try {
-    reply = await parsed(kind, bytes, ms);
+    reply = pictures
+      ? await parsed(kind, bytes, patience + OCR_MS + OCR_GRACE_MS, OCR_MS).catch(async () => ({
+          // Its pictures could not be read in time: the text of its pages still can be.
+          ...(await parsed(kind, bytes, patience)),
+          truncated: true,
+        }))
+      : await parsed(kind, bytes, patience);
   } catch (error) {
     // A file that was slow or too big once is not tried again until it changes. A search's
     // shorter patience does not count: a read may still have the time.
-    if (ms >= DOCUMENT_MS) keep(real, { stamp, error: (error as Error).message, bytes: 256 });
+    if (patience >= DOCUMENT_MS) keep(real, { stamp, error: (error as Error).message, bytes: 256 });
     throw error;
   }
   if (reply.error !== undefined || reply.text === undefined) {
@@ -192,7 +227,7 @@ export async function documentText(real: string, ms = DOCUMENT_MS): Promise<Docu
     truncated = true;
   }
   const value = { text, truncated, format: path.extname(real).slice(1).toLowerCase() };
-  keep(real, { stamp, value, bytes: text.length + 256 });
+  keep(real, { stamp, value, bytes: text.length + 256, unread });
   return value;
 }
 

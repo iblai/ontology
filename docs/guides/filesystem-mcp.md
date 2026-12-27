@@ -28,6 +28,7 @@ The example assumes a Docker install, where the one folder the server may read i
 └── company-docs/
     ├── contracts/
     │   ├── vendor-agreement.odt
+    │   ├── scanned-letter.pdf    (a scan: one picture, no text of its own)
     │   ├── not-really.pdf        (a text file named .pdf: refused)
     │   └── oversized.docx        (a zip bomb: refused)
     ├── handbooks/
@@ -210,7 +211,7 @@ A PDF or an Office file is not text on disk: a PDF is compressed page drawings, 
 
 | File                                  | What an agent gets                                                                       |
 | ------------------------------------- | ---------------------------------------------------------------------------------------- |
-| PDF (`.pdf`)                          | Each page's text under a `--- page N ---` line                                           |
+| PDF (`.pdf`)                          | Each page's text under a `--- page N ---` line, then the text read from its pictures     |
 | Word (`.docx`, `.docm`)               | One paragraph a line; table cells separated by tabs; text deleted with tracking left out |
 | Excel (`.xlsx`, `.xlsm`)              | Each sheet under `# Sheet: <name>`, one row a line, cells separated by tabs              |
 | PowerPoint (`.pptx`, `.pptm`)         | Each slide's text under a `--- slide N ---` line                                         |
@@ -240,6 +241,54 @@ A search now reaches inside documents too. Searching the example folder for "app
 
 ![The Playground searching the shared folder for a word: matches come from a PDF, a Word file, a workbook and text files alike](screenshots/filesystem-playground-search-documents.png)
 
+### How are scanned pages and pictures in a PDF read?
+
+A scanned page is a picture, so it has no text to copy out. When `read_file` reads a PDF, the server also reads the words in each picture on a page (OCR) and puts them after the page's own text, under a `[text read from a picture]` line.
+
+It uses [Tesseract](https://github.com/tesseract-ocr/tesseract), the open-source OCR engine Google maintained for over a decade, compiled to WebAssembly. It needs nothing special from the server:
+
+| Question            | Answer                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------- |
+| Hardware            | An ordinary server's processor. No GPU                                                                   |
+| Accounts or keys    | None                                                                                                     |
+| Where the page goes | Nowhere: it is read on your server, and no picture is sent to any service                                |
+| System packages     | None. The engine and its English language file come with `pnpm install`, and are inside the Docker image |
+| Speed               | About half a second for a typed page scanned at 200 dpi, measured on a laptop processor                  |
+| Memory              | Allow about half a gigabyte of headroom while a scan is being read                                       |
+| Switching it off    | `ONTOLOGY_OCR=0` in the server's environment                                                             |
+
+The example folder's `contracts/scanned-letter.pdf` is one picture of a signed letter, with no text of its own:
+
+![The scanned letter as a person sees it: a picture of a typed, signed page](screenshots/filesystem-scanned-letter.jpg)
+
+Read through the tool, the picture comes back as its words:
+
+```json
+{ "path": "contracts/scanned-letter.pdf" }
+```
+
+```json
+{
+  "path": "contracts/scanned-letter.pdf",
+  "format": "pdf",
+  "size": 516,
+  "offset": 0,
+  "next": null,
+  "truncated": false,
+  "text": "--- page 1 ---\n\n[text read from a picture]\nNorthwind Supply Co.\n\n14 Harbor Road, Portland\n\n12 March 2026\nRe: Signed renewal of service agreement NW-2291\n\nThis letter confirms that the service agreement between Northwind\nSupply Co. and the customer is renewed for twenty-four months,\nstarting 1 April 2026. The monthly fee stays at 4,850 dollars.\n…"
+}
+```
+
+![The Playground reading a scanned letter: the answer is the words in the picture](screenshots/filesystem-playground-scan.png)
+
+What to expect from it:
+
+- **A read does it; a search does not start it.** Reading pictures takes longer than a search's five seconds allow, so `search_files` finds the words in a scan only after that scan has been read once (the text is kept until the file changes or the server restarts). A PDF's typed text is always searched.
+- **A scan with a text layer is not said twice.** When a page's own text already holds what its picture says, the picture's text is left out.
+- **English, and Latin-alphabet text.** The language file is English. Typed and printed pages read well; handwriting, tiny print and poor photographs do not.
+- **Thirty seconds for the pictures of one PDF.** No new picture is started after that, and the answer says `truncated: true`. At most 200 pictures are read in one PDF.
+- **PDF only.** Pictures inside Word and PowerPoint files, and image files on their own (`.png`, `.jpg`), are not read.
+
 ### What makes reading a document safe?
 
 A parser that opens files other people wrote is the riskiest part of any file tool, so this one is built to assume every document is hostile.
@@ -258,6 +307,9 @@ A parser that opens files other people wrote is the riskiest part of any file to
 | A document over 32 MiB on disk is refused before it is opened                                                                                                               | Very large inputs                                                                     |
 | At most 4 MiB of text, 2,000 pages, 200 sheets or 2,000 slides come back, marked `truncated`                                                                                | A document flooding a model's context                                                 |
 | Control characters are dropped from the text                                                                                                                                | Terminal escape codes hidden in a document                                            |
+| The OCR engine is handed bare pixels that pdf.js decoded, never an image file to parse, and runs inside the same worker                                                     | A malformed image aimed at an image-file parser                                       |
+| A picture over 25 megapixels is not decoded, larger ones are shrunk to 6 megapixels before they are read, and what a picture claims to hold is checked against its bytes    | A picture a few bytes long that claims to be enormous                                 |
+| The pictures of one PDF get 30 seconds; if a picture never finishes, the worker is ended and the PDF's typed text is still answered                                         | A picture built to keep the OCR engine busy                                           |
 | Every rule of the folder still applies first: no link, no dot name, nothing outside the folder                                                                              | A document reached by a path the text tools would refuse                              |
 
 What a refusal looks like, each in the caller's own words and never with the real path:
@@ -307,6 +359,8 @@ Every rule is checked again on every call, against the disk as it is at that mom
 | Size of a document on disk             | 32 MiB                                         | The read is refused; a search passes the file over         |
 | Text read from one document            | 4 MiB, 2,000 pages, 200 sheets, 2,000 slides   | The text is cut and the answer says `truncated: true`      |
 | Time to parse one document             | 10 seconds for a read, 3 during a search       | The read is refused; a search passes the file over         |
+| Time for the pictures in one PDF       | 30 seconds, 200 pictures                       | The typed text is answered; `truncated: true`              |
+| Size of a picture in a PDF             | 25 megapixels                                  | The picture is not read                                    |
 | Entries answered by one listing        | 1,000                                          | `truncated: true`                                          |
 
 When an answer says `truncated`, the agent should narrow `path` or lengthen `query`. The limits are fixed in the code, not settings, so no caller can raise them.
@@ -321,7 +375,7 @@ When an answer says `truncated`, the agent should narrow `path` or lengthen `que
 
 ## What does it not do?
 
-- No images, scanned pages or audio: there is no OCR, so a PDF that is a scan answers its page markers and no words. The old binary Office formats (`.doc`, `.xls`, `.ppt`) and password-protected files are refused; save them as `.docx`, `.xlsx`, `.pptx` or PDF.
+- No image files on their own, no pictures inside Word or PowerPoint files, and no audio. Pictures inside a PDF are read ([how](#how-are-scanned-pages-and-pictures-in-a-pdf-read)), in English. The old binary Office formats (`.doc`, `.xls`, `.ppt`) and password-protected files are refused; save them as `.docx`, `.xlsx`, `.pptx` or PDF.
 - No formulas, macros or scripts: a spreadsheet gives each cell's last saved value, and a date cell gives the number Excel stores, not a formatted date.
 - No patterns or regular expressions, no fuzzy matching, no ranking: a find or search is a plain, case-blind "contains".
 - No writing of any kind.
@@ -346,6 +400,8 @@ So there is nothing in mcpfs to swap in for reading files. Two of its ideas were
 - **Unit tests** (`lib/host/local.test.ts`) run every tool against real folders on disk: a link out of the folder, a link that loops, `..` and absolute paths, dot names, the server's own folder, a named pipe, a binary file, an unreadable folder and file, 26 nested folders, a 34 MiB folder, a file larger than a mebibyte, a query written as a slow pattern, accented text, bytes that are not valid text, each limit, and a clock that runs out.
 - **Documents** (`lib/host/documents.test.ts`, 29 tests): each kind read for its text; a zip bomb whose claimed size is a lie; many parts that add up past the total; a "billion laughs" file and one that names `/etc/passwd` as an entity; a part marked encrypted; an unknown packing; a truncated and a corrupted archive; an archive that claims 65,535 parts; a part whose header points outside the file; a megabyte of unclosed tags; a text file named `.pdf` and each kind passed off as another; a PDF with a script as its open action; a torn PDF; a 32 MiB file; a document cut off by the clock, with the next one still read; thirty reads at once. Real PDF, Word, Excel and PowerPoint files made by ordinary office software were read as well.
 - **End to end** (2026-12-27): the example folder above, added in a console running in Docker and called through its MCP address with an ibl.ai API key. The answers in this page are those calls' answers. Beside the ordinary calls, 23 hostile ones were sent and every one was refused or answered empty: finding and searching for the hidden file, the `.env` and the link's target; `..`, `/etc`, the server's own data folder, percent-encoded dots and a NUL byte as the path; the link and the dot folder as the path; a slow pattern, an empty, a one-character, a 201-character and a non-text query; a list as the path; reading the binary; and calling a write tool that does not exist. A call with no key and a call with a wrong key both got 401. A call naming another toolset in `x-ontology-toolsets` was shown no tools. Inside the container, creating a file in the shared folder failed with "Read-only file system".
+
+- **Pictures in a PDF** (`lib/host/documents.ocr.test.ts`, 15 tests): a scanned page read for its words, in grey and in black-and-white; a page's own text kept ahead of its picture's; a scan with a text layer not said twice; a picture too small, too large, shorter than it claims or of an unknown kind refused; a picture claiming 40,000 by 40,000 pixels in 64 bytes not decoded, with the rest of the PDF still answered; a page of noise giving no text; no picture started after the time is up; `ONTOLOGY_OCR=0`; and a scan read after a search has seen it. Ten pages of full-page noise cost 6.5 seconds and gave no text.
 
 - **Documents, end to end** (2026-12-27): in the same Docker console, a PDF, a Word file, a workbook, a deck and an OpenDocument file were each read and searched through the MCP address, and a text file named `.pdf` and a zip bomb named `.docx` were each refused in one line, with the next read still answering. The 23 hostile calls above were sent again afterwards with the same results. The server's own rate limit (30 tool calls a minute for one caller) cut in during that run, as it should.
 

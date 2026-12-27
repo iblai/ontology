@@ -1,7 +1,7 @@
 // Small real documents made in memory, for tests and for the sample folder: a zip writer and a
 // PDF writer. Nothing here is read by the server.
 
-import { deflateRawSync } from "node:zlib";
+import { deflateRawSync, deflateSync } from "node:zlib";
 
 export type ZipPart = {
   name: string;
@@ -176,4 +176,50 @@ export function pdf(pages: string[][], catalogExtra = ""): Buffer {
   for (const offset of offsets) out += `${String(offset).padStart(10, "0")} 00000 n \n`;
   out += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return Buffer.from(out, "latin1");
+}
+
+export type Scan = { width: number; height: number; bits: 1 | 8; data: Buffer; lines?: string[] };
+
+/** A PDF whose pages are pictures (grey, deflated), as a scanner makes; `lines` adds real text. */
+export function scanPdf(pages: Scan[]): Buffer {
+  const quote = (text: string) => text.replace(/[\\()]/g, (c) => `\\${c}`);
+  const objects: Buffer[] = [];
+  const kids = pages.map((_, i) => `${4 + i * 3} 0 R`).join(" ");
+  objects.push(Buffer.from("<< /Type /Catalog /Pages 2 0 R >>"));
+  objects.push(Buffer.from(`<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`));
+  objects.push(Buffer.from("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"));
+  pages.forEach((page, i) => {
+    const text = (page.lines ?? []).map((l) => `(${quote(l)}) Tj T*`).join(" ");
+    const stream = `q 540 0 0 144 36 600 cm /Im Do Q BT /F1 12 Tf 72 500 Td 14 TL ${text} ET`;
+    const packed = deflateSync(page.data);
+    objects.push(
+      Buffer.from(
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> /XObject << /Im ${6 + i * 3} 0 R >> >> /Contents ${5 + i * 3} 0 R >>`,
+      ),
+    );
+    objects.push(Buffer.from(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`));
+    objects.push(
+      Buffer.concat([
+        Buffer.from(
+          `<< /Type /XObject /Subtype /Image /Width ${page.width} /Height ${page.height} /ColorSpace /DeviceGray /BitsPerComponent ${page.bits} /Filter /FlateDecode /Length ${packed.length} >>\nstream\n`,
+        ),
+        packed,
+        Buffer.from("\nendstream"),
+      ]),
+    );
+  });
+  const parts: Buffer[] = [Buffer.from("%PDF-1.4\n")];
+  let size = parts[0].length;
+  const offsets: number[] = [];
+  objects.forEach((body, i) => {
+    offsets.push(size);
+    const whole = Buffer.concat([Buffer.from(`${i + 1} 0 obj\n`), body, Buffer.from("\nendobj\n")]);
+    parts.push(whole);
+    size += whole.length;
+  });
+  let tail = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const offset of offsets) tail += `${String(offset).padStart(10, "0")} 00000 n \n`;
+  tail += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${size}\n%%EOF\n`;
+  parts.push(Buffer.from(tail));
+  return Buffer.concat(parts);
 }

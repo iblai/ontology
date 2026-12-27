@@ -57,7 +57,7 @@ Connect the systems you already run, dissect them into business terms and relati
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🧩  | **87 ready-made systems, 1,164 tools.** Pick a vendor's tile and its address, sign-in and endpoints are filled in, with only the reads ticked. Each has its vendor's logo and a page of its own.                                     | [Every system](docs/systems/README.md)                                                                                                                                                                                                                        |
 | 🏢  | **11 sector servers.** One MCP server per sector (enterprise, financial services, healthcare, government, legal, manufacturing, cybersecurity, nonprofit, small business, higher education, K-12), seeded when the server starts.    | [Sectors](docs/sectors/README.md)                                                                                                                                                                                                                             |
-| 📁  | **Files and documents over MCP.** A folder on your server as four read-only tools: list, read, find and search. PDF, Word, Excel, PowerPoint and OpenDocument files are read as text, safely.                                        | [Serving a folder of files](docs/guides/filesystem-mcp.md)                                                                                                                                                                                                    |
+| 📁  | **Files and documents over MCP.** A folder on your server as four read-only tools: list, read, find and search. PDF (scans included), Word, Excel, PowerPoint and OpenDocument files are read as text, safely.                       | [Serving a folder of files](docs/guides/filesystem-mcp.md)                                                                                                                                                                                                    |
 | 🤖  | **Every assistant.** Step-by-step guides for Claude, ChatGPT, Gemini, Copilot and Grok, and a worked run with opencode; every system's page repeats the steps with its own names.                                                    | [Claude](docs/guides/connect-claude.md) · [ChatGPT](docs/guides/connect-chatgpt.md) · [Gemini](docs/guides/connect-gemini.md) · [Copilot](docs/guides/connect-copilot.md) · [Grok](docs/guides/connect-grok.md) · [opencode](docs/guides/connect-opencode.md) |
 | 🗄️  | **Databases as business terms.** PostgreSQL, MySQL, Snowflake and ClickHouse dissected into terms a person certifies, each served as a tool with fixed SQL.                                                                          | [Connect data sources](docs/guides/connect-data-sources.md)                                                                                                                                                                                                   |
 | 🌐  | **Any HTTP API.** A system with no tile is connected from its OpenAPI document or the endpoints you name.                                                                                                                            | [Add a ready-made system](docs/guides/add-a-ready-made-system.md)                                                                                                                                                                                             |
@@ -168,7 +168,7 @@ On the other side, anything that speaks MCP can call it: ibl.ai agents, attached
 - **HTTP API connections** — any system with an HTTP API, no connector needed: a base URL and an OpenAPI document, then tick the endpoints to wrap as tools; a key in a header or an OAuth 2.0 sign-in
 - **Ready-made systems** — eighty-seven tiles in the catalog, each with its vendor's logo, with its sign-in and a chosen set of endpoints filled in, only the reads ticked
 - **Sector servers** — eleven ready-made MCP servers, one per sector, seeded at install from the credentials you set
-- **Files and documents** — a folder on your server as four read-only tools; PDF, Word, Excel, PowerPoint and OpenDocument files are read as text
+- **Files and documents** — a folder on your server as four read-only tools; PDF (scans included), Word, Excel, PowerPoint and OpenDocument files are read as text
 - **Prebuilt toolsets** — raw SQL per database
 - **Secrets on your server** — database passwords and upstream API keys are saved there and nowhere else
 
@@ -176,7 +176,7 @@ On the other side, anything that speaks MCP can call it: ibl.ai agents, attached
 
 - **Map** — tables under the business terms the engine named, clustered by system
 - **Ontology** — object types, link types, metrics, actions and tags, each certified or suggested
-- **PII detection** — personal columns are tagged, and their samples masked before any reaches a model
+- **PII detection** — columns that look personal are tagged, so a person can review them before anything is certified
 - **Catalog** — every database, schema, table and column the engine read
 
 </td>
@@ -616,7 +616,11 @@ tools, all reads: list a folder, read a file, find files by name and search the 
 Text files are read as they are. A PDF, a Word, Excel or PowerPoint file and an OpenDocument file
 are read as their text, in a separate worker with fixed limits on size, memory and time; nothing
 a document carries (a macro, a script, a formula) is ever run. Files whose name starts with a dot
-are never read, and images and scanned pages are not read: there is no OCR.
+are never read. The pictures inside a PDF (a scanned page, a photographed letter) are read too,
+with the open-source Tesseract engine on the server's own processor: no GPU, no account, and no
+page leaves the server.
+
+![The Playground reading a scanned letter: the answer is the words in the picture](docs/guides/screenshots/filesystem-playground-scan.png)
 
 <img src="docs/guides/screenshots/filesystem-tools.png" alt="The four tools a filesystem adds: list_files, read_file, find_files and search_files" width="720">
 
@@ -627,15 +631,15 @@ security rule and limit, and [connect data sources](docs/guides/connect-data-sou
 
 ### Security and data
 
-Every layer, with diagrams, is set out in [SECURITY.md](SECURITY.md): each customer runs a deployment of their own, and a call passes the network edge, the gateway's checks, the caller's grants and the secret store before any data is read.
+Every layer, with diagrams, is set out in [SECURITY.md](SECURITY.md): each customer runs a deployment of their own, in an isolated network where a firewall admits only the parties that consume it, and a call passes the network edge, the gateway's checks, the caller's grants and the secret store before any data is read.
 
 #### 9. Does my data leave my network?
 
 No. ibl.ai/ontology runs on your server, and the ontology, the passwords and the MCP servers stay
 there.
 
-If you give the engine a model key, its model calls go to the address you set, with the samples of
-personal columns masked first.
+If you give the engine a model key, its model calls go to the address you set, and they can
+include samples of your data. Without a model key, nothing is sent to a model.
 
 More: [a model](docs/operations.md#a-model), [network](docs/network.md).
 

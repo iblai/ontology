@@ -65,16 +65,17 @@ and the console's service reads the same file. Write one `NAME=value` per line, 
 and nothing after the value; a comment is a line of its own that starts with `#`. Set them
 there and not at the top of `compose.yaml`, which the console does not read.
 
-| Setting                  | Default                         | What it does                                                                                            |
-| ------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `ONTOLOGY_PLATFORM`      | None: nothing starts without it | Your platform's key. The server serves that platform only; another platform's administrator is refused. |
-| `ONTOLOGY_HOST`          | `localhost`                     | The host name. Caddy gets the certificate for it.                                                       |
-| `ONTOLOGY_DM_URL`        | `https://api.iblai.app/dm`      | The ibl.ai platform's address, where every sign-in and key is checked.                                  |
-| `OPENAI_API_KEY`         | Empty                           | Turns the semantic features on (see [A model](#a-model)).                                               |
-| `OPENAI_API_BASE_URL`    | `https://api.openai.com/v1`     | Where the model calls go: OpenAI, or a gateway that speaks its API.                                     |
-| `OPENAI_MODEL`           | `gpt-4.1`                       | The chat model.                                                                                         |
-| `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-large`        | The embedding model.                                                                                    |
-| `ONTOLOGY_LOCAL_ROOT`    | See below                       | The one folder a Filesystem source may read. Nothing outside it is listed or read.                      |
+| Setting                  | Default                         | What it does                                                                                                               |
+| ------------------------ | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `ONTOLOGY_PLATFORM`      | None: nothing starts without it | Your platform's key. The server serves that platform only; another platform's administrator is refused.                    |
+| `ONTOLOGY_HOST`          | `localhost`                     | The host name. Caddy gets the certificate for it.                                                                          |
+| `ONTOLOGY_DM_URL`        | `https://api.iblai.app/dm`      | The ibl.ai platform's address, where every sign-in and key is checked.                                                     |
+| `OPENAI_API_KEY`         | Empty                           | Turns the semantic features on (see [A model](#a-model)).                                                                  |
+| `OPENAI_API_BASE_URL`    | `https://api.openai.com/v1`     | Where the model calls go: OpenAI, or a gateway that speaks its API.                                                        |
+| `OPENAI_MODEL`           | `gpt-4.1`                       | The chat model.                                                                                                            |
+| `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-large`        | The embedding model.                                                                                                       |
+| `ONTOLOGY_LOCAL_ROOT`    | See below                       | The one folder a Filesystem source may read. Nothing outside it is listed or read.                                         |
+| `ONTOLOGY_OCR`           | on                              | Set to `0` to stop reading the pictures inside PDFs (scanned pages). It runs on the processor and needs no GPU or account. |
 
 Without `ONTOLOGY_HOST` the console answers at `https://localhost`, from the server itself only,
 with a certificate of Caddy's own that browsers warn about.

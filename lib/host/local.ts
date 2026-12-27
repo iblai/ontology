@@ -49,7 +49,7 @@ const SCAN_DOC_MS = 3000; // one document's parsing during a search
 const LINE_MAX = 240; // characters of a matching line kept
 
 const DOCUMENTS =
-  "PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx) and OpenDocument (.odt, .ods, .odp)";
+  "PDF (scanned pages and pictures included), Word (.docx), Excel (.xlsx), PowerPoint (.pptx) and OpenDocument (.odt, .ods, .odp)";
 
 export const filesToolset = (name: string): string => `${name}${FILES_SUFFIX}`;
 

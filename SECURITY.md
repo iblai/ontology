@@ -3,6 +3,7 @@
 How ibl.ai/ontology is built to be run safely: who it serves, what stands between the internet and your data, and what each layer checks. Every statement here describes the code in this repository; the file that implements each one is named beside it.
 
 - [One deployment, one customer](#one-deployment-one-customer)
+- [The network around the server](#the-network-around-the-server)
 - [The layers at a glance](#the-layers-at-a-glance)
 - [Layer 1: the network edge](#layer-1-the-network-edge)
 - [Layer 2: the console and its management calls](#layer-2-the-console-and-its-management-calls)
@@ -44,13 +45,60 @@ flowchart LR
 
 Nothing connects one customer's server to another's. Compromising, misconfiguring or overloading one deployment does not reach a second.
 
+## The network around the server
+
+**Application checks are the second line. The first is the network: deploy the server in an isolated network segment, behind a firewall that denies everything by default and admits only the parties that consume it, by address.**
+
+Nothing should be able to open a connection to the server unless it is on the allowlist. A caller that is admitted still has to pass every layer below.
+
+| Direction | Allow                                                                                     | Port                   | Everything else |
+| --------- | ----------------------------------------------------------------------------------------- | ---------------------- | --------------- |
+| Inbound   | The ibl.ai platform's agents, by their egress addresses (ask ibl.ai for the current list) | 443                    | Denied          |
+| Inbound   | Your admins, from your VPN or office network                                              | 443                    | Denied          |
+| Inbound   | Any other MCP client you have approved, by its address                                    | 443                    | Denied          |
+| Inbound   | The people who operate the server, from your VPN or a bastion                             | 22                     | Denied          |
+| Outbound  | The ibl.ai platform, for sign-in checks                                                   | 443                    | Denied          |
+| Outbound  | Your own data sources and systems that tools call                                         | Each system's own port | Denied          |
+| Outbound  | Your model provider, only if you set a model key                                          | 443                    | Denied          |
+| Outbound  | A certificate authority, if the server obtains its own certificate                        | 443                    | Denied          |
+
+```mermaid
+flowchart LR
+  subgraph out["Not on the allowlist"]
+    x(["Anyone else<br/>on the internet"])
+  end
+  subgraph ok["On the allowlist"]
+    a(["ibl.ai agents<br/>(egress addresses)"])
+    b(["Your admins<br/>(VPN or office)"])
+    c(["Approved MCP clients"])
+  end
+  fw{{"Firewall or security group<br/>deny by default"}}
+  x -. "dropped" .-x fw
+  a -- "443" --> fw
+  b -- "443" --> fw
+  c -- "443" --> fw
+  subgraph seg["Isolated network segment"]
+    fw --> s["Your ibl.ai/ontology server"]
+    s -- "read-only login" --> d[("Your databases<br/>and systems")]
+  end
+```
+
+- **Put the server in its own subnet or VPC,** with no route to parts of your network it has no reason to reach. On a cloud provider this is a security group or firewall rule set attached to that one server.
+- **Allow the server's address, and only it, at your databases and systems.** Their firewalls should admit the server on the one port it uses.
+- **Keep the internal ports internal.** The console, the tool runtime, the engine and its database listen on the server's own loopback address ([Layer 1](#layer-1-the-network-edge)), so a firewall rule never needs to mention them. Do not publish them.
+- **Certificates on a closed server.** A server that obtains its own certificate needs port 80 reachable for the certificate authority's check. Where you would rather not open it, put the server behind your own TLS proxy with a certificate you supply ([network and deployment](docs/network.md#inbound-to-one-host-on-a-vpn)).
+- **Review the list when a consumer changes.** Remove an address when a client is retired, and re-check ibl.ai's addresses when ibl.ai announces a change.
+
+Every rule, port and host is listed in [network and deployment](docs/network.md#firewall-rules).
+
 ## The layers at a glance
 
 A call from an agent passes every layer below, in order, before any of your data is read. Each layer refuses on its own, so a mistake in one is not enough.
 
 ```mermaid
 flowchart TB
-  agent(["Agent or MCP client"]) --> edge
+  agent(["Agent or MCP client"]) --> fw["0 · Firewall<br/>only allowlisted addresses reach the server"]
+  fw --> edge
   subgraph server["Your server"]
     edge["1 · Network edge<br/>Caddy: TLS, the only open ports"]
     edge --> gw["3 · MCP gateway<br/>origin, host, TLS, credential, rate limit"]
@@ -221,13 +269,14 @@ flowchart LR
   subgraph worker["Separate worker · 384 MB ceiling · 10 second clock · one at a time"]
     w["Gets the bytes only:<br/>no environment, no path, no network"]
     w --> pdf["PDF: Mozilla pdf.js,<br/>script evaluation off"]
+    pdf --> ocr["Pictures: Tesseract,<br/>bare pixels only, on the processor"]
     w --> zip["Office and OpenDocument:<br/>bounded unzip, one-pass XML,<br/>no entity expanded"]
   end
   worker -- "text, at most 4 MiB,<br/>control characters dropped" --> out(["Answer"])
   worker -. "too slow or too big" .-> refuse
 ```
 
-Nothing a document carries is ever run: no macro, no PDF script, no formula, no embedded file. A zip's claimed sizes are never trusted, which is what stops a zip bomb. Every rule, limit and test is in [serving a folder of files over MCP](docs/guides/filesystem-mcp.md).
+Nothing a document carries is ever run: no macro, no PDF script, no formula, no embedded file. The pictures inside a PDF (scanned pages) are read on the server's own processor with the open-source Tesseract engine: no page is sent to any service, the engine is given decoded pixels and never an image file to parse, oversized pictures are not decoded, and the pictures of one PDF get a fixed amount of time. A zip's claimed sizes are never trusted, which is what stops a zip bomb. Every rule, limit and test is in [serving a folder of files over MCP](docs/guides/filesystem-mcp.md).
 
 ## Layer 8: the record of what happened
 
@@ -274,6 +323,7 @@ The deployment is yours, so these decisions are too.
 - **Grant the narrowest toolsets.** Give an agent's key only the toolsets it needs, and name a writing toolset only where a change is intended.
 - **Share the narrowest folder, and keep write access to it with its owners.** Everything readable in a shared folder is readable by any caller granted its toolset.
 - **Treat text from your systems and files as untrusted input to a model.** A record or a document can hold text written to steer an agent; share sources whose authors you trust.
+- **Keep the firewall's allowlist current.** It is yours to maintain: only the parties that consume the server should be able to reach it.
 - **Keep the server patched and its logs rotated,** and restrict SSH to the people who run it ([operations](docs/operations.md)).
 - **Review personal data before you certify.** The engine tags columns it believes are personal; a person decides what is exposed ([permissions](docs/guides/permissions.md)).
 - **Upgrade when a release is published,** so dependency fixes reach your server.

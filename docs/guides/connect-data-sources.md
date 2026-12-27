@@ -72,8 +72,8 @@ A data source is either a **database** (dissected into the ontology and served) 
 3. **Scope**: add the schemas (`public`) or tables (`public.students`) to include. Leave it empty
    for everything.
 4. **Dissection Options**
-   - _PII detection_ tags columns that look personal (email, names, identifiers) and masks their
-     sample values before any sample reaches a model. Leave it on.
+   - _PII detection_ tags columns that look personal (email, names, identifiers), so you can
+     review them before a term is certified. Leave it on.
    - _Distinct-value probing_ samples categorical columns so terms get better names
      (`enrollments.status → REGISTERED, DROPPED, WAITLIST, WITHDRAWN`).
 
@@ -350,7 +350,7 @@ A PDF, a Word, Excel or PowerPoint file (`.docx`, `.xlsx`, `.pptx`) and an OpenD
 `format`, and its offsets count bytes of the text. Each is parsed in a separate worker with fixed
 limits on size, memory and time, and nothing a document carries is run
 ([how, and every limit](filesystem-mcp.md#how-are-pdf-word-excel-and-other-documents-read)).
-Any other file with a NUL byte is refused as "not a text file"; images and scans are not read.
+Any other file with a NUL byte is refused as "not a text file"; image files are not read; the pictures inside a PDF are, on a read.
 There is no SQL over files, and no index: a search reads the files
 each time, within the limits above.
 
