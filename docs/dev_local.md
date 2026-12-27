@@ -15,6 +15,10 @@ mode. Use one or the other on a machine, never both. To run it on a server that 
 host name, follow [install_docker_local.md](install_docker_local.md) or [install.md](install.md)
 instead.
 
+The whole path, from demo mode to a live server with its connectors seeded and an assistant
+calling it, is in [run locally, then deploy](guides/run-locally-and-deploy.md); this page is one
+step of it.
+
 ## Before you start
 
 - **A Linux machine**: x86-64, with 4 GB of memory and 15 GB free, and a user who can `sudo`.

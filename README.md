@@ -313,6 +313,10 @@ One engine serves one platform. To serve several from one host, leave `AO_URL` a
 
 ## Deployment
 
+**The whole path in one page:** [run the app and the connectors locally, then deploy them live](docs/guides/run-locally-and-deploy.md)
+covers demo mode, a real local run, adding ready-made systems, seeding a sector's MCP server,
+calling it, the install on a server and connecting Claude, ChatGPT, Gemini, Copilot and Grok.
+
 ibl.ai/ontology runs on your own server, inside your network. The ibl.ai platform provides
 sign-in, roles, API keys and agents; your server keeps the ontology, the database passwords and
 the MCP servers. One server serves one platform.
@@ -754,6 +758,10 @@ We welcome contributions! Open an issue or a pull request. Before you push, run 
 - [Connect Outlook and Microsoft 365](docs/guides/connect-microsoft-365.md) — step by step, from the app in Microsoft Entra to an agent reading Outlook
 - [Permissions](docs/guides/permissions.md) — policies and toolsets, sign-in methods, row-level restriction, PII, writes, origins, audit
 - [Connect agents](docs/guides/connect-agents.md) — ibl.ai agents, Claude Desktop and Claude Code, Codex, Cursor, Python, cURL
+- [Run locally, then deploy live](docs/guides/run-locally-and-deploy.md) — one path from demo mode to a live server: the app, the connectors, seeding, the checks at each step
+- [Ready-made systems](docs/systems/README.md) — one page per connector: its tools, credentials, and how to connect it to Claude, ChatGPT, Gemini, Copilot and Grok
+- [Sectors](docs/sectors/README.md) — one MCP server per sector, seeded at install
+- Connect an assistant: [Claude](docs/guides/connect-claude.md) · [ChatGPT](docs/guides/connect-chatgpt.md) · [Gemini](docs/guides/connect-gemini.md) · [Copilot](docs/guides/connect-copilot.md) · [Grok](docs/guides/connect-grok.md) · [opencode](docs/guides/connect-opencode.md)
 - [Authentication](docs/auth.md) — ibl.ai SSO: the session as iblai/os implements it, how it is wired here, configuration, demo mode
 - [Network](docs/network.md) — topology, inbound, outbound to `ext.ibl.ai` and data sources, what runs where, hardening
 - [Data sources](docs/data-sources.md) — where every value on screen comes from, and where each thing is saved

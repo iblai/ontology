@@ -10,6 +10,14 @@ credential of that platform that the server accepts ([permissions.md](permission
 
 ![Server · Connect](../screenshots/07-server-connect.png)
 
+One guide per assistant, each with every product of that family, its limits and the vendor's own
+documentation: [Claude](connect-claude.md) · [ChatGPT](connect-chatgpt.md) ·
+[Gemini](connect-gemini.md) · [Microsoft and GitHub Copilot](connect-copilot.md) ·
+[Grok](connect-grok.md) · [opencode, with screenshots of a real run](connect-opencode.md). Each
+[ready-made system's page](../systems/README.md) repeats them with that system's name filled in.
+To get a server to connect to, on your machine and then live:
+[run locally, then deploy](run-locally-and-deploy.md).
+
 ## ibl.ai OS agents
 
 Deploying a server writes its config and starts it on the platform's server. It registers nothing

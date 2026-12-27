@@ -77,7 +77,11 @@ describe("system pages", () => {
       for (const head of [
         "## Tools in detail",
         "## Example",
-        "## Connect it to Claude, ChatGPT, Gemini and other clients",
+        "## Connect ",
+        " to Claude, ChatGPT, Gemini, Copilot and Grok",
+        ...["Claude", "ChatGPT", "Gemini", "Microsoft Copilot and GitHub Copilot", "Grok"].map(
+          (a) => `### How to connect ${definition(id)!.name} to ${a}`,
+        ),
       ]) {
         if (!text.includes(head)) gaps.push(`${id}: ${head}`);
       }
@@ -108,5 +112,17 @@ describe("the catalog's tiles", () => {
   it("keys every tile uniquely", () => {
     const keys = catalog.map((c) => c.ready ?? c.name);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+});
+
+describe("the assistant guides", () => {
+  it("are what scripts/assistant-docs.mjs builds, one per assistant", async () => {
+    const { GUIDES, guideOf } = await import("@/scripts/assistant-docs.mjs");
+    expect(GUIDES).toEqual(["claude", "chatgpt", "gemini", "copilot", "grok"]);
+    const stale = GUIDES.filter(
+      (id: string) =>
+        readFileSync(path.join(docs, "..", "guides", `connect-${id}.md`), "utf8") !== guideOf(id),
+    );
+    expect(stale).toEqual([]);
   });
 });

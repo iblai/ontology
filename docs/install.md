@@ -24,6 +24,10 @@ A Filesystem source reads only inside `ONTOLOGY_LOCAL_ROOT`: add `ONTOLOGY_LOCAL
 `/opt/iblai-ontology/.env` to choose the folder. Unset, it is `/home/ontology`. The files must be
 readable by the `ontology` user.
 
+The whole path, from demo mode to a live server with its connectors seeded and an assistant
+calling it, is in [run locally, then deploy](guides/run-locally-and-deploy.md); this page is one
+step of it.
+
 ## Before you start
 
 - **An Ubuntu server**: 22.04, 24.04 or 26.04 on x86-64, with 4 GB of memory and 15 GB free, and

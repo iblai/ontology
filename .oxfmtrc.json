@@ -9,6 +9,11 @@
     ".next*/**",
     "CHANGELOG.md",
     "docs/systems/**",
-    "docs/sectors/**"
+    "docs/sectors/**",
+    "docs/guides/connect-claude.md",
+    "docs/guides/connect-chatgpt.md",
+    "docs/guides/connect-gemini.md",
+    "docs/guides/connect-copilot.md",
+    "docs/guides/connect-grok.md"
   ]
 }
