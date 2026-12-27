@@ -42,9 +42,9 @@ Lists the vulnerabilities found across assets, grouped by plugin, with severity,
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
 | `date_range` | query | no | The number of days of data prior to and including today that should be returned. |
-| `filter.0.filter` | query | no | The name of the filter to apply to the exported scan report. You can find available filters by using the [GET /filters/workbenches/vulnerabilities](ref:io-filters-vulnerabilities-workbench-list) endpoint. For more information about the format of this parameter, see [Workbench Filters](doc:workbench- |
-| `filter.0.quality` | query | no | The operator of the filter to apply to the exported scan report. You can find the operators for the filter using the [GET /filters/workbenches/vulnerabilities](ref:io-filters-vulnerabilities-workbench-list) endpoint. For more information about the format of this parameter, see [Workbench Filters](do |
-| `filter.0.value` | query | no | The value of the filter to apply to the exported scan report. You can find valid values for the filter in the 'control' attribute of the objects returned by the [GET /filters/workbenches/vulnerabilities](ref:io-filters-vulnerabilities-workbench-list) endpoint. For more information about the format o |
+| `filter.0.filter` | query | no | The name of the filter to apply to the exported scan report. You can find available filters by using the GET /filters/workbenches/vulnerabilities endpoint. For more information about the format of this parameter, see Workbench Filters |
+| `filter.0.quality` | query | no | The operator of the filter to apply to the exported scan report. You can find the operators for the filter using the GET /filters/workbenches/vulnerabilities endpoint. For more information about the format of this parameter, see Workbench Filters |
+| `filter.0.value` | query | no | The value of the filter to apply to the exported scan report. You can find valid values for the filter in the 'control' attribute of the objects returned by the GET /filters/workbenches/vulnerabilities endpoint. For more information about the format o |
 
 ### `tenable_get_vulnerability`
 
@@ -54,7 +54,7 @@ Returns one vulnerability (plugin) as seen in this account: description, solutio
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
-| `plugin_id` | path | yes | The ID of the plugin. You can find the plugin ID by examining the output of the [GET /workbenches/vulnerabilities](ref:workbenches-vulnerabilities) endpoint. |
+| `plugin_id` | path | yes | The ID of the plugin. You can find the plugin ID by examining the output of the GET /workbenches/vulnerabilities endpoint. |
 | `date_range` | query | no | The number of days of data prior to and including today that should be returned. |
 
 ### `tenable_list_vulnerability_outputs`
@@ -65,11 +65,11 @@ Lists the plugin output of one vulnerability on each affected asset, with port a
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
-| `plugin_id` | path | yes | The ID of the plugin. You can find the plugin ID by examining the output of the [GET /workbenches/vulnerabilities](ref:workbenches-vulnerabilities) endpoint. |
+| `plugin_id` | path | yes | The ID of the plugin. You can find the plugin ID by examining the output of the GET /workbenches/vulnerabilities endpoint. |
 | `date_range` | query | no | The number of days of data prior to and including today that should be returned. |
-| `filter.0.filter` | query | no | The name of the filter to apply to the exported scan report. You can find available filters by using the [GET /filters/workbenches/vulnerabilities](ref:io-filters-vulnerabilities-workbench-list) endpoint. For more information about the format of this parameter, see [Workbench Filters](doc:workbench- |
-| `filter.0.quality` | query | no | The operator of the filter to apply to the exported scan report. You can find the operators for the filter using the [GET /filters/workbenches/vulnerabilities](ref:io-filters-vulnerabilities-workbench-list) endpoint. For more information about the format of this parameter, see [Workbench Filters](do |
-| `filter.0.value` | query | no | The value of the filter to apply to the exported scan report. You can find valid values for the filter in the 'control' attribute of the objects returned by the [GET /filters/workbenches/vulnerabilities](ref:io-filters-vulnerabilities-workbench-list) endpoint. For more information about the format o |
+| `filter.0.filter` | query | no | The name of the filter to apply to the exported scan report. You can find available filters by using the GET /filters/workbenches/vulnerabilities endpoint. For more information about the format of this parameter, see Workbench Filters |
+| `filter.0.quality` | query | no | The operator of the filter to apply to the exported scan report. You can find the operators for the filter using the GET /filters/workbenches/vulnerabilities endpoint. For more information about the format of this parameter, see Workbench Filters |
+| `filter.0.value` | query | no | The value of the filter to apply to the exported scan report. You can find valid values for the filter in the 'control' attribute of the objects returned by the GET /filters/workbenches/vulnerabilities endpoint. For more information about the format o |
 
 ### `tenable_search_assets`
 
@@ -80,9 +80,9 @@ Lists assets with their IPs, FQDNs, OS, agent, sources, last seen and ACR and ex
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
 | `date_range` | query | no | The number of days of data prior to and including today that should be returned. |
-| `filter.0.filter` | query | no | The name of the filter to apply to the exported scan report. You can find available filters by using the [GET /filters/workbenches/assets](ref:io-filters-assets-list) endpoint. If you specify the name of the filter, you must specify the operator as the filter.0.quality parameter and the value as the |
-| `filter.0.quality` | query | no | The operator of the filter to apply to the exported scan report. You can find the operators for the filter using the [GET /filters/workbenches/assets](ref:io-filters-assets-list) endpoint. For more information about the format of this parameter, see [Workbench Filters](doc:workbench-filters). |
-| `filter.0.value` | query | no | The value of the filter to apply to the exported scan report. You can find valid values for the filter in the 'control' attribute of the objects returned by the [GET /filters/workbenches/assets](ref:io-filters-assets-list) endpoint. For more information about the format of this parameter, see [Workb |
+| `filter.0.filter` | query | no | The name of the filter to apply to the exported scan report. You can find available filters by using the GET /filters/workbenches/assets endpoint. If you specify the name of the filter, you must specify the operator as the filter.0.quality parameter and the value as the |
+| `filter.0.quality` | query | no | The operator of the filter to apply to the exported scan report. You can find the operators for the filter using the GET /filters/workbenches/assets endpoint. For more information about the format of this parameter, see Workbench Filters. |
+| `filter.0.value` | query | no | The value of the filter to apply to the exported scan report. You can find valid values for the filter in the 'control' attribute of the objects returned by the GET /filters/workbenches/assets endpoint. For more information about the format of this parameter, see [Workb |
 | `all_fields` | query | no | Specifies whether to return all asset fields or only the default fields. When this parameter is present in the request (for example, `all_fields=full`), the system returns the full set of asset attributes. When this parameter is absent, the system returns only the default fields. The schema for this |
 
 ### `tenable_get_asset`
@@ -93,7 +93,7 @@ Returns one asset's information: hostnames, IPs, MAC addresses, OS, sources, tag
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
-| `asset_id` | path | yes | The unique identifier of the asset. You can find the UUID by examining the output of the [GET /workbenches/assets](ref:workbenches-assets) endpoint. |
+| `asset_id` | path | yes | The unique identifier of the asset. You can find the UUID by examining the output of the GET /workbenches/assets endpoint. |
 | `all_fields` | query | no | Specifies whether to return all asset fields or only the default fields. When this parameter is present in the request (for example, `all_fields=full`), the system returns the full set of asset attributes. When this parameter is absent, the system returns only the default fields. The schema for this |
 
 ### `tenable_list_asset_vulnerabilities`
@@ -104,11 +104,11 @@ Lists the vulnerabilities recorded on one asset, by plugin with severity and VPR
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
-| `asset_id` | path | yes | The unique identifier of the asset. You can find the UUID by examining the output of the [GET /workbenches/assets](ref:workbenches-assets) endpoint. |
+| `asset_id` | path | yes | The unique identifier of the asset. You can find the UUID by examining the output of the GET /workbenches/assets endpoint. |
 | `date_range` | query | no | The number of days of data prior to and including today that should be returned. |
-| `filter.0.filter` | query | no | The name of the filter to apply to the exported scan report. You can find available filters by using the [GET /filters/workbenches/assets](ref:io-filters-assets-list) endpoint. For more information about the format of this parameter, see [Workbench Filters](doc:workbench-filters). |
-| `filter.0.quality` | query | no | The operator of the filter to apply to the exported scan report. You can find the operators for the filter using the [GET /filters/workbenches/assets](ref:io-filters-assets-list) endpoint. For more information about the format of this parameter, see [Workbench Filters](doc:workbench-filters). |
-| `filter.0.value` | query | no | The value of the filter to apply to the exported scan report. You can find valid values for the filter in the 'control' attribute of the objects returned by the [GET /filters/workbenches/assets](ref:io-filters-assets-list) endpoint. For more information about the format of this parameter, see [Workb |
+| `filter.0.filter` | query | no | The name of the filter to apply to the exported scan report. You can find available filters by using the GET /filters/workbenches/assets endpoint. For more information about the format of this parameter, see Workbench Filters. |
+| `filter.0.quality` | query | no | The operator of the filter to apply to the exported scan report. You can find the operators for the filter using the GET /filters/workbenches/assets endpoint. For more information about the format of this parameter, see Workbench Filters. |
+| `filter.0.value` | query | no | The value of the filter to apply to the exported scan report. You can find valid values for the filter in the 'control' attribute of the objects returned by the GET /filters/workbenches/assets endpoint. For more information about the format of this parameter, see [Workb |
 
 ### `tenable_get_asset_vulnerability`
 
@@ -130,7 +130,7 @@ Returns an asset's activity log: when it was discovered, seen, tagged, had attri
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
-| `asset_uuid` | path | yes | The unique identifier of the asset. You can find the UUID by examining the output of the [GET /workbenches/assets](ref:workbenches-assets) endpoint. |
+| `asset_uuid` | path | yes | The unique identifier of the asset. You can find the UUID by examining the output of the GET /workbenches/assets endpoint. |
 
 ### `tenable_get_plugin`
 
@@ -179,8 +179,8 @@ Returns a scan's results from its latest run, or from the run given by history_i
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
-| `scan_id` | path | yes | The unique identifier for the scan. You can use either the `schedule_uuid` (string) or the `id` (integer) retrieved from the [List Scans](ref:scans-list) endpoint. **Note:** Tenable recommends using the `schedule_uuid` for consistency across scan instances. |
-| `history_id` | query | no | The unique identifier of the specific scan historical instance you want to retrieve. This value enables you to access data from a previous execution of the scan and corresponds to the `id` attribute from the [Get scan history](ref:scans-history) endpoint. |
+| `scan_id` | path | yes | The unique identifier for the scan. You can use either the `schedule_uuid` (string) or the `id` (integer) retrieved from the List Scans endpoint. **Note:** Tenable recommends using the `schedule_uuid` for consistency across scan instances. |
+| `history_id` | query | no | The unique identifier of the specific scan historical instance you want to retrieve. This value enables you to access data from a previous execution of the scan and corresponds to the `id` attribute from the Get scan history endpoint. |
 
 ### `tenable_list_scan_history`
 
@@ -190,7 +190,7 @@ Lists the runs of a scan with each one's ID, status and start and end time; sort
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
-| `scan_id` | path | yes | The unique identifier for the scan. This identifier can be either the `scans.schedule_uuid` or the `scans.id` attribute in the response message from the [List scans](ref:scans-list) endpoint. Tenable recommends that you use `scans.schedule_uuid`. |
+| `scan_id` | path | yes | The unique identifier for the scan. This identifier can be either the `scans.schedule_uuid` or the `scans.id` attribute in the response message from the List scans endpoint. Tenable recommends that you use `scans.schedule_uuid`. |
 | `limit` | query | no | The number of records to retrieve. If this parameter is omitted, Tenable Vulnerability Management uses the default value of `50`. |
 | `offset` | query | no | The starting record to retrieve. If this parameter is omitted, Tenable Vulnerability Management uses the default value of `0`. |
 | `sort` | query | no | The field you want to use to sort the results by along with the sort order. The field is specified first, followed by a colon, and the order is specified second (`asc` or `desc`). For example, `start_date:desc` would sort results by the `start_date` field in descending order. If you specify multiple |

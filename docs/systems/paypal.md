@@ -44,11 +44,11 @@ Lists the account’s transactions between start_date and end_date (RFC 3339, at
 | --- | --- | --- | --- |
 | `start_date` | query | no | Filters the transactions in the response by a start date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required. Fractional seconds are optional. |
 | `end_date` | query | no | Filters the transactions in the response by an end date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required. Fractional seconds are optional. The maximum supported range is 31 days. |
-| `transaction_id` | query | no | Filters the transactions in the response by a PayPal transaction ID. A valid transaction ID is 17 characters long, except for an <a href="/docs/api/payments/v1/#definition-order">order ID</a>, which is 19 characters long.<blockquote><strong>Note:</strong> A transaction ID is not unique in the report |
-| `transaction_type` | query | no | Filters the transactions in the response by a PayPal transaction event code. See [Transaction event codes](/docs/integration/direct/transaction-search/transaction-event-codes/). |
-| `transaction_status` | query | no | Filters the transactions in the response by a PayPal transaction status code. Value is:<table><thead><tr><th>Status&nbsp;code</th><th>Description</th></tr></thead><tbody><tr><td><code>D</code></td><td>PayPal or merchant rules denied the transaction.</td></tr><tr><td><code>P</code></td><td>The transa |
+| `transaction_id` | query | no | Filters the transactions in the response by a PayPal transaction ID. A valid transaction ID is 17 characters long, except for an order ID, which is 19 characters long.<blockquote><strong>Note:</strong> A transaction ID is not unique in the report |
+| `transaction_type` | query | no | Filters the transactions in the response by a PayPal transaction event code. See Transaction event codes. |
+| `transaction_status` | query | no | Filters the transactions in the response by a PayPal transaction status code. Value is: `D`: PayPal or merchant rules denied the transaction. |
 | `transaction_amount` | query | no | Filters the transactions in the response by a gross transaction amount range. Specify the range as `<start-range> TO <end-range>`, where `<start-range>` is the lower limit of the gross PayPal transaction amount and `<end-range>` is the upper limit of the gross transaction amount. Specify the amounts |
-| `transaction_currency` | query | no | Filters the transactions in the response by a [three-character ISO-4217 currency code](/api/rest/reference/currency-codes/) for the PayPal transaction currency. |
+| `transaction_currency` | query | no | Filters the transactions in the response by a three-character ISO-4217 currency code for the PayPal transaction currency. |
 | `balance_affecting_records_only` | query | no | Indicates whether the response includes only balance-impacting transactions or all transactions. Value is either:<ul><li><code>Y</code>. The default. The response includes only balance transactions.</li><li><code>N</code>. The response includes all transactions.</li></ul> |
 | `fields` | query | no | Indicates which fields appear in the response. Value is a single field or a comma-separated list of fields. The <code>transaction_info</code> value returns only the transaction details in the response. To include all fields in the response, specify <code>fields=all</code>. Valid fields are:<ul><li>< |
 | `page_size` | query | no | The number of items to return in the response. So, the combination of `page=1` and `page_size=20` returns the first 20 items. The combination of `page=2` and `page_size=20` returns the next 20 items. |
@@ -63,7 +63,7 @@ Returns the account’s balances by currency, now or as_of_time.
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
 | `as_of_time` | query | no | List balances in the response at the date time provided, will return the last refreshed balance in the system when not provided. |
-| `currency_code` | query | no | Filters the transactions in the response by a [three-character ISO-4217 currency code](/api/rest/reference/currency-codes/) for the PayPal transaction currency. |
+| `currency_code` | query | no | Filters the transactions in the response by a three-character ISO-4217 currency code for the PayPal transaction currency. |
 
 ### `paypal_list_invoices`
 
@@ -115,7 +115,7 @@ Lists disputes in summary; start_time (within the last 180 days) and disputed_tr
 | `update_time_after` | query | no | The date and time when the dispute was last updated, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). For example, *`yyyy`*-*`MM`*-*`dd`*`T`*`HH`*:*`mm`*:*`ss`*.*`SSS`*`Z`. update_time_after must be within the last 180 days and the default is the maximum time (180 |
 | `update_time_before` | query | no | The date and time when the dispute was last updated, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). For example, *`yyyy`*-*`MM`*-*`dd`*`T`*`HH`*:*`mm`*:*`ss`*.*`SSS`*`Z`. update_time_before must be within the last 180 days and the default is the current time. |
 | `page_size` | query | no | Limits the number of disputes in the response to this value. |
-| `next_page_token` | query | no | The token that describes the next page of results to fetch. The <a href="/docs/api/customer-disputes/v1/#disputes_list">list disputes</a> call returns this token in the HATEOAS links in the response. |
+| `next_page_token` | query | no | The token that describes the next page of results to fetch. The list disputes call returns this token in the HATEOAS links in the response. |
 
 ### `paypal_get_dispute`
 

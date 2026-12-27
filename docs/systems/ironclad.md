@@ -86,7 +86,7 @@ Lists workflows, filtered by status, template, last update, a filter expression 
 | `status` | query | no | Filter the workflows that are listed based on their status. If this parameter is omitted, `active` workflows will be returned. Active workflows include workflows in the Create, Review, Sign, and Archive stages. To get workflows in more than one status, pass a comma-separated list (`status=active,com |
 | `template` | query | no | Filter workflows to a specific Template ID. |
 | `lastUpdated` | query | no | Retrieve workflows that have been updated since a UTC date. |
-| `filter` | query | no | Filter workflows using a formula. The workflow attribute ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Workflow attributes for a specific workflow design can be identified using the [List All Workflow Schemas](https://developer.ironcladapp.com/refer |
+| `filter` | query | no | Filter workflows using a formula. The workflow attribute ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Workflow attributes for a specific workflow design can be identified using the List All Workflow Schemas |
 | `search` | query | no | Free-text search across all workflow properties, matching the in-app search. Combined with `filter` and any other parameters using logical AND. Maximum 1000 characters. |
 
 ### `ironclad_get_workflow`
@@ -179,7 +179,7 @@ Lists source obligations taken from contracts, with filtering; include=occurrenc
 | --- | --- | --- | --- |
 | `page` | query | no | The page number used when paginating through a list of results. |
 | `pageSize` | query | no | A limit of the number of results to return. |
-| `filter` | query | no | Filter obligations using a formula. The obligation property ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Supported formula operations include the following with documentation found [here](/reference/filter-query-param): <ul> <li>Equals / NotEqual</ |
+| `filter` | query | no | Filter obligations using a formula. The obligation property ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Supported formula operations include the following with documentation found here: <ul> <li>Equals / NotEqual</ |
 | `search` | query | no | Free-text search across all obligation properties, matching the in-app search. Combined with `filter` and any other parameters using logical AND. Maximum 1000 characters. |
 | `sortField` | query | no | The field to sort by. Default is 'name'. |
 | `sortDirection` | query | no | The direction to sort by. Default is 'DESC'. |
@@ -195,7 +195,7 @@ Lists the company's entities, with filtering by a filter expression or a search 
 | --- | --- | --- | --- |
 | `page` | query | no | The page number used when paginating through a list of results. |
 | `pageSize` | query | no | A limit of the number of results to return. |
-| `filter` | query | no | Filter entities using a formula. The entity property ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Entity properties can be identified using the [Get All Entity Relationship Types](https://developer.ironcladapp.com/reference/get-all-entity-relations |
+| `filter` | query | no | Filter entities using a formula. The entity property ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Entity properties can be identified using the Get All Entity Relationship Types |
 | `search` | query | no | Free-text search across all entity properties, matching the in-app search. Combined with `filter` and any other parameters using logical AND. Maximum 1000 characters. |
 | `sortField` | query | no | The field to sort Entities. Only one field is supported in the sort operation. Default is `name`. |
 | `sortDirection` | query | no | The direction the entities are sorted by in correlation with the `sortField`. Default is `DESC`. |

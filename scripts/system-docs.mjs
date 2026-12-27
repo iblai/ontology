@@ -59,6 +59,44 @@ const VERIFIED_SAYS = {
 const read = (file) => readFile(file, "utf8").catch(() => null);
 const cell = (text) => String(text).replaceAll("|", "\\|").replaceAll("\n", " ");
 
+/**
+ * A vendor's description as page text. Vendors write these for their own site, so three things
+ * in them mean nothing anywhere else: an HTML table (which breaks the markdown table it lands
+ * in), an `<a href>` and a markdown link whose target is a path or a scheme of the vendor's own
+ * site (`/docs/pagination`, `ref:scans-list`). The words are kept; the table becomes
+ * "code: meaning; …" and the links become their labels. A full https link is left alone.
+ * The library itself is not changed: a model still gets the vendor's text as written.
+ */
+export function prose(text) {
+  return (
+    String(text)
+      // A description cut short by the vendor's own length limit may end inside its table.
+      .replace(
+        /<table\b[\s\S]*?(?:<\/table>|$)/gi,
+        (table) =>
+          " " +
+          [...table.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)]
+            .filter(([row]) => !/<th\b/i.test(row))
+            .map(([, row]) =>
+              [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)]
+                .map(([, c]) =>
+                  c
+                    .replace(/<code>([\s\S]*?)<\/code>/gi, "`$1`")
+                    .replace(/<[^>]+>/g, "")
+                    .trim(),
+                )
+                .join(": "),
+            )
+            .join("; "),
+      )
+      .replace(/<a\b[^>]*>([\s\S]*?)<\/a>/gi, "$1")
+      .replace(/\[([^\]]+)\]\((?!https?:\/\/)[^)\s]*\)/g, "$1")
+      // …and a link the vendor's length limit cut off inside its target.
+      .replace(/\[([^\]]+)\]\([^)\s]*$/, "$1")
+      .replaceAll("&nbsp;", " ")
+  );
+}
+
 /** A notes file as its title, the prose before the first section, and each section's body. */
 export function notesOf(text) {
   const parts = { title: "", lead: "", verified: "", sections: {} };
@@ -390,7 +428,7 @@ export function pageOf(id, api, notes, shots = {}) {
         .map(([k, v]) => `${k}=${v}`)
         .join("&");
       const line = `${e.method} ${e.path}${fixed ? `?${fixed}` : ""}`;
-      out.push(`| \`${e.name}\` | \`${cell(line)}\` | ${cell(e.description)} |`);
+      out.push(`| \`${e.name}\` | \`${cell(line)}\` | ${cell(prose(e.description))} |`);
     }
     out.push(
       "",
@@ -413,7 +451,7 @@ export function pageOf(id, api, notes, shots = {}) {
         "",
         `\`${e.method} ${e.path}${fixed ? `?${fixed}` : ""}\` · ${kind}`,
         "",
-        e.description,
+        prose(e.description),
         "",
       );
       // Fixed headers are part of the request too: plain values the definition sets, never a key.
@@ -429,7 +467,7 @@ export function pageOf(id, api, notes, shots = {}) {
       out.push("| Parameter | Where it goes | Required | Note |", "| --- | --- | --- | --- |");
       for (const p of params) {
         out.push(
-          `| \`${p.name}\` | ${p.at} | ${p.required ? "yes" : "no"} | ${cell(p.note || "—")} |`,
+          `| \`${p.name}\` | ${p.at} | ${p.required ? "yes" : "no"} | ${cell(prose(p.note || "—"))} |`,
         );
       }
       out.push("");

@@ -135,7 +135,7 @@ Lists the org’s applications; q matches an app’s name or label.
 | `q` | query | no | Searches for apps with `name` or `label` properties that starts with the `q` value using the `startsWith` operation |
 | `filter` | query | no | Filters apps with a supported expression for a subset of properties. Filtering supports the following limited number of properties: `id`, `status`, `credentials.signing.kid`, `settings.slo.enabled`, or `name`. See [Filter](https://developer.okta.com/docs/api/#filter). |
 | `limit` | query | no | Specifies the number of results per page |
-| `after` | query | no | Specifies the [pagination](/#pagination) cursor for the next page of results. Treat this as an opaque value obtained through the `next` link relationship. |
+| `after` | query | no | Specifies the pagination cursor for the next page of results. Treat this as an opaque value obtained through the `next` link relationship. |
 
 ### `okta_list_app_users`
 
@@ -147,8 +147,8 @@ Lists the users assigned to an application.
 | --- | --- | --- | --- |
 | `appId` | path | yes | Application ID |
 | `q` | query | no | Specifies a filter for the list of application users returned based on their profile attributes. The value of `q` is matched against the beginning of the following profile attributes: `userName`, `firstName`, `lastName`, and `email`. This filter only supports the `startsWith` operation that matches  |
-| `limit` | query | no | Specifies the number of objects to return per page. If there are multiple pages of results, the Link header contains a `next` link that you need to use as an opaque value (follow it, don't parse it). See [Pagination](/#pagination). |
-| `after` | query | no | Specifies the pagination cursor for the next page of results. Treat this as an opaque value obtained through the next link relationship. See [Pagination](/#pagination). |
+| `limit` | query | no | Specifies the number of objects to return per page. If there are multiple pages of results, the Link header contains a `next` link that you need to use as an opaque value (follow it, don't parse it). See Pagination. |
+| `after` | query | no | Specifies the pagination cursor for the next page of results. Treat this as an opaque value obtained through the next link relationship. See Pagination. |
 
 ### `okta_list_log_events`
 

@@ -36,20 +36,20 @@ Searches registered clinical studies by condition, intervention, place, sponsor,
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
-| `query.cond` | query | no | "Conditions or disease" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See "ConditionSearch Area" on [Search Areas](/data-api/about-api/search-areas#ConditionSearch) for more details. |
-| `query.term` | query | no | "Other terms" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See "BasicSearch Area" on [Search Areas](/data-api/about-api/search-areas#BasicSearch) for more details. |
-| `query.locn` | query | no | "Location terms" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See "LocationSearch Area" on [Search Areas](/data-api/about-api/search-areas#LocationSearch) for more details. |
-| `query.titles` | query | no | "Title / acronym" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See "TitleSearch Area" on [Search Areas](/data-api/about-api/search-areas#TitleSearch) for more details. |
-| `query.intr` | query | no | "Intervention / treatment" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See "InterventionSearch Area" on [Search Areas](/data-api/about-api/search-areas#InterventionSearch) for more details. |
-| `query.outc` | query | no | "Outcome measure" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See "OutcomeSearch Area" on [Search Areas](/data-api/about-api/search-areas#OutcomeSearch) for more details. |
-| `query.spons` | query | no | "Sponsor / collaborator" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See "SponsorSearch Area" on [Search Areas](/data-api/about-api/search-areas#SponsorSearch) for more details. |
-| `query.lead` | query | no | Searches in "LeadSponsorName" field. See [Study Data Structure](/data-api/about-api/study-data-structure#LeadSponsorName) for more details. The query is in [Essie expression syntax](/find-studies/constructing-complex-search-queries). |
-| `query.id` | query | no | "Study IDs" query in [Essie expression syntax](/find-studies/constructing-complex-search-queries). See "IdSearch Area" on [Search Areas](/data-api/about-api/search-areas#IdSearch) for more details. |
+| `query.cond` | query | no | "Conditions or disease" query in Essie expression syntax. See "ConditionSearch Area" on Search Areas for more details. |
+| `query.term` | query | no | "Other terms" query in Essie expression syntax. See "BasicSearch Area" on Search Areas for more details. |
+| `query.locn` | query | no | "Location terms" query in Essie expression syntax. See "LocationSearch Area" on Search Areas for more details. |
+| `query.titles` | query | no | "Title / acronym" query in Essie expression syntax. See "TitleSearch Area" on Search Areas for more details. |
+| `query.intr` | query | no | "Intervention / treatment" query in Essie expression syntax. See "InterventionSearch Area" on Search Areas for more details. |
+| `query.outc` | query | no | "Outcome measure" query in Essie expression syntax. See "OutcomeSearch Area" on Search Areas for more details. |
+| `query.spons` | query | no | "Sponsor / collaborator" query in Essie expression syntax. See "SponsorSearch Area" on Search Areas for more details. |
+| `query.lead` | query | no | Searches in "LeadSponsorName" field. See Study Data Structure for more details. The query is in Essie expression syntax. |
+| `query.id` | query | no | "Study IDs" query in Essie expression syntax. See "IdSearch Area" on Search Areas for more details. |
 | `filter.overallStatus` | query | no | Filter by comma- or pipe-separated list of statuses |
 | `filter.geo` | query | no | Filter by geo-function. Currently only distance function is supported. Format: `distance(latitude,longitude,distance)` |
-| `filter.ids` | query | no | Filter by comma- or pipe-separated list of NCT IDs (a.k.a. ClinicalTrials.gov identifiers). The provided IDs will be searched in [NCTId](data-api/about-api/study-data-structure#NCTId) and [NCTIdAlias](data-api/about-api/study-data-structure#NCTIdAlias) fields. |
-| `filter.advanced` | query | no | Filter by query in [Essie expression syntax](/find-studies/constructing-complex-search-queries) |
-| `fields` | query | no | If specified, must be non-empty comma- or pipe-separated list of fields to return. If unspecified, all fields will be returned. Order of the fields does not matter. For `csv` format, specify list of columns. The column names are available on [CSV Download](/data-api/about-api/csv-download). For `jso |
+| `filter.ids` | query | no | Filter by comma- or pipe-separated list of NCT IDs (a.k.a. ClinicalTrials.gov identifiers). The provided IDs will be searched in NCTId and NCTIdAlias fields. |
+| `filter.advanced` | query | no | Filter by query in Essie expression syntax |
+| `fields` | query | no | If specified, must be non-empty comma- or pipe-separated list of fields to return. If unspecified, all fields will be returned. Order of the fields does not matter. For `csv` format, specify list of columns. The column names are available on CSV Download. For `jso |
 | `sort` | query | no | Comma- or pipe-separated list of sorting options of the studies. The returning studies are not sorted by default for a performance reason. Every list item contains a field/piece name and an optional sort direction (`asc` for ascending or `desc` for descending) after colon character. All piece and fi |
 | `countTotal` | query | no | Count total number of studies in all pages and return `totalCount` field with first page, if `true`. For CSV, the result can be found in `x-total-count` response header. The parameter is ignored for the subsequent pages. |
 | `pageSize` | query | no | Page size is maximum number of studies to return in response. It does not have to be the same for every page. If not specified or set to 0, the default value will be used. It will be coerced down to 1,000, if greater than that. |
@@ -63,8 +63,8 @@ Returns one study by its NCT number (NCT01234567): its protocol, eligibility, lo
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
-| `nctId` | path | yes | NCT Number of a study. If found in [NCTIdAlias](data-api/about-api/study-data-structure#NCTIdAlias) field, 301 HTTP redirect to the actual study will be returned. |
-| `fields` | query | no | If specified, must be non-empty comma- or pipe-separated list of fields to return. If unspecified, all fields will be returned. Order of the fields does not matter. For `csv` format, specify list of columns. The column names are available on [CSV Download](/data-api/about-api/csv-download). For `jso |
+| `nctId` | path | yes | NCT Number of a study. If found in NCTIdAlias field, 301 HTTP redirect to the actual study will be returned. |
+| `fields` | query | no | If specified, must be non-empty comma- or pipe-separated list of fields to return. If unspecified, all fields will be returned. Order of the fields does not matter. For `csv` format, specify list of columns. The column names are available on CSV Download. For `jso |
 | `markupFormat` | query | no | Format of `markup` type fields: * `markdown`- [markdown](https://spec.commonmark.org/0.28/) format * `legacy`- compatible with classic PRS Applicable only to `json` format. |
 
 ### `clinicaltrials_gov_get_data_model`
@@ -110,7 +110,7 @@ Returns the most frequent values of given fields across all studies, with counts
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
-| `fields` | query | no | Filter by piece names or field paths of leaf fields. See [Data Structure](/data-api/about-api/study-data-structure) for the available values. If specified, must be non-empty comma- or pipe-separated list of fields to return. |
+| `fields` | query | no | Filter by piece names or field paths of leaf fields. See Data Structure for the available values. If specified, must be non-empty comma- or pipe-separated list of fields to return. |
 | `types` | query | no | Filter by field types |
 
 ### `clinicaltrials_gov_get_field_size_stats`
@@ -121,7 +121,7 @@ Returns how many items list fields hold across studies, e.g. how many locations 
 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
-| `fields` | query | no | Filter by piece names or field paths of leaf fields. See [Data Structure](/data-api/about-api/study-data-structure) for the available values. If specified, must be non-empty comma- or pipe-separated list of fields to return. If unspecified, all available stats will be returned. |
+| `fields` | query | no | Filter by piece names or field paths of leaf fields. See Data Structure for the available values. If specified, must be non-empty comma- or pipe-separated list of fields to return. If unspecified, all available stats will be returned. |
 
 ### `clinicaltrials_gov_get_version`
 
