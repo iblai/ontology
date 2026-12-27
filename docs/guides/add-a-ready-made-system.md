@@ -35,7 +35,7 @@ node scripts/library.mjs <id> --check         # build and check, write nothing
 node scripts/library.mjs <id>                 # write lib/library/<id>.json and the index
 ```
 
-If the vendor's sign-in is one the server cannot make (a signed token, a secret in the body, request signing), stop here and write the notes only. The page will say why it is not built.
+If the vendor's sign-in is one the server cannot make (a signed token, a secret in the body, request signing), stop here and write the notes only. Notes with no definition are kept as research: the system gets no tile and no page until it is built.
 
 ## 2. What goes in the notes?
 

@@ -39,16 +39,15 @@ describe("system screenshots", () => {
     expect(steps.filter((id) => !page(id).includes(`](screenshots/${id}-setup.png)`))).toEqual([]);
   });
 
-  it("gives a page with no tools no screenshot, and says so", () => {
-    const bare = ids.filter((id) => !withTools.includes(id));
-    expect(bare.filter((id) => page(id).includes("](screenshots/"))).toEqual([]);
-    expect(bare.filter((id) => !page(id).includes("has no screenshot"))).toEqual([]);
+  it("gives a system with notes and no definition no page", () => {
+    const bare = ids.filter((id) => definition(id) === null);
+    expect(bare.filter((id) => existsSync(path.join(docs, `${id}.md`)))).toEqual([]);
   });
 
   it("keeps every image small and every referenced image on disk", () => {
     const big = readdirSync(shots).filter((f) => statSync(path.join(shots, f)).size >= 180_000);
     expect(big).toEqual([]);
-    const missing = ids.flatMap((id) =>
+    const missing = withTools.flatMap((id) =>
       [...page(id).matchAll(/\]\(screenshots\/([^)]+)\)/g)]
         .map((m) => m[1])
         .filter((file) => !existsSync(path.join(shots, file)))
@@ -62,6 +61,10 @@ describe("system pages", () => {
   it("names how every system was verified, from its notes, and shows it in the index", () => {
     const index = readFileSync(path.join(docs, "README.md"), "utf8");
     const wrong = ids.filter((id) => {
+      // A system with notes and no definition is not built: it has no page and no row.
+      if (definition(id) === null) {
+        return index.includes(`](${id}.md)`) || existsSync(path.join(docs, `${id}.md`));
+      }
       const verified = notes(id).verified as keyof typeof VERIFIED;
       if (!Object.hasOwn(VERIFIED, verified)) return true;
       const row = new RegExp(`\\]\\(${id}\\.md\\) \\| [^|]+ \\| ${VERIFIED[verified]} \\|`);

@@ -546,7 +546,9 @@ async function main() {
   const pages = [];
   for (const id of [...ids].sort()) {
     const built = await read(path.join(libDir, `${id}.json`));
-    const api = built ? JSON.parse(built) : null;
+    // Notes with no definition are research on a system not built yet: no page, no index row.
+    if (!built) continue;
+    const api = JSON.parse(built);
     const notes = notesOf(await read(path.join(notesDir, `${id}.md`)));
     const shot = (file) => existsSync(path.join(outDir, "screenshots", file));
     const shots = {

@@ -2,18 +2,18 @@
 
 ibl.ai/ontology can serve a folder on your own server as MCP tools. An agent on os.ibl.ai, or Claude, ChatGPT, Gemini, Copilot or Grok through the same MCP address, can then list the folder, find a file by name, search the text inside the files and read the part it needs. Nothing is copied off the server, nothing is indexed anywhere else, and no tool can write, move or delete.
 
-The folder can hold anything that is text: policies, handbooks, contracts, runbooks, exports, source code. This page walks through one worked example, a folder of company documents, from the folders on disk to an agent's answer. Then it sets out every security rule and limit, and how each was tested.
+The folder can hold text files (policies, handbooks, runbooks, exports, source code) and documents: PDF, Word, Excel, PowerPoint and OpenDocument files are read as their text. This page walks through one worked example, a folder of company documents, from the folders on disk to an agent's answer. Then it sets out every security rule and limit, and how each was tested.
 
 ## What does a filesystem give an agent?
 
 One filesystem is one folder (or one file). It becomes one toolset named `<name>-files` with four tools, all of them reads:
 
-| Tool                                      | What it answers                                                                      | Limits                                              |
-| ----------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------- |
-| `<name>_list_files(path?)`                | One folder's entries: name, folder or file, size, modified time                      | 1,000 entries                                       |
-| `<name>_read_file(path, offset?, limit?)` | A piece of a text file, with `next` to continue from                                 | 64 KiB by default, 256 KiB at most                  |
-| `<name>_find_files(query, path?)`         | Files and folders whose name contains `query`, through every folder below            | 200 names                                           |
-| `<name>_search_files(query, path?)`       | Lines of text files that contain `query`, with the file's path and the line's number | 100 lines, 10 per file, first mebibyte of each file |
+| Tool                                      | What it answers                                                                       | Limits                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `<name>_list_files(path?)`                | One folder's entries: name, folder or file, size, modified time                       | 1,000 entries                                       |
+| `<name>_read_file(path, offset?, limit?)` | A piece of a text file, or of a document's text, with `next` to continue from         | 64 KiB by default, 256 KiB at most                  |
+| `<name>_find_files(query, path?)`         | Files and folders whose name contains `query`, through every folder below             | 200 names                                           |
+| `<name>_search_files(query, path?)`       | Lines of text files and documents that contain `query`, with the path and line number | 100 lines, 10 per file, first mebibyte of each file |
 
 ![The four tools one filesystem adds, as the server builder lists them: list_files, read_file, find_files and search_files](screenshots/filesystem-tools.png)
 
@@ -26,14 +26,22 @@ The example assumes a Docker install, where the one folder the server may read i
 ```text
 /opt/iblai-ontology/files/
 └── company-docs/
+    ├── contracts/
+    │   ├── vendor-agreement.odt
+    │   ├── not-really.pdf        (a text file named .pdf: refused)
+    │   └── oversized.docx        (a zip bomb: refused)
     ├── handbooks/
-    │   └── employee-handbook.md
+    │   ├── employee-handbook.md
+    │   └── onboarding-guide.docx
     ├── policies/
     │   └── 2026/
     │       ├── leave-policy.txt
-    │       └── expense-policy.txt
+    │       ├── expense-policy.txt
+    │       └── travel-policy.pdf
     ├── reports/
     │   ├── vendors.csv
+    │   ├── q3-budget.xlsx
+    │   ├── q3-review.pptx
     │   └── chart.bin             (binary: listed, never read or searched)
     ├── .hidden-notes.txt         (dot name: never listed, found, searched or read)
     ├── .private/.env             (dot folder: the same)
@@ -196,6 +204,73 @@ The filesystem's tools are part of an ordinary ontology MCP server, so every cli
 
 To keep one agent to the files alone, give its API key only the `company-docs-files` toolset ([permissions](permissions.md)), or send the header `x-ontology-toolsets: company-docs-files`.
 
+## How are PDF, Word, Excel and other documents read?
+
+A PDF or an Office file is not text on disk: a PDF is compressed page drawings, and Word, Excel and PowerPoint files are zip archives of XML. The server turns each into text, and from then on the four tools treat it like any text file: `read_file` answers the text a piece at a time, and `search_files` finds lines inside it.
+
+| File                                  | What an agent gets                                                                       |
+| ------------------------------------- | ---------------------------------------------------------------------------------------- |
+| PDF (`.pdf`)                          | Each page's text under a `--- page N ---` line                                           |
+| Word (`.docx`, `.docm`)               | One paragraph a line; table cells separated by tabs; text deleted with tracking left out |
+| Excel (`.xlsx`, `.xlsm`)              | Each sheet under `# Sheet: <name>`, one row a line, cells separated by tabs              |
+| PowerPoint (`.pptx`, `.pptm`)         | Each slide's text under a `--- slide N ---` line                                         |
+| OpenDocument (`.odt`, `.ods`, `.odp`) | The same shapes, for files saved by LibreOffice                                          |
+
+For a document, the answer of `read_file` has a `format` (such as `pdf`), and `size`, `offset` and `next` count bytes of the text, not of the file on disk.
+
+```json
+{ "path": "policies/2026/travel-policy.pdf" }
+```
+
+```json
+{
+  "path": "policies/2026/travel-policy.pdf",
+  "format": "pdf",
+  "size": 179,
+  "offset": 0,
+  "next": null,
+  "truncated": false,
+  "text": "--- page 1 ---\nTravel policy 2026\nFlights over $800 need approval from a director.\nBook through the travel desk.\n\n--- page 2 ---\nHotels\nThe nightly limit is $240 in most cities.\n\n"
+}
+```
+
+![The Playground reading a PDF in the shared folder: the answer is the PDF's text, page by page](screenshots/filesystem-playground-document.png)
+
+A search now reaches inside documents too. Searching the example folder for "approval" answers lines from the text files and from the PDF, the Word file, the workbook and the OpenDocument file:
+
+![The Playground searching the shared folder for a word: matches come from a PDF, a Word file, a workbook and text files alike](screenshots/filesystem-playground-search-documents.png)
+
+### What makes reading a document safe?
+
+A parser that opens files other people wrote is the riskiest part of any file tool, so this one is built to assume every document is hostile.
+
+| Measure                                                                                                                                                                     | What it stops                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Parsing runs in a separate worker thread with its own memory ceiling (384 MB)                                                                                               | A file built to use up memory takes down one read, not the server                     |
+| A document that takes more than 10 seconds ends the worker (3 seconds during a search)                                                                                      | A file built to make a parser loop forever                                            |
+| One document at a time                                                                                                                                                      | Many hostile files asked for at once adding up                                        |
+| The worker gets the file's bytes and nothing else: no environment, no path, no network call                                                                                 | A parser bug being steered into reading other files or calling out                    |
+| Nothing a document carries is run: no macro, no PDF script, no formula, no embedded file                                                                                    | Code hidden in a document                                                             |
+| PDFs are read with Mozilla's [pdf.js](https://mozilla.github.io/pdf.js/), the reader inside Firefox, with script evaluation switched off                                    | Using an untested PDF parser on untrusted files                                       |
+| Office and OpenDocument files are unpacked with Node's own zlib under fixed ceilings: 32 MiB a part, 64 MiB an archive, 5,000 parts; the size a zip claims is never trusted | A zip bomb: a few kilobytes that unpack to gigabytes                                  |
+| The XML inside is walked in one pass, and no entity a file defines is ever expanded or fetched                                                                              | "Billion laughs" expansion, and XML that names a local file or a URL to pull in (XXE) |
+| The kind is chosen by the file's name and then checked against its bytes                                                                                                    | A text file renamed `.pdf`, or one format passed off as another                       |
+| A document over 32 MiB on disk is refused before it is opened                                                                                                               | Very large inputs                                                                     |
+| At most 4 MiB of text, 2,000 pages, 200 sheets or 2,000 slides come back, marked `truncated`                                                                                | A document flooding a model's context                                                 |
+| Control characters are dropped from the text                                                                                                                                | Terminal escape codes hidden in a document                                            |
+| Every rule of the folder still applies first: no link, no dot name, nothing outside the folder                                                                              | A document reached by a path the text tools would refuse                              |
+
+What a refusal looks like, each in the caller's own words and never with the real path:
+
+```text
+contracts/not-really.pdf is named as a PDF and is not one.
+contracts/oversized.docx unpacks to more than this server reads.
+```
+
+![The Playground asked to read a zip bomb named as a Word file: the read is refused in one line](screenshots/filesystem-playground-refused.png)
+
+Text already worked out is kept in memory (64 MiB at most) until the file changes, so paging through a long PDF parses it once.
+
 ## What are the security rules?
 
 Every rule is checked again on every call, against the disk as it is at that moment.
@@ -207,7 +282,8 @@ Every rule is checked again on every call, against the disk as it is at that mom
 | Links are never followed, and special files (pipes, devices, sockets) are never opened                      | A link planted in the folder pointing outside it; a read that hangs on a pipe                     |
 | A name that starts with a dot is never listed, found, searched or read                                      | `.env`, `.ssh`, `.git`, `.aws` and editor backups leaking                                         |
 | The server's own folder is refused, wherever it sits                                                        | The server's stored credentials being read through its own tool                                   |
-| Text only: a file with a NUL byte is refused by read and passed over by search                              | Binary files, and their bytes ending up in a model's context                                      |
+| A file with a NUL byte that is not a document it reads is refused by read and passed over by search         | Binary files, and their bytes ending up in a model's context                                      |
+| A document is parsed in a separate worker with a memory ceiling and a clock, and nothing it carries is run  | A PDF or Office file built to crash, stall or take over whatever opens it                         |
 | A query is plain text, never a pattern                                                                      | A query written to make the search run for minutes                                                |
 | Every tool is a read; there is no write, move, rename or delete                                             | Any change to the files, by anyone, through the server                                            |
 | In Docker the folder is mounted read-only                                                                   | A bug that tried to write would still be refused by the kernel                                    |
@@ -228,6 +304,9 @@ Every rule is checked again on every call, against the disk as it is at that mom
 | Characters kept of a matching line     | 240                                            | The line is cut                                            |
 | Characters of a query                  | 200 (2 at least for a search)                  | The call is refused                                        |
 | Bytes answered by one read             | 256 KiB                                        | The call is refused above it; `next` continues a long file |
+| Size of a document on disk             | 32 MiB                                         | The read is refused; a search passes the file over         |
+| Text read from one document            | 4 MiB, 2,000 pages, 200 sheets, 2,000 slides   | The text is cut and the answer says `truncated: true`      |
+| Time to parse one document             | 10 seconds for a read, 3 during a search       | The read is refused; a search passes the file over         |
 | Entries answered by one listing        | 1,000                                          | `truncated: true`                                          |
 
 When an answer says `truncated`, the agent should narrow `path` or lengthen `query`. The limits are fixed in the code, not settings, so no caller can raise them.
@@ -242,7 +321,8 @@ When an answer says `truncated`, the agent should narrow `path` or lengthen `que
 
 ## What does it not do?
 
-- PDF, Word, Excel and images are not read yet: text files only (`.txt`, `.md`, `.csv`, `.json`, source code and the like). A PDF, a `.docx` and an `.xlsx` are not text on disk: a PDF is compressed page drawings, and the two Office formats are zip archives of XML. Reading them means running a parser over a file someone else wrote, which is the riskiest thing a file tool can do, so it is not done by default. Until it is built in, convert them to text beside the originals (for example `pdftotext report.pdf report.txt`, or save a sheet as `.csv`) and the tools read the result.
+- No images, scanned pages or audio: there is no OCR, so a PDF that is a scan answers its page markers and no words. The old binary Office formats (`.doc`, `.xls`, `.ppt`) and password-protected files are refused; save them as `.docx`, `.xlsx`, `.pptx` or PDF.
+- No formulas, macros or scripts: a spreadsheet gives each cell's last saved value, and a date cell gives the number Excel stores, not a formatted date.
 - No patterns or regular expressions, no fuzzy matching, no ranking: a find or search is a plain, case-blind "contains".
 - No writing of any kind.
 - No remote disks by address (S3, SharePoint, Google Drive): those are separate systems, such as the SharePoint, OneDrive and Google Drive tiles. A network drive mounted under the root is read like any folder.
@@ -263,8 +343,11 @@ So there is nothing in mcpfs to swap in for reading files. Two of its ideas were
 
 ## How was this tested?
 
-- **Unit tests** (`lib/host/local.test.ts`, 22 tests) run every tool against real folders on disk: a link out of the folder, a link that loops, `..` and absolute paths, dot names, the server's own folder, a named pipe, a binary file, an unreadable folder and file, 26 nested folders, a 34 MiB folder, a file larger than a mebibyte, a query written as a slow pattern, accented text, bytes that are not valid text, each limit, and a clock that runs out.
+- **Unit tests** (`lib/host/local.test.ts`) run every tool against real folders on disk: a link out of the folder, a link that loops, `..` and absolute paths, dot names, the server's own folder, a named pipe, a binary file, an unreadable folder and file, 26 nested folders, a 34 MiB folder, a file larger than a mebibyte, a query written as a slow pattern, accented text, bytes that are not valid text, each limit, and a clock that runs out.
+- **Documents** (`lib/host/documents.test.ts`, 29 tests): each kind read for its text; a zip bomb whose claimed size is a lie; many parts that add up past the total; a "billion laughs" file and one that names `/etc/passwd` as an entity; a part marked encrypted; an unknown packing; a truncated and a corrupted archive; an archive that claims 65,535 parts; a part whose header points outside the file; a megabyte of unclosed tags; a text file named `.pdf` and each kind passed off as another; a PDF with a script as its open action; a torn PDF; a 32 MiB file; a document cut off by the clock, with the next one still read; thirty reads at once. Real PDF, Word, Excel and PowerPoint files made by ordinary office software were read as well.
 - **End to end** (2026-12-27): the example folder above, added in a console running in Docker and called through its MCP address with an ibl.ai API key. The answers in this page are those calls' answers. Beside the ordinary calls, 23 hostile ones were sent and every one was refused or answered empty: finding and searching for the hidden file, the `.env` and the link's target; `..`, `/etc`, the server's own data folder, percent-encoded dots and a NUL byte as the path; the link and the dot folder as the path; a slow pattern, an empty, a one-character, a 201-character and a non-text query; a list as the path; reading the binary; and calling a write tool that does not exist. A call with no key and a call with a wrong key both got 401. A call naming another toolset in `x-ontology-toolsets` was shown no tools. Inside the container, creating a file in the shared folder failed with "Read-only file system".
+
+- **Documents, end to end** (2026-12-27): in the same Docker console, a PDF, a Word file, a workbook, a deck and an OpenDocument file were each read and searched through the MCP address, and a text file named `.pdf` and a zip bomb named `.docx` were each refused in one line, with the next read still answering. The 23 hostile calls above were sent again afterwards with the same results. The server's own rate limit (30 tool calls a minute for one caller) cut in during that run, as it should.
 
 ## What if it does not work?
 

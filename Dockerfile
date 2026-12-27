@@ -28,6 +28,11 @@ RUN pnpm build
 # File tracing leaves the binary out; cp fails the build when the pattern matches nothing.
 RUN cp node_modules/.pnpm/@toolbox-sdk+server-linux-x64@*/node_modules/@toolbox-sdk/server-linux-x64/bin/toolbox /toolbox
 
+# pdf.js for text only: the reader, its character maps and standard font metrics.
+RUN mkdir -p /pdfjs/legacy/build \
+    && cp node_modules/pdfjs-dist/legacy/build/pdf.mjs node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs /pdfjs/legacy/build/ \
+    && cp -r node_modules/pdfjs-dist/cmaps node_modules/pdfjs-dist/standard_fonts node_modules/pdfjs-dist/LICENSE /pdfjs/
+
 FROM node:24-slim
 
 # The repository the image is built from.
@@ -43,10 +48,14 @@ COPY --from=build /src/.next/standalone ./
 COPY --from=build /src/.next/static ./.next/static
 COPY --from=build /src/public ./public
 COPY --from=build /toolbox /usr/local/bin/toolbox
+# Reading documents: the worker that parses them and Mozilla's pdf.js, neither of which the
+# bundle carries (lib/host/documents.ts starts the worker from disk).
+COPY --from=build /src/lib/host/extract-worker.mjs ./lib/host/extract-worker.mjs
+COPY --from=build /pdfjs /opt/pdfjs
 
 # Loopback only: Caddy is the one way in.
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=127.0.0.1 PORT=3000 \
-    ONTOLOGY_HOME=/data TOOLBOX_BIN=/usr/local/bin/toolbox
+    ONTOLOGY_HOME=/data TOOLBOX_BIN=/usr/local/bin/toolbox ONTOLOGY_PDFJS=/opt/pdfjs
 
 # A new volume on /data takes this owner. The image optimizer writes its cache under .next/cache;
 # without it every optimized image logs EACCES and is made again on each request.

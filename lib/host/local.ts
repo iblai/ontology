@@ -1,6 +1,7 @@
 // Filesystems: a folder or one file on the server's own disk, addressed local:///path, served
 // by the gateway itself as the toolset <name>-files. Every rule is checked on every call.
 // Four tools, all reads: list a folder, read a file, find files by name, search files' text.
+// A PDF, Word, Excel, PowerPoint or OpenDocument file is read as its text (./documents).
 // The two that walk folders never follow a link, never match a pattern (the query is literal
 // text, so no expression can be made slow), and stop at fixed counts, bytes and seconds.
 
@@ -9,6 +10,7 @@ import { lstat, open, opendir, realpath, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parse, stringify } from "yaml";
+import { documentKind, documentText } from "./documents";
 import { ontologyHome, ownPlatform } from "./env";
 import { HostError } from "./errors";
 import { homePath, readText, writeAtomic } from "./files";
@@ -43,7 +45,11 @@ const SCAN_FILE = 1048576; // bytes of one file a search reads: its first MiB
 const SCAN_TOTAL = 33554432; // bytes one search reads in all
 const HITS_MAX = 100; // lines a search answers
 const HITS_FILE = 10; // of them, from one file
+const SCAN_DOC_MS = 3000; // one document's parsing during a search
 const LINE_MAX = 240; // characters of a matching line kept
+
+const DOCUMENTS =
+  "PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx) and OpenDocument (.odt, .ods, .odp)";
 
 export const filesToolset = (name: string): string => `${name}${FILES_SUFFIX}`;
 
@@ -84,13 +90,14 @@ export function filesTools(toolset: string): McpTool[] {
     {
       name: read,
       description:
-        `Reads a text file, a piece at a time. ${where} ` +
-        "The answer’s next is the offset to ask for next, and is null at the end of the file.",
+        `Reads a text file a piece at a time, or the text of a document: ${DOCUMENTS}. ${where} ` +
+        "The answer’s next is the offset to ask for next, and is null at the end. For a " +
+        "document the answer has a format, and offsets count bytes of its text, not of the file.",
       inputSchema: {
         type: "object",
         properties: {
           path: { type: "string", description: "The file to read." },
-          offset: { type: "integer", description: "The byte to start at; 0 by default." },
+          offset: { type: "integer", description: "The byte of text to start at; 0 by default." },
           limit: {
             type: "integer",
             description: `Bytes to read, ${LIMIT_MIN} to ${LIMIT_MAX}; ${LIMIT} by default.`,
@@ -116,9 +123,11 @@ export function filesTools(toolset: string): McpTool[] {
     {
       name: search,
       description:
-        `Finds the lines of text files that contain the query, whatever its case. ${where} ` +
-        `${stops} ${HITS_MAX} lines at most, ${HITS_FILE} from one file; only a file's first ` +
-        "mebibyte is read. Read a match's file with the read tool for its surroundings.",
+        "Finds the lines of text files and documents that contain the query, whatever its " +
+        `case. Documents are ${DOCUMENTS}. ${where} ` +
+        `${stops} ${HITS_MAX} lines at most, ${HITS_FILE} from one file; only the first ` +
+        "mebibyte of a file's text is read. Read a match's file with the read tool for its " +
+        "surroundings.",
       inputSchema: {
         type: "object",
         properties: {
@@ -333,6 +342,7 @@ async function readPiece(real: string, given: string, offset: number, limit: num
   try {
     const info = await handle.stat();
     if (!info.isFile()) throw new Error(`${given} is not a file.`);
+    if (documentKind(real) !== null) return await documentPiece(real, given, offset, limit);
     const buf = Buffer.alloc(limit);
     const { bytesRead } = await handle.read(buf, 0, limit, offset);
     if (buf.subarray(0, bytesRead).includes(0)) throw new Error(`${given} is not a text file.`);
@@ -343,6 +353,30 @@ async function readPiece(real: string, given: string, offset: number, limit: num
   } finally {
     await handle.close();
   }
+}
+
+// A piece of a document's text. Offsets count bytes of the text, which is what next gives back.
+async function documentPiece(real: string, given: string, offset: number, limit: number) {
+  let doc;
+  try {
+    doc = await documentText(real);
+  } catch (error) {
+    if (error instanceof Error && "code" in error) throw error;
+    throw new Error(`${given} ${(error as Error).message}`);
+  }
+  const all = doc.text;
+  const piece = all.subarray(Math.min(offset, all.length), Math.min(offset + limit, all.length));
+  const atEnd = offset + piece.length >= all.length;
+  const kept = atEnd || piece.length === 0 ? piece.length : wholeEnd(piece, piece.length);
+  return {
+    path: given,
+    format: doc.format,
+    size: all.length, // bytes of text, the space offsets are in
+    offset,
+    next: atEnd ? null : offset + kept,
+    truncated: doc.truncated, // true when the document has more text than this server reads
+    text: piece.subarray(0, kept).toString("utf8"),
+  };
 }
 
 type Walked = { real: string; rel: string; dir: boolean };
@@ -430,9 +464,16 @@ async function findNames(start: string, base: string, query: string) {
   return { matches, truncated: state.truncated };
 }
 
-// The first SCAN_FILE bytes of a text file, or null for anything else (a link, a special file,
-// a file with a NUL byte, one this account cannot read).
-async function scanned(real: string, most: number): Promise<Buffer | null> {
+// The first SCAN_FILE bytes of a text file or of a document's text, or null for anything else
+// (a link, a special file, a file with a NUL byte, one this account cannot read, a document
+// that cannot be parsed in the time left).
+async function scanned(real: string, most: number, until: number): Promise<Buffer | null> {
+  if (documentKind(real) !== null) {
+    const ms = Math.min(SCAN_DOC_MS, until - Date.now());
+    if (ms < 50) return null;
+    const doc = await documentText(real, ms).catch(() => null);
+    return doc === null ? null : doc.text.subarray(0, Math.min(SCAN_FILE, most));
+  }
   let handle;
   try {
     handle = await open(real, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW);
@@ -463,7 +504,7 @@ async function searchText(start: string, base: string, query: string) {
       state.truncated = true;
       break;
     }
-    const buf = await scanned(item.real, left);
+    const buf = await scanned(item.real, left, state.until);
     if (buf === null) continue;
     left -= buf.length;
     files += 1;

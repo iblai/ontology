@@ -322,7 +322,7 @@ that reaches every read toolset reaches it too. Its four tools:
   folder and every folder below it. 200 names at most.
 - `<name>_search_files(query, path?)`: the lines of text files that contain `query`, with the
   file's path and the line's number. 100 lines at most, 10 from one file; only a file's first
-  mebibyte is read, and binary files are passed over.
+  mebibyte of text is read, and binary files that are not documents are passed over.
 
 A path that find or search answers is one `read_file` takes as it is, so an agent finds a file,
 then reads around the line it wants.
@@ -345,8 +345,13 @@ The rules:
   comes first, and answer `truncated: true` so the agent narrows the path or the query.
 - There is no write, move or delete tool.
 
-Text only: a file with a NUL byte is refused as "not a text file", so PDF, Office files and images
-are not read or searched. There is no SQL over files, and no index: a search reads the files
+A PDF, a Word, Excel or PowerPoint file (`.docx`, `.xlsx`, `.pptx`) and an OpenDocument file
+(`.odt`, `.ods`, `.odp`) are read and searched as their text: the answer of `read_file` carries a
+`format`, and its offsets count bytes of the text. Each is parsed in a separate worker with fixed
+limits on size, memory and time, and nothing a document carries is run
+([how, and every limit](filesystem-mcp.md#how-are-pdf-word-excel-and-other-documents-read)).
+Any other file with a NUL byte is refused as "not a text file"; images and scans are not read.
+There is no SQL over files, and no index: a search reads the files
 each time, within the limits above.
 
 A server built before find and search existed serves them too once it is updated: they reach

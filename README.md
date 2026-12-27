@@ -36,7 +36,7 @@ Connect the systems you already run, dissect them into business terms and relati
 
 <br>
 
-[Why ibl.ai/ontology](#why-iblaiontology) · [Every system](#every-system-one-ontology) · [Features](#features) · [How it works](#how-it-works) · [Case studies](#case-studies) · [Screenshots](#screenshots) · [Quick Start](#quick-start) · [Deployment](#deployment) · [Architecture](#architecture) · [FAQ](#faq)
+[What is in this repository](#what-is-in-this-repository) · [Why ibl.ai/ontology](#why-iblaiontology) · [Every system](#every-system-one-ontology) · [Features](#features) · [How it works](#how-it-works) · [Case studies](#case-studies) · [Screenshots](#screenshots) · [Quick Start](#quick-start) · [Deployment](#deployment) · [Architecture](#architecture) · [FAQ](#faq)
 
 </div>
 
@@ -47,6 +47,28 @@ Connect the systems you already run, dissect them into business terms and relati
 **SOC 2 Type II** &nbsp;·&nbsp; Universities, enterprises, and governments run on ibl.ai — [read the case studies →](https://ibl.ai/case-studies)
 
 </div>
+
+---
+
+## What is in this repository
+
+|     | What you get                                                                                                                                                                                                                      | Where                                                                                                                                                                                                                                                         |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🧩  | **87 ready-made systems, 1,164 tools.** Pick a vendor's tile and its address, sign-in and endpoints are filled in, with only the reads ticked. Each has its vendor's logo and a page of its own.                                  | [Every system](docs/systems/README.md)                                                                                                                                                                                                                        |
+| 🏢  | **11 sector servers.** One MCP server per sector (enterprise, financial services, healthcare, government, legal, manufacturing, cybersecurity, nonprofit, small business, higher education, K-12), seeded when the server starts. | [Sectors](docs/sectors/README.md)                                                                                                                                                                                                                             |
+| 📁  | **Files and documents over MCP.** A folder on your server as four read-only tools: list, read, find and search. PDF, Word, Excel, PowerPoint and OpenDocument files are read as text, safely.                                     | [Serving a folder of files](docs/guides/filesystem-mcp.md)                                                                                                                                                                                                    |
+| 🤖  | **Every assistant.** Step-by-step guides for Claude, ChatGPT, Gemini, Copilot and Grok, and a worked run with opencode; every system's page repeats the steps with its own names.                                                 | [Claude](docs/guides/connect-claude.md) · [ChatGPT](docs/guides/connect-chatgpt.md) · [Gemini](docs/guides/connect-gemini.md) · [Copilot](docs/guides/connect-copilot.md) · [Grok](docs/guides/connect-grok.md) · [opencode](docs/guides/connect-opencode.md) |
+| 🗄️  | **Databases as business terms.** PostgreSQL, MySQL, Snowflake and ClickHouse dissected into terms a person certifies, each served as a tool with fixed SQL.                                                                       | [Connect data sources](docs/guides/connect-data-sources.md)                                                                                                                                                                                                   |
+| 🌐  | **Any HTTP API.** A system with no tile is connected from its OpenAPI document or the endpoints you name.                                                                                                                         | [Add a ready-made system](docs/guides/add-a-ready-made-system.md)                                                                                                                                                                                             |
+| 🚀  | **One path from a laptop to a live server.** Demo mode, a local Docker run, then an install on your own server, with seeding and the checks at each step.                                                                         | [Run locally, then deploy](docs/guides/run-locally-and-deploy.md)                                                                                                                                                                                             |
+| 🔐  | **Governed access.** Sign-in, a policy per toolset, API keys limited to toolsets, allowed origins, rate limits, and a log of every call and refusal.                                                                              | [Permissions](docs/guides/permissions.md)                                                                                                                                                                                                                     |
+
+<table>
+<tr>
+<td width="50%"><img src="docs/guides/screenshots/catalog-logos.png" alt="The catalog of ready-made systems, each tile with its vendor's logo"><br><sub><b>Ready-made systems</b> — 87 tiles, each a vendor's API with its tools filled in</sub></td>
+<td width="50%"><img src="docs/guides/screenshots/filesystem-playground-document.png" alt="The Playground reading a PDF from a shared folder as text"><br><sub><b>Documents</b> — a PDF in a shared folder, read as text by an agent's tool</sub></td>
+</tr>
+</table>
 
 ---
 
@@ -69,17 +91,17 @@ Most agent integrations are wired one system at a time. ibl.ai/ontology reads th
 
 <div align="center">
 
-| System                                 |     | Status                                                                                                                                                                                       |
-| -------------------------------------- | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **PostgreSQL**                         | 🐘  | Dissected into terms and served as tools                                                                                                                                                     |
-| **MySQL**                              | 🐬  | Dissected into terms and served as tools                                                                                                                                                     |
-| **Snowflake**                          | ❄️  | Dissected into terms and served as tools                                                                                                                                                     |
-| **ClickHouse**                         | ⚡  | Dissected into terms and served as tools                                                                                                                                                     |
-| **HTTP APIs**                          | 🌐  | Any system with an HTTP API, served as named tools from an OpenAPI document or the endpoints you name; twenty-eight come ready-made, thirteen of them for Google Workspace and Microsoft 365 |
-| **Filesystem**                         | 📁  | A folder or file on your server, served as tools to list and read text files; not dissected                                                                                                  |
-| **Trino · Databricks**                 | 🧱  | Dissected into terms and shown on the map; not served as tools                                                                                                                               |
-| **DuckDB · HeavyDB · Kyuubi · SQLite** | 🔜  | SQL connections coming soon                                                                                                                                                                  |
-| **SQL Server · Oracle · BigQuery**     | 🔜  | SQL connections coming soon                                                                                                                                                                  |
+| System                                 |     | Status                                                                                                                                                             |
+| -------------------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **PostgreSQL**                         | 🐘  | Dissected into terms and served as tools                                                                                                                           |
+| **MySQL**                              | 🐬  | Dissected into terms and served as tools                                                                                                                           |
+| **Snowflake**                          | ❄️  | Dissected into terms and served as tools                                                                                                                           |
+| **ClickHouse**                         | ⚡  | Dissected into terms and served as tools                                                                                                                           |
+| **HTTP APIs**                          | 🌐  | Any system with an HTTP API, served as named tools from an OpenAPI document or the endpoints you name; eighty-seven come ready-made, with 1,164 tools between them |
+| **Filesystem**                         | 📁  | A folder on your server, served as tools to list, read, find and search: text files, PDF, Word, Excel, PowerPoint and OpenDocument; not dissected                  |
+| **Trino · Databricks**                 | 🧱  | Dissected into terms and shown on the map; not served as tools                                                                                                     |
+| **DuckDB · HeavyDB · Kyuubi · SQLite** | 🔜  | SQL connections coming soon                                                                                                                                        |
+| **SQL Server · Oracle · BigQuery**     | 🔜  | SQL connections coming soon                                                                                                                                        |
 
 </div>
 
@@ -90,7 +112,7 @@ endpoints, or name them by hand; each becomes a tool. Reads and writes go in sep
 so you decide per agent whether it may only look or also act, and the upstream credential stays
 on your server: a key in a header, or an OAuth 2.0 sign-in whose token the server renews.
 
-**Twenty-eight systems come ready-made, thirteen of them for Google Workspace and Microsoft 365.**
+**Eighty-seven systems come ready-made, with 1,164 tools between them.**
 Picking a tile fills in the connection form: the vendor's address, or an example of one where
 each customer has their own; how it signs in; and a chosen set of endpoints, with the reads ticked
 and the changes left for you to tick. Every field stays editable. OAuth tokens are held in your
@@ -123,8 +145,11 @@ From 1 February 2027, Google requires AI agents to reach Google Workspace throug
 servers rather than the REST APIs these six tiles call; agents that call the REST APIs directly
 are held to its Standard Tier's published limits.
 
-The other ten are Blackboard Learn, Canvas LMS, Change Healthcare, Clever, Clio Manage,
-OneRoster 1.2, SAM.gov, Socrata Open Data, Workday and Zendesk.
+The table above is the thirteen Google Workspace and Microsoft 365 tiles. The other seventy-four
+cover the systems an organization already runs: Salesforce, HubSpot, ServiceNow, Jira, Slack,
+Zendesk, Workday, NetSuite, QuickBooks, Stripe, Okta, CrowdStrike, Epic and other FHIR servers,
+Canvas, Blackboard, Ellucian, Clio, SAM.gov and more. Each has its own page with its tools, what
+to have ready and how it was checked: [every ready-made system](docs/systems/README.md).
 
 On the other side, anything that speaks MCP can call it: ibl.ai agents, attached in one dialog; Claude Desktop and Claude Code; Codex CLI; Cursor and Windsurf; your own code with the MCP SDK; cURL ([connecting agents](docs/guides/connect-agents.md)).
 
@@ -140,7 +165,9 @@ On the other side, anything that speaks MCP can call it: ibl.ai agents, attached
 
 - **SQL connections** — PostgreSQL, MySQL, Snowflake and ClickHouse by connection URL, with a schema scope and a connection test
 - **HTTP API connections** — any system with an HTTP API, no connector needed: a base URL and an OpenAPI document, then tick the endpoints to wrap as tools; a key in a header or an OAuth 2.0 sign-in
-- **Ready-made systems** — twenty-eight tiles in the catalog, thirteen of them for Google Workspace and Microsoft 365, each with its sign-in and a chosen set of endpoints filled in, only the reads ticked
+- **Ready-made systems** — eighty-seven tiles in the catalog, each with its vendor's logo, with its sign-in and a chosen set of endpoints filled in, only the reads ticked
+- **Sector servers** — eleven ready-made MCP servers, one per sector, seeded at install from the credentials you set
+- **Files and documents** — a folder on your server as four read-only tools; PDF, Word, Excel, PowerPoint and OpenDocument files are read as text
 - **Prebuilt toolsets** — raw SQL per database
 - **Secrets on your server** — database passwords and upstream API keys are saved there and nowhere else
 
@@ -583,10 +610,12 @@ More: [permissions](docs/guides/permissions.md).
 
 #### 8. Can it read files on my server?
 
-Yes, text files. A Filesystem connection serves one folder or file under `ONTOLOGY_LOCAL_ROOT` as
-four tools, all reads: list a folder, read a file, find files by name and search the text inside
-them. Files whose name starts with a dot are
-never read, and PDF, Office files and images are not read yet: convert them to text first.
+Yes. A Filesystem connection serves one folder or file under `ONTOLOGY_LOCAL_ROOT` as four
+tools, all reads: list a folder, read a file, find files by name and search the text inside them.
+Text files are read as they are. A PDF, a Word, Excel or PowerPoint file and an OpenDocument file
+are read as their text, in a separate worker with fixed limits on size, memory and time; nothing
+a document carries (a macro, a script, a formula) is ever run. Files whose name starts with a dot
+are never read, and images and scanned pages are not read: there is no OCR.
 
 <img src="docs/guides/screenshots/filesystem-tools.png" alt="The four tools a filesystem adds: list_files, read_file, find_files and search_files" width="720">
 
