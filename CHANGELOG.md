@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.6.0](https://github.com/iblai/ontology/compare/v1.5.0...v1.6.0) (2026-12-27)
+
+### Features
+
+* 14 more ready-made systems for health, public data, security and small business ([561dcc3](https://github.com/iblai/ontology/commit/561dcc3fbee6bc96abad85f96c4a0fe803cec3d1))
+* 22 more ready-made systems, four more sectors, and fixed headers on a tool ([2553086](https://github.com/iblai/ontology/commit/2553086054b30fbe248d08cec3d696b68da92b3b))
+* 23 more ready-made systems, four sign-in methods, seeding and a how-to per system ([08ad10f](https://github.com/iblai/ontology/commit/08ad10ff7a0290110df36f99e267f7b1228b022d))
+* a sector's MCP server at install, detailed pages with screenshots, and opencode as proof ([23689f7](https://github.com/iblai/ontology/commit/23689f73a6ad7f25d89c6e030fc279b35c9473e8))
+* **files:** read the pictures inside PDFs with Tesseract on the CPU; firewall guidance in SECURITY.md ([ed73f61](https://github.com/iblai/ontology/commit/ed73f61d3d43f1083adcefe2ae89d8ab84587a82))
+* **filesystem:** find files by name and search their text, with fixed limits ([9f98a3b](https://github.com/iblai/ontology/commit/9f98a3be8eed42a333edf26e2990014d1cecc46e))
+* **filesystem:** read PDF, Word, Excel, PowerPoint and OpenDocument files as text, safely ([900e93c](https://github.com/iblai/ontology/commit/900e93c803e06d7a76933705e64890338d91ce01))
+* ready-made higher-education systems, and an API key traded for a token ([bf48498](https://github.com/iblai/ontology/commit/bf48498aa8adafb32943a57c8224f5c7ec898a61))
+* vendor logos on 62 more tiles and on every system page, and a how-to for adding a system ([92f3a43](https://github.com/iblai/ontology/commit/92f3a43bab4913db525e2b5df24c8ad5e197596a))
+
+### Bug Fixes
+
+* a number or a true/false sent for a text parameter is accepted ([c0137e7](https://github.com/iblai/ontology/commit/c0137e70c5306bd97282dfd19e741194e36d4d7e))
+* the Brightspace classlist takes searchTerm and roleId, not a bookmark ([655ff41](https://github.com/iblai/ontology/commit/655ff4144a67f2d79a47a12a030d713a2f5f364a))
+
+### Documentation
+
+* assistant names in system titles, a business filesystem example, more screenshots, neutral wording ([c5a3c00](https://github.com/iblai/ontology/commit/c5a3c0047c74cfe5f0b624065935c086c32e2dd8))
+* every connector to Claude, ChatGPT, Gemini, Copilot and Grok, and one path from local to live ([e560d5a](https://github.com/iblai/ontology/commit/e560d5a51a5526ef17ccba9c10813c98286c0c18))
+* link SECURITY.md from the README ([3007933](https://github.com/iblai/ontology/commit/3007933bbc361545ce0067e11b1aa68ade7d1a7b))
+* SECURITY.md, the layers of protection in a single-customer deployment, linked from the README ([63ea8ee](https://github.com/iblai/ontology/commit/63ea8eea44af95132057cf9804e742ff66eebc24))
+* serving a folder of files over MCP, a worked example with the security rules and tests ([d8a992b](https://github.com/iblai/ontology/commit/d8a992b55206f9da575c61b0217f1975f52b1db2))
+
+### Tests
+
+* a live test for any ready-made system, and Salesforce proven against a real org ([e3e59a3](https://github.com/iblai/ontology/commit/e3e59a304981699567a71acff2ee9f8d9bc8210d))
+
 ## [1.5.0](https://github.com/iblai/ontology/compare/v1.4.1...v1.5.0) (2026-12-23)
 
 ### Features
