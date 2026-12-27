@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.1](https://github.com/iblai/ontology/compare/v1.6.0...v1.6.1) (2026-12-27)
+
+### Bug Fixes
+
+* vendor HTML tables and vendor-relative links in system pages become plain words ([0333375](https://github.com/iblai/ontology/commit/0333375651609840a4f84156f8c24b67dd68d23a))
+
 ## [1.6.0](https://github.com/iblai/ontology/compare/v1.5.0...v1.6.0) (2026-12-27)
 
 ### Features
