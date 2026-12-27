@@ -44,8 +44,13 @@ const kinds: CatalogKind[] = [
   { name: "Filesystem", abbr: "FS", color: "#64748B", group: "fs", dissect: false, serve: true },
 ];
 
-// Socrata publishes no vector mark; the others' marks are not ours to ship yet.
-const BADGED = new Set([
+// No usable mark for these: Socrata publishes none, and the icon Google holds for the other two is not the vendor's logo.
+const BADGED = new Set(["plex", "sap-s4hana", "socrata"]);
+
+// Tiles whose mark is the vendor's own site icon, a PNG as Google's favicon service serves it
+// (https://www.google.com/s2/favicons?domain=<vendor's domain>&sz=128). Each is its vendor's
+// trademark, shown only to name the system a tile connects to. The rest are vector marks.
+const RASTER = new Set([
   "athenahealth",
   "autodesk-fusion",
   "aveva-pi",
@@ -61,7 +66,6 @@ const BADGED = new Set([
   "medidata-rave",
   "microsoft-sentinel",
   "oracle-health",
-  "plex",
   "ptc-windchill",
   "qualys",
   "rapid7",
@@ -82,7 +86,6 @@ const BADGED = new Set([
   "mailchimp",
   "gusto",
   "microsoft-security",
-  "socrata",
   "ellucian-banner",
   "ellucian-colleague",
   "salesforce-education",
@@ -107,7 +110,6 @@ const BADGED = new Set([
   "paypal",
   "docusign",
   "oracle-netsuite",
-  "sap-s4hana",
   "databricks",
   "snowflake",
   "esri-arcgis",
@@ -120,7 +122,7 @@ export const catalog: CatalogKind[] = [
     abbr,
     color,
     // A tile whose vendor's mark is not in public/logos keeps the badge.
-    logo: BADGED.has(id) ? undefined : `/logos/${id}.svg`,
+    logo: BADGED.has(id) ? undefined : `/logos/${id}.${RASTER.has(id) ? "png" : "svg"}`,
     group: "api",
     dissect: false,
     serve: true,

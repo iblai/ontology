@@ -1,5 +1,7 @@
 # How to connect ibl.ai to 1EdTech Edu-API
 
+<img src="../../public/logos/edu-api.png" alt="1EdTech Edu-API logo" width="56" height="56">
+
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 
 ibl.ai/ontology serves 1EdTech Edu-API as 15 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read 1EdTech Edu-API with the credentials you gave the server, which stay on it.

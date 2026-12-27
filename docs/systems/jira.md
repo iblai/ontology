@@ -1,5 +1,7 @@
 # How to connect ibl.ai to Jira Cloud
 
+<img src="../../public/logos/jira.png" alt="Jira Cloud logo" width="56" height="56">
+
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 
 ibl.ai/ontology serves Jira Cloud as 18 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Jira Cloud with the credentials you gave the server, which stay on it.

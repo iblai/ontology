@@ -1,5 +1,7 @@
 # How to connect ibl.ai to Rapid7 InsightVM
 
+<img src="../../public/logos/rapid7.png" alt="Rapid7 InsightVM logo" width="56" height="56">
+
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 
 ibl.ai/ontology serves Rapid7 InsightVM as 8 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Rapid7 InsightVM with the credentials you gave the server, which stay on it.

@@ -1,5 +1,7 @@
 # How to connect ibl.ai to Benchling
 
+<img src="../../public/logos/benchling.png" alt="Benchling logo" width="56" height="56">
+
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 
 ibl.ai/ontology serves Benchling as 16 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Benchling with the credentials you gave the server, which stay on it.

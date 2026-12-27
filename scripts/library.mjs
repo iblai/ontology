@@ -16,7 +16,8 @@
 // value on every call, never a key: { "Accept": "application/fhir+json" }.
 // A source is an OpenAPI 3, Swagger 2 or Google Discovery document.
 // `extra` are endpoints written by hand; `ask` names the POSTs that only ask a question.
-// Each id's tile draws public/logos/<id>.svg, the vendor's own mark.
+// Each id's tile draws the vendor's own mark, public/logos/<id>.svg or <id>.png, or a letter badge:
+// docs/guides/add-a-ready-made-system.md says how to add one.
 
 import { execFileSync } from "node:child_process";
 import { readFile, readdir, writeFile } from "node:fs/promises";

@@ -1,5 +1,7 @@
 # How to connect ibl.ai to Jack Henry Banno
 
+<img src="../../public/logos/jack-henry.png" alt="Jack Henry Banno logo" width="56" height="56">
+
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 
 ibl.ai/ontology serves Jack Henry Banno as 12 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Jack Henry Banno with the credentials you gave the server, which stay on it.

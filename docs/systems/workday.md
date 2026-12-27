@@ -1,5 +1,7 @@
 # How to connect ibl.ai to Workday
 
+<img src="../../public/logos/workday.svg" alt="Workday logo" width="56" height="56">
+
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 
 ibl.ai/ontology serves Workday as 13 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Workday with the credentials you gave the server, which stay on it.

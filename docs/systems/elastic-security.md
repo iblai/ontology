@@ -1,5 +1,7 @@
 # How to connect ibl.ai to Elastic Security
 
+<img src="../../public/logos/elastic-security.png" alt="Elastic Security logo" width="56" height="56">
+
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 
 ibl.ai/ontology serves Elastic Security as 14 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Elastic Security with the credentials you gave the server, which stay on it.

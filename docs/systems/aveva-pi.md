@@ -1,5 +1,7 @@
 # How to connect ibl.ai to AVEVA PI System
 
+<img src="../../public/logos/aveva-pi.png" alt="AVEVA PI System logo" width="56" height="56">
+
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 
 ibl.ai/ontology serves AVEVA PI System as 14 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read AVEVA PI System with the credentials you gave the server, which stay on it.

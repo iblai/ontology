@@ -1,5 +1,7 @@
 # How to connect ibl.ai to CrowdStrike Falcon
 
+<img src="../../public/logos/crowdstrike-falcon.png" alt="CrowdStrike Falcon logo" width="56" height="56">
+
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 
 ibl.ai/ontology serves CrowdStrike Falcon as 15 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read CrowdStrike Falcon with the credentials you gave the server, which stay on it.

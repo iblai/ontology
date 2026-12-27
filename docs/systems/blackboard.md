@@ -1,5 +1,7 @@
 # How to connect ibl.ai to Blackboard Learn
 
+<img src="../../public/logos/blackboard.svg" alt="Blackboard Learn logo" width="56" height="56">
+
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 
 ibl.ai/ontology serves Blackboard Learn as 15 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Blackboard Learn with the credentials you gave the server, which stay on it.

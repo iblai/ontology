@@ -14,6 +14,18 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { assistantSections } from "./assistant-docs.mjs";
 
+/** The tile's mark in public/logos, as a path from docs/systems, or null when the tile is a badge. */
+function logoOf(id) {
+  for (const ext of ["svg", "png"])
+    if (existsSync(path.join(root, "public", "logos", `${id}.${ext}`)))
+      return `../../public/logos/${id}.${ext}`;
+  return null;
+}
+const mark = (id, name, size) => {
+  const logo = logoOf(id);
+  return logo ? `<img src="${logo}" alt="${name} logo" width="${size}" height="${size}">` : "";
+};
+
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const libDir = path.join(root, "lib", "library");
 const notesDir = path.join(root, "scripts", "library", "notes");
@@ -320,6 +332,7 @@ export function clientsSection(api, shots = {}) {
 export function pageOf(id, api, notes, shots = {}) {
   const name = api?.name ?? notes.title ?? id;
   const out = [`# How to connect ibl.ai to ${name}`, ""];
+  if (mark(id, name, 56)) out.push(mark(id, name, 56), "");
   out.push(
     "<!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->",
     "",
@@ -553,8 +566,10 @@ async function main() {
       const first = (notes.sections["What was verified and how"] ?? "")
         .split("\n")
         .find((l) => l.trim());
-      return `| [${api?.name ?? notes.title ?? id}](${id}.md) | ${api ? api.endpoints.length : "none yet"} | ${VERIFIED[notes.verified] ?? "not recorded"} | ${cell((first ?? "").replace(/^[-*] /, "").slice(0, 160))} |`;
+      return `| ${mark(id, api?.name ?? notes.title ?? id, 20)} [${api?.name ?? notes.title ?? id}](${id}.md) | ${api ? api.endpoints.length : "none yet"} | ${VERIFIED[notes.verified] ?? "not recorded"} | ${cell((first ?? "").replace(/^[-*] /, "").slice(0, 160))} |`;
     }),
+    "",
+    "To add a system, with its tile, logo, page and seed entry: [add a ready-made system](../guides/add-a-ready-made-system.md).",
     "",
     "Each page's screenshots are the console itself in demo mode, captured by `scripts/system-screenshots.mjs` (start the console with `NEXT_PUBLIC_DEMO=1`, then `node scripts/system-screenshots.mjs http://localhost:3000`); run it again after a tile changes, then this script.",
     "",

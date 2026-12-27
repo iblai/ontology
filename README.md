@@ -317,6 +317,9 @@ One engine serves one platform. To serve several from one host, leave `AO_URL` a
 covers demo mode, a real local run, adding ready-made systems, seeding a sector's MCP server,
 calling it, the install on a server and connecting Claude, ChatGPT, Gemini, Copilot and Grok.
 
+**Adding a system to the library:** [add a ready-made system](docs/guides/add-a-ready-made-system.md)
+covers the definition, the notes, the tile's logo, the screenshot, the page and the sector seed.
+
 ibl.ai/ontology runs on your own server, inside your network. The ibl.ai platform provides
 sign-in, roles, API keys and agents; your server keeps the ontology, the database passwords and
 the MCP servers. One server serves one platform.

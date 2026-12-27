@@ -1,5 +1,7 @@
 # How to connect ibl.ai to Oracle Health Millennium
 
+<img src="../../public/logos/oracle-health.png" alt="Oracle Health Millennium logo" width="56" height="56">
+
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 
 ibl.ai/ontology serves Oracle Health Millennium as 16 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read Oracle Health Millennium with the credentials you gave the server, which stay on it.

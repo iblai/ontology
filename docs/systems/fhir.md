@@ -1,5 +1,7 @@
 # How to connect ibl.ai to HL7 FHIR R4
 
+<img src="../../public/logos/fhir.png" alt="HL7 FHIR R4 logo" width="56" height="56">
+
 <!-- Built by scripts/system-docs.mjs from lib/library and scripts/library/notes: edit those. -->
 
 ibl.ai/ontology serves HL7 FHIR R4 as 15 MCP tools from a server you run. An agent on os.ibl.ai, on any model (Claude, GPT, Gemini or an open-weight model on your own hardware), calls them to read HL7 FHIR R4 with the credentials you gave the server, which stay on it.

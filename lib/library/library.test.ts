@@ -97,7 +97,21 @@ describe("the tiles’ logos", () => {
   });
 
   // Served from the console's origin, so one opened on its own must not run or fetch anything.
-  it.each(tiles.map((kind) => [kind.name, kind.logo ?? ""] as const))(
+  const vectors = tiles.filter((kind) => kind.logo?.endsWith(".svg"));
+  const rasters = tiles.filter((kind) => !kind.logo?.endsWith(".svg"));
+
+  // A PNG cannot run or fetch anything; it only has to be one, and small.
+  it.each(rasters.map((kind) => [kind.name, kind.logo ?? ""] as const))(
+    "%s’s is a small PNG",
+    (_name, logo) => {
+      const png = readFileSync(path.join(publicDir, logo));
+      expect(logo).toMatch(/\.png$/);
+      expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+      expect(png.length).toBeLessThan(10_000);
+    },
+  );
+
+  it.each(vectors.map((kind) => [kind.name, kind.logo ?? ""] as const))(
     "%s’s is a plain SVG",
     (_name, logo) => {
       const svg = readFileSync(path.join(publicDir, logo), "utf8");
