@@ -39,8 +39,14 @@ async function listed(headers: Record<string, string>): Promise<string[]> {
 
 it("serves a call only the toolsets its header names", async () => {
   vi.stubEnv("ONTOLOGY_PLATFORM", "main");
-  const docs = ["docs_list_files", "docs_read_file"];
-  expect(await listed({})).toEqual([...docs, "hr_list_files", "hr_read_file"]);
+  const docs = ["docs_list_files", "docs_read_file", "docs_find_files", "docs_search_files"];
+  expect(await listed({})).toEqual([
+    ...docs,
+    "hr_list_files",
+    "hr_read_file",
+    "hr_find_files",
+    "hr_search_files",
+  ]);
   expect(await listed({ "x-ontology-toolsets": "docs-files" })).toEqual(docs);
   expect(await listed({ "x-ontology-toolsets": "" })).toEqual([]);
   vi.unstubAllEnvs();

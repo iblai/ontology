@@ -295,7 +295,7 @@ Scopes are under `https://www.googleapis.com/auth/`: gmail.modify is
 
 A filesystem is a folder, or one file, on the server's own disk, addressed
 `local:///absolute/path`. It is not dissected and not drawn on the Map: the gateway serves it
-itself, as two tools.
+itself, as four tools, all of them reads.
 
 1. **Systems**, then click **Filesystem** in the catalog. The form on the right shows `local://`
    and a file picker.
@@ -304,12 +304,20 @@ itself, as two tools.
 
 Each filesystem becomes one toolset, `<name>-files`, ticked by default when a server is built. The
 name is lowercase letters, digits and `-`, starting with a letter, 53 characters at most. A role
-that reaches every read toolset reaches it too. Its two tools:
+that reaches every read toolset reaches it too. Its four tools:
 
 - `<name>_list_files(path?)`: one folder's entries, with name, size, modified time, and whether
   each is a folder or a file. 1,000 at most, with a `truncated` flag.
 - `<name>_read_file(path, offset?, limit?)`: up to `limit` bytes of text from `offset`, 64 KiB by
   default and 256 KiB at most, answered with `size` and `next`.
+- `<name>_find_files(query, path?)`: the files and folders whose name contains `query`, in the
+  folder and every folder below it. 200 names at most.
+- `<name>_search_files(query, path?)`: the lines of text files that contain `query`, with the
+  file's path and the line's number. 100 lines at most, 10 from one file; only a file's first
+  mebibyte is read, and binary files are passed over.
+
+A path that find or search answers is one `read_file` takes as it is, so an agent finds a file,
+then reads around the line it wants.
 
 The rules:
 
@@ -323,9 +331,18 @@ The rules:
 - A name that starts with a dot (`.env`, `.ssh`, `.git`) is never listed or read.
 - The server's own folder is refused.
 - Only a server that serves one platform (`ONTOLOGY_PLATFORM` set) takes filesystems.
+- A `query` is plain text matched whatever its case, never a pattern, so no query can be written
+  to run long. Find and search hold to every rule above and never follow a link.
+- Find and search stop at 20,000 names, 24 folders deep, 32 MiB read or five seconds, whichever
+  comes first, and answer `truncated: true` so the agent narrows the path or the query.
+- There is no write, move or delete tool.
 
 Text only: a file with a NUL byte is refused as "not a text file", so PDF, Office files and images
-are not read. There is no recursive listing, no search inside files and no SQL over files.
+are not read or searched. There is no SQL over files, and no index: a search reads the files
+each time, within the limits above.
+
+A server built before find and search existed serves them too once it is updated: they reach
+only the folder its filesystem already shares. A server that holds tools by name keeps its list.
 
 ## Prebuilt toolsets
 

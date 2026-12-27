@@ -321,10 +321,12 @@ describe("a filesystem’s toolset", () => {
     return (reply as { result: { tools: { name: string }[] } }).result.tools.map((t) => t.name);
   };
 
-  it("lists its two tools without the runtime, and one of them held by name", async () => {
+  it("lists its four tools without the runtime, and one of them held by name", async () => {
     expect(await listed({ toolsets: ["docs-files"] })).toEqual([
       "docs_list_files",
       "docs_read_file",
+      "docs_find_files",
+      "docs_search_files",
     ]);
     expect(await listed({ tools: ["docs_read_file"] })).toEqual(["docs_read_file"]);
     expect(ensureRunning).not.toHaveBeenCalled();

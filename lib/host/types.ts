@@ -176,7 +176,7 @@ export type HostSpec = {
 /* ---------- filesystems (local://) ---------- */
 
 export type HostLocalInput = {
-  name: string; // names the toolset <name>-files and its two tools
+  name: string; // names the toolset <name>-files and its four tools
   url: string; // local:///absolute/path, a folder or one file
 };
 

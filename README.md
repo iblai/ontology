@@ -575,7 +575,8 @@ More: [permissions](docs/guides/permissions.md).
 #### 8. Can it read files on my server?
 
 Yes, text files. A Filesystem connection serves one folder or file under `ONTOLOGY_LOCAL_ROOT` as
-two tools, one to list a folder and one to read a file. Files whose name starts with a dot are
+four tools, all reads: list a folder, read a file, find files by name and search the text inside
+them. Files whose name starts with a dot are
 never read, and PDF, Office files and images are not read at all.
 
 More: [connect data sources](docs/guides/connect-data-sources.md#adding-a-filesystem).

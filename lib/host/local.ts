@@ -1,5 +1,8 @@
 // Filesystems: a folder or one file on the server's own disk, addressed local:///path, served
 // by the gateway itself as the toolset <name>-files. Every rule is checked on every call.
+// Four tools, all reads: list a folder, read a file, find files by name, search files' text.
+// The two that walk folders never follow a link, never match a pattern (the query is literal
+// text, so no expression can be made slow), and stop at fixed counts, bytes and seconds.
 
 import { constants, type Stats } from "node:fs";
 import { lstat, open, opendir, realpath, stat } from "node:fs/promises";
@@ -30,6 +33,17 @@ const MAX_ENTRIES = 1000; // a listing stops here and says truncated
 const LIMIT = 65536; // bytes a read answers by default
 const LIMIT_MIN = 4; // one whole UTF-8 character
 const LIMIT_MAX = 262144;
+// A walk (find, search) stops at whichever of these comes first and says truncated.
+const WALK_ENTRIES = 20000; // names looked at
+const WALK_DEPTH = 24; // folders below the starting one
+const WALK_MS = 5000; // the same patience a client has for one call
+const FIND_MAX = 200; // names a find answers
+const QUERY_MAX = 200; // characters of a query
+const SCAN_FILE = 1048576; // bytes of one file a search reads: its first MiB
+const SCAN_TOTAL = 33554432; // bytes one search reads in all
+const HITS_MAX = 100; // lines a search answers
+const HITS_FILE = 10; // of them, from one file
+const LINE_MAX = 240; // characters of a matching line kept
 
 export const filesToolset = (name: string): string => `${name}${FILES_SUFFIX}`;
 
@@ -40,12 +54,21 @@ export const isFilesToolset = (toolset: string): boolean =>
 const nameOf = (toolset: string) => toolset.slice(0, -FILES_SUFFIX.length);
 const toolNames = (toolset: string) => {
   const snake = nameOf(toolset).replaceAll("-", "_");
-  return { list: `${snake}_list_files`, read: `${snake}_read_file` };
+  return {
+    list: `${snake}_list_files`,
+    read: `${snake}_read_file`,
+    find: `${snake}_find_files`,
+    search: `${snake}_search_files`,
+  };
 };
 
-/** The two tools of a filesystem's toolset, as an MCP client lists them. Pure: no disk, no env. */
+/** The four tools of a filesystem's toolset, as an MCP client lists them. Pure: no disk, no env. */
 export function filesTools(toolset: string): McpTool[] {
-  const { list, read } = toolNames(toolset);
+  const { list, read, find, search } = toolNames(toolset);
+  const under = { type: "string", description: "The folder to look under; leave out for the top." };
+  const stops =
+    "Folders below it are looked through too. truncated is true when the look stopped early: " +
+    "narrow the path or the query.";
   const where = `Paths are relative to the ${nameOf(toolset)} filesystem’s folder.`;
   return [
     {
@@ -76,15 +99,49 @@ export function filesTools(toolset: string): McpTool[] {
         required: ["path"],
       },
     },
+    {
+      name: find,
+      description:
+        `Finds files and folders whose name contains the query, whatever its case. ${where} ` +
+        `${stops} ${FIND_MAX} names at most.`,
+      inputSchema: {
+        type: "object",
+        properties: {
+          query: { type: "string", description: "Text the name contains; not a pattern." },
+          path: under,
+        },
+        required: ["query"],
+      },
+    },
+    {
+      name: search,
+      description:
+        `Finds the lines of text files that contain the query, whatever its case. ${where} ` +
+        `${stops} ${HITS_MAX} lines at most, ${HITS_FILE} from one file; only a file's first ` +
+        "mebibyte is read. Read a match's file with the read tool for its surroundings.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          query: {
+            type: "string",
+            description: "Text the line contains, two characters or more; not a pattern.",
+          },
+          path: under,
+        },
+        required: ["query"],
+      },
+    },
   ];
 }
 
-/** The same two as the server builder lists them. Pure. */
+/** The same four as the server builder lists them. Pure. */
 export function filesNotes(toolset: string): HostTool[] {
-  const { list, read } = toolNames(toolset);
+  const { list, read, find, search } = toolNames(toolset);
   return [
     { name: list, sig: `${list}(path?)`, note: "→ files" },
     { name: read, sig: `${read}(path, offset?, limit?)`, note: "→ text" },
+    { name: find, sig: `${find}(query, path?)`, note: "→ files" },
+    { name: search, sig: `${search}(query, path?)`, note: "→ lines" },
   ];
 }
 
@@ -288,7 +345,144 @@ async function readPiece(real: string, given: string, offset: number, limit: num
   }
 }
 
-/** Runs one of a filesystem's two tools. A refusal is a plain Error in the caller's words. */
+type Walked = { real: string; rel: string; dir: boolean };
+type Walk = { seen: number; until: number; truncated: boolean };
+
+// The query of a find or a search: literal text, lowercased. Never a pattern.
+function queryOf(args: Record<string, unknown>, min: number): string {
+  const query = args.query;
+  if (typeof query !== "string" || query.length < min || query.length > QUERY_MAX) {
+    throw new Error(`query is text of ${min} to ${QUERY_MAX} characters.`);
+  }
+  return query.toLowerCase();
+}
+
+// Every file and folder under `start`, a folder's own names in order before the folders below
+// it. Names come from the folder itself with their kind, so a link is never followed and a
+// special file never opened; a dot name and the server's own folder are passed over, as a
+// listing does. Stops, marking `state.truncated`, at the counts and the time above.
+async function* walk(start: string, base: string, state: Walk): AsyncGenerator<Walked> {
+  const home = await realpath(ontologyHome()).catch(() => null);
+  const rel = (real: string) => path.relative(base, real).split(path.sep).join("/");
+  const first = await lstat(start);
+  if (first.isFile()) {
+    yield { real: start, rel: path.basename(start), dir: false };
+    return;
+  }
+  if (!first.isDirectory()) return;
+  const queue: { real: string; depth: number }[] = [{ real: start, depth: 0 }];
+  for (let folder = queue.shift(); folder; folder = queue.shift()) {
+    const items: { name: string; dir: boolean }[] = [];
+    let dir;
+    try {
+      dir = await opendir(folder.real);
+    } catch {
+      continue; // a folder this account cannot open is passed over, not an error
+    }
+    try {
+      for await (const item of dir) {
+        if (item.name.startsWith(".") || !(item.isFile() || item.isDirectory())) continue;
+        if (state.seen >= WALK_ENTRIES || Date.now() > state.until) {
+          state.truncated = true;
+          break;
+        }
+        state.seen += 1;
+        items.push({ name: item.name, dir: item.isDirectory() });
+      }
+    } finally {
+      await dir.close().catch(() => undefined);
+    }
+    items.sort((a, b) => a.name.localeCompare(b.name));
+    for (const item of items) {
+      if (Date.now() > state.until) {
+        state.truncated = true;
+        return;
+      }
+      const real = path.join(folder.real, item.name);
+      if (item.dir && home !== null && within(real, home)) continue;
+      yield { real, rel: rel(real), dir: item.dir };
+      if (!item.dir) continue;
+      if (folder.depth >= WALK_DEPTH) state.truncated = true;
+      else queue.push({ real, depth: folder.depth + 1 });
+    }
+    if (state.truncated) return;
+  }
+}
+
+async function findNames(start: string, base: string, query: string) {
+  const state: Walk = { seen: 0, until: Date.now() + WALK_MS, truncated: false };
+  const matches: { path: string; type: string; size: number; modified: string }[] = [];
+  for await (const item of walk(start, base, state)) {
+    if (!path.basename(item.real).toLowerCase().includes(query)) continue;
+    if (matches.length === FIND_MAX) {
+      state.truncated = true;
+      break;
+    }
+    const info = await lstat(item.real).catch(() => null);
+    if (info === null) continue;
+    matches.push({
+      path: item.rel,
+      type: item.dir ? "folder" : "file",
+      size: item.dir ? 0 : Number(info.size),
+      modified: info.mtime.toISOString(),
+    });
+  }
+  return { matches, truncated: state.truncated };
+}
+
+// The first SCAN_FILE bytes of a text file, or null for anything else (a link, a special file,
+// a file with a NUL byte, one this account cannot read).
+async function scanned(real: string, most: number): Promise<Buffer | null> {
+  let handle;
+  try {
+    handle = await open(real, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW);
+  } catch {
+    return null;
+  }
+  try {
+    if (!(await handle.stat()).isFile()) return null;
+    const buf = Buffer.alloc(Math.min(SCAN_FILE, most));
+    const { bytesRead } = await handle.read(buf, 0, buf.length, 0);
+    const text = buf.subarray(0, bytesRead);
+    return text.includes(0) ? null : text;
+  } catch {
+    return null;
+  } finally {
+    await handle.close().catch(() => undefined);
+  }
+}
+
+async function searchText(start: string, base: string, query: string) {
+  const state: Walk = { seen: 0, until: Date.now() + WALK_MS, truncated: false };
+  const matches: { path: string; line: number; text: string }[] = [];
+  let left = SCAN_TOTAL;
+  let files = 0;
+  for await (const item of walk(start, base, state)) {
+    if (item.dir) continue;
+    if (left <= 0 || matches.length === HITS_MAX) {
+      state.truncated = true;
+      break;
+    }
+    const buf = await scanned(item.real, left);
+    if (buf === null) continue;
+    left -= buf.length;
+    files += 1;
+    let fromFile = 0;
+    const lines = buf.toString("utf8").split("\n");
+    for (let n = 0; n < lines.length && fromFile < HITS_FILE; n++) {
+      if (!lines[n].toLowerCase().includes(query)) continue;
+      if (matches.length === HITS_MAX) {
+        state.truncated = true;
+        break;
+      }
+      matches.push({ path: item.rel, line: n + 1, text: lines[n].trim().slice(0, LINE_MAX) });
+      fromFile += 1;
+    }
+  }
+  return { matches, files, truncated: state.truncated };
+}
+
+/** Runs one of a filesystem's four tools. A refusal is a plain Error in the caller's words. */
 export async function callLocal(
   toolset: string,
   tool: string,
@@ -297,7 +491,7 @@ export async function callLocal(
   const name = nameOf(toolset);
   const source = (await listLocals()).find((local) => local.name === name);
   if (!source) throw new Error(`no filesystem named ${name}`);
-  const { list, read } = toolNames(toolset);
+  const { list, read, find, search } = toolNames(toolset);
   const given = args.path ?? "";
   if (typeof given !== "string") throw new Error("path is text.");
   try {
@@ -320,6 +514,16 @@ export async function callLocal(
       const limit = integer(args, "limit", LIMIT, LIMIT_MIN, LIMIT_MAX);
       const real = await inSource(source.path, given);
       return answer(await readPiece(real, given, offset, limit));
+    }
+    if (tool === find || tool === search) {
+      const query = queryOf(args, tool === find ? 1 : 2);
+      const real = await inSource(source.path, given);
+      // Answered paths are relative to the filesystem's folder, the form the other tools take.
+      const top = await realpath(source.path);
+      const base = (await stat(top)).isFile() ? path.dirname(top) : top;
+      const found =
+        tool === find ? await findNames(real, base, query) : await searchText(real, base, query);
+      return answer({ path: given, query: args.query, ...found });
     }
   } catch (error) {
     // The disk's own failure carries the real path: an agent gets its code and the path it gave.

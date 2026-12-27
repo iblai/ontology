@@ -166,6 +166,8 @@ describe("catalogFrom", () => {
       tools: [
         { name: "docs_list_files", sig: "docs_list_files(path?)", note: "→ files" },
         { name: "docs_read_file", sig: "docs_read_file(path, offset?, limit?)", note: "→ text" },
+        { name: "docs_find_files", sig: "docs_find_files(query, path?)", note: "→ files" },
+        { name: "docs_search_files", sig: "docs_search_files(query, path?)", note: "→ lines" },
       ],
       defaultOn: true,
       kind: "files",

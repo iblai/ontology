@@ -337,17 +337,22 @@ describe("serving", () => {
   );
 
   it(
-    "adds a filesystem’s toolset with its two tools, unless a document has that name",
+    "adds a filesystem’s toolset with its four tools, unless a document has that name",
     acme(async () => {
       const tagged: ToolboxDoc = { kind: "toolset", name: "tag-files", tools: ["list_students"] };
       vi.mocked(serverDocs).mockReturnValue([...docsB, tagged]);
       const saved = await saveServer("sis", draft(["sis", "docs-files", "tag-files"]), true);
-      expect([saved.toolsets, saved.tools]).toEqual([3, 3]);
+      expect([saved.toolsets, saved.tools]).toEqual([3, 5]);
       expect(await serving("sis")).toMatchObject({
         members: {
           sis: ["list_students"],
           "tag-files": ["list_students"],
-          "docs-files": ["docs_list_files", "docs_read_file"],
+          "docs-files": [
+            "docs_list_files",
+            "docs_read_file",
+            "docs_find_files",
+            "docs_search_files",
+          ],
         },
         files: ["docs-files"],
       });
