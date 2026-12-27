@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { VERIFIED, exampleOf, notesOf, paramsOf } from "@/scripts/system-docs.mjs";
+import { VERIFIED, exampleOf, notesOf, paramsOf, prose } from "@/scripts/system-docs.mjs";
 import { catalog } from "@/lib/view/catalog";
 import { setup } from "./setup";
 import type { ReadyApi } from "./types";
@@ -127,5 +127,54 @@ describe("the assistant guides", () => {
         readFileSync(path.join(docs, "..", "guides", `connect-${id}.md`), "utf8") !== guideOf(id),
     );
     expect(stale).toEqual([]);
+  });
+});
+
+// Found mirroring these pages onto another site (2026-12-27): PayPal's transaction_status note
+// is an HTML table, which broke the markdown table it sits in, and several vendors link paths
+// of their own site, which resolve nowhere from a page of ours.
+describe("a vendor's description as page text", () => {
+  it("turns PayPal's status table into words", () => {
+    const note =
+      "Value is:<table><thead><tr><th>Status&nbsp;code</th><th>Description</th></tr></thead><tbody><tr><td><code>D</code></td><td>PayPal or merchant rules denied the transaction.</td></tr><tr><td><code>P</code></td><td>The transaction is pending.</td></tr></tbody></table>";
+    expect(prose(note)).toBe(
+      "Value is: `D`: PayPal or merchant rules denied the transaction.; `P`: The transaction is pending.",
+    );
+  });
+
+  it("reads a table the vendor's text cuts off mid-row, keeping the whole rows", () => {
+    const cut =
+      "Value is:<table><tbody><tr><td><code>D</code></td><td>Denied.</td></tr><tr><td><code>P</code></td><td>The transa";
+    expect(prose(cut)).toBe("Value is: `D`: Denied.");
+  });
+
+  it("keeps the label of a link into the vendor's own site and drops the target", () => {
+    expect(
+      prose("in [Essie expression syntax](/find-studies/constructing-complex-search-queries)."),
+    ).toBe("in Essie expression syntax.");
+    expect(
+      prose("See [filters](ref:io-filters-assets-list) and [refund](entity:PaymentRefund)."),
+    ).toBe("See filters and refund.");
+    expect(prose('the <a href="/docs/api/payments/v1/">Payments API</a>')).toBe("the Payments API");
+  });
+
+  it("keeps the label of a link cut off inside its target", () => {
+    expect(prose("see [Workbench Filters](do")).toBe("see Workbench Filters");
+  });
+
+  it("leaves a full link and ordinary text alone", () => {
+    const text = "See [the guide](https://example.com/guide) for `limit` values.";
+    expect(prose(text)).toBe(text);
+  });
+
+  it("leaves no HTML table and no vendor-relative link in any generated page", async () => {
+    const { readdirSync, readFileSync } = await import("node:fs");
+    for (const f of readdirSync("docs/systems").filter(
+      (n) => n.endsWith(".md") && n !== "README.md",
+    )) {
+      const page = readFileSync(`docs/systems/${f}`, "utf8");
+      expect(page, f).not.toMatch(/<table\b/i);
+      expect(page.match(/\]\((?:\/|ref:|doc:|entity:)[^)]*\)/g) ?? [], f).toEqual([]);
+    }
   });
 });

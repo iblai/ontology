@@ -177,7 +177,7 @@ Lists subscriptions; without status it leaves out canceled ones, and status=all 
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
 | `customer` | query | no | The ID of the customer whose subscriptions you're retrieving. |
-| `status` | query | no | The status of the subscriptions to retrieve. Passing in a value of `canceled` will return all canceled subscriptions, including those belonging to deleted customers. Pass `ended` to find subscriptions that are canceled and subscriptions that are expired due to [incomplete payment](https://docs.strip |
+| `status` | query | no | The status of the subscriptions to retrieve. Passing in a value of `canceled` will return all canceled subscriptions, including those belonging to deleted customers. Pass `ended` to find subscriptions that are canceled and subscriptions that are expired due to incomplete payment |
 | `price` | query | no | Filter for subscriptions that contain this recurring price ID. |
 | `collection_method` | query | no | The collection method of the subscriptions to retrieve. Either `charge_automatically` or `send_invoice`. |
 | `limit` | query | no | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |

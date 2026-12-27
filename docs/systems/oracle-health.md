@@ -146,7 +146,7 @@ Sent on every call: `Accept: application/fhir+json`.
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
 | `patient` | query | no | The specific patient to return medication requests for. This parameter is required if the <code>_id</code> parameter is not used.<br> Example:<code>patient=5678</code> |
-| `status` | query | no | The <a href="https://www.hl7.org/fhir/r4/valueset-medicationrequest-status.html">status</a> of the medication. May be a list separated by commas.<br> Example: <code>status=active,completed</code> |
+| `status` | query | no | The status of the medication. May be a list separated by commas.<br> Example: <code>status=active,completed</code> |
 | `intent` | query | no | Whether the medication is an authorization or a medication reported by a patient.<br> Example: <code>intent=order,plan</code> |
 
 ### `oracle_health_search_allergy_intolerances`

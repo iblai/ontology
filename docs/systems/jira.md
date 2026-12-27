@@ -49,7 +49,7 @@ Searches issues with JQL, e.g. project = OPS AND status != Done ORDER BY updated
 | `fields` | query | no | A list of fields to return for each issue, use it to retrieve a subset of fields. This parameter accepts a comma-separated list. Expand options include: * `*all` Returns all fields. * `*navigable` Returns navigable fields. * `id` Returns only issue IDs. * Any issue field, prefixed with a minus to ex |
 | `maxResults` | query | no | The maximum number of items to return per page. To manage page size, API may return fewer items per page where a large number of fields or properties are requested. The greatest number of items returned per page is achieved when requesting `id` or `key` only. It returns max 5000 issues. |
 | `nextPageToken` | query | no | The token for a page to fetch that is not the first page. The first page has a `nextPageToken` of `null`. Use the `nextPageToken` to fetch the next page of issues. Note: The `nextPageToken` field is **not included** in the response for the last page, indicating there is no next page. |
-| `expand` | query | no | Use [expand](#expansion) to include additional information about issues in the response. Note that, unlike the majority of instances where `expand` is specified, `expand` is defined as a comma-delimited string of values. The expand options are: * `renderedFields` Returns field values rendered in HTM |
+| `expand` | query | no | Use expand to include additional information about issues in the response. Note that, unlike the majority of instances where `expand` is specified, `expand` is defined as a comma-delimited string of values. The expand options are: * `renderedFields` Returns field values rendered in HTM |
 
 ### `jira_get_issue`
 
@@ -61,7 +61,7 @@ Returns one issue by its key (OPS-123) or ID, with its fields.
 | --- | --- | --- | --- |
 | `issueIdOrKey` | path | yes | The ID or key of the issue. |
 | `fields` | query | no | A list of fields to return for the issue. This parameter accepts a comma-separated list. Use it to retrieve a subset of fields. Allowed values: * `*all` Returns all fields. * `*navigable` Returns navigable fields. * Any issue field, prefixed with a minus to exclude. Examples: * `summary,comment` Ret |
-| `expand` | query | no | Use [expand](#expansion) to include additional information about the issues in the response. This parameter accepts a comma-separated list. Expand options include: * `renderedFields` Returns field values rendered in HTML format. * `names` Returns the display name of each field. * `schema` Returns th |
+| `expand` | query | no | Use expand to include additional information about the issues in the response. This parameter accepts a comma-separated list. Expand options include: * `renderedFields` Returns field values rendered in HTML format. * `names` Returns the display name of each field. * `schema` Returns th |
 
 ### `jira_list_comments`
 
@@ -74,7 +74,7 @@ Lists an issue’s comments, oldest first unless orderBy is -created.
 | `issueIdOrKey` | path | yes | The ID or key of the issue. |
 | `startAt` | query | no | The index of the first item to return in a page of results (page offset). |
 | `maxResults` | query | no | The maximum number of items to return per page. |
-| `orderBy` | query | no | [Order](#ordering) the results by a field. Accepts *created* to sort comments by their created date. |
+| `orderBy` | query | no | Order the results by a field. Accepts *created* to sort comments by their created date. |
 
 ### `jira_get_changelog`
 
@@ -124,7 +124,7 @@ Lists the projects the account can see, filtered by a word in the name or key.
 | `keys` | query | no | The project keys to filter the results by. To include multiple keys, provide an ampersand-separated list. For example, `keys=PA&keys=PB`. Up to 50 project keys can be provided. |
 | `startAt` | query | no | The index of the first item to return in a page of results (page offset). |
 | `maxResults` | query | no | The maximum number of items to return per page. Must be less than or equal to 100. If a value greater than 100 is provided, the `maxResults` parameter will default to 100. |
-| `orderBy` | query | no | [Order](#ordering) the results by a field. * `category` Sorts by project category. A complete list of category IDs is found using [Get all project categories](#api-rest-api-3-projectCategory-get). * `issueCount` Sorts by the total number of issues in each project. * `key` Sorts by project key. * `la |
+| `orderBy` | query | no | Order the results by a field. * `category` Sorts by project category. A complete list of category IDs is found using Get all project categories. * `issueCount` Sorts by the total number of issues in each project. * `key` Sorts by project key. * `la |
 
 ### `jira_get_project`
 
@@ -135,7 +135,7 @@ Returns one project, with its lead and issue types.
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
 | `projectIdOrKey` | path | yes | The project ID or project key (case sensitive). |
-| `expand` | query | no | Use [expand](#expansion) to include additional information in the response. This parameter accepts a comma-separated list. Note that the project description, issue types, and project lead are included in all responses by default. Expand options include: * `description` The project description. * `is |
+| `expand` | query | no | Use expand to include additional information in the response. This parameter accepts a comma-separated list. Note that the project description, issue types, and project lead are included in all responses by default. Expand options include: * `description` The project description. * `is |
 
 ### `jira_list_project_statuses`
 

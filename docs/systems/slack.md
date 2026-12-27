@@ -45,7 +45,7 @@ Lists channels with their IDs; types is public_channel by default, or public_cha
 | `types` | query | no | Mix and match channel types by providing a comma-separated list of any combination of `public_channel`, `private_channel`, `mpim`, `im` |
 | `exclude_archived` | query | no | Set to `true` to exclude archived channels from the list |
 | `limit` | query | no | The maximum number of items to return. Fewer than the requested number of items may be returned, even if the end of the list hasn't been reached. Must be an integer no larger than 1000. |
-| `cursor` | query | no | Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first "page" of the collection. See [pagination](/docs/pagination) for more detail. |
+| `cursor` | query | no | Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first "page" of the collection. See pagination for more detail. |
 
 ### `slack_get_channel`
 
@@ -71,7 +71,7 @@ Lists a channel’s messages, newest first, between optional oldest and latest t
 | `latest` | query | no | End of time range of messages to include in results. |
 | `inclusive` | query | no | Include messages with latest or oldest timestamp in results only when either timestamp is specified. |
 | `limit` | query | no | The maximum number of items to return. Fewer than the requested number of items may be returned, even if the end of the users list hasn't been reached. |
-| `cursor` | query | no | Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first "page" of the collection. See [pagination](/docs/pagination) for more detail. |
+| `cursor` | query | no | Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first "page" of the collection. See pagination for more detail. |
 
 ### `slack_thread_replies`
 
@@ -86,7 +86,7 @@ Lists a thread: the parent message, by its ts, and every reply.
 | `oldest` | query | no | Start of time range of messages to include in results. |
 | `latest` | query | no | End of time range of messages to include in results. |
 | `limit` | query | no | The maximum number of items to return. Fewer than the requested number of items may be returned, even if the end of the users list hasn't been reached. |
-| `cursor` | query | no | Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first "page" of the collection. See [pagination](/docs/pagination) for more detail. |
+| `cursor` | query | no | Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first "page" of the collection. See pagination for more detail. |
 
 ### `slack_list_channel_members`
 
@@ -98,7 +98,7 @@ Lists the user IDs of a channel’s members.
 | --- | --- | --- | --- |
 | `channel` | query | no | ID of the conversation to retrieve members for |
 | `limit` | query | no | The maximum number of items to return. Fewer than the requested number of items may be returned, even if the end of the users list hasn't been reached. |
-| `cursor` | query | no | Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first "page" of the collection. See [pagination](/docs/pagination) for more detail. |
+| `cursor` | query | no | Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first "page" of the collection. See pagination for more detail. |
 
 ### `slack_search_messages`
 
@@ -123,7 +123,7 @@ Lists the workspace’s members, with names, titles and time zones.
 | Parameter | Where it goes | Required | Note |
 | --- | --- | --- | --- |
 | `limit` | query | no | The maximum number of items to return. Fewer than the requested number of items may be returned, even if the end of the users list hasn't been reached. Providing no `limit` value will result in Slack attempting to deliver you the entire result set. If the collection is too large you may experience ` |
-| `cursor` | query | no | Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first "page" of the collection. See [pagination](/docs/pagination) for more detail. |
+| `cursor` | query | no | Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first "page" of the collection. See pagination for more detail. |
 
 ### `slack_get_user`
 
